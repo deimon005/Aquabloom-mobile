@@ -14,6 +14,13 @@ it('sends email and password to Supabase', async () => {
   expect(request).toHaveBeenCalledWith(credentials);
 });
 
+it('passes the optional second factor through the authentication port', async () => {
+  const request = jest.fn().mockResolvedValue({ error: null });
+  const value = { ...credentials, secondFactor: '123456' };
+  await signInWithPassword(value, { auth: { signInWithPassword: request } });
+  expect(request).toHaveBeenCalledWith(value);
+});
+
 it('propagates a Supabase authentication failure', async () => {
   const failure = { code: 'invalid_credentials' };
   const client = {

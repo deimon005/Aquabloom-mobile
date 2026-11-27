@@ -91,11 +91,17 @@ pendiente en vez de fallar durante el arranque.
 
 ## Configuración pública
 
+La app usa la API desplegada en Kubero UCT por defecto. Inicio de sesión,
+renovación, cierre de sesión, catálogo, detalles y estaciones se conectan al
+mismo servidor. La configuración y los límites verificados están en
+[Integración móvil con Kubero](docs/kubero-api-mobile.md).
+
 Completa `.env.local` sólo con valores públicos:
 
 | Variable                               | Obligatoria | Ejemplo / propósito                                                                   |
 | -------------------------------------- | ----------- | ------------------------------------------------------------------------------------- |
-| `EXPO_PUBLIC_API_URL`                  | No          | `http://10.0.2.2:8000/api/v1` para FastAPI desde el emulador Android                  |
+| `EXPO_PUBLIC_API_URL`                  | No          | `https://api-aquabloom.inf.uct.cl/api/v1` (predeterminada)                            |
+| `EXPO_PUBLIC_AUTH_PROVIDER`            | No          | `aquabloom` (predeterminado); `supabase` y `local` son opciones anteriores explícitas |
 | `EXPO_PUBLIC_SUPABASE_URL`             | En pareja   | URL HTTPS del proyecto Supabase                                                       |
 | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | En pareja   | Clave publicable (o anon pública heredada); nunca `service_role` ni una clave privada |
 
@@ -108,11 +114,12 @@ En un teléfono físico, `localhost` apunta al teléfono. Usa HTTPS o la IP LAN 
 equipo que ejecuta FastAPI. En web, el backend también debe permitir el origen de
 Expo mediante CORS.
 
-El cliente agrega `/health` (AQU-59) y trata el cuerpo como `unknown` hasta
-recibir OpenAPI real. `AuthProvider` sincroniza el usuario actual con Supabase y
+El cliente agrega `/health` y valida los contratos del catálogo. `AuthProvider`
+sincroniza el usuario con el proveedor seleccionado y
 el perfil sólo muestra datos con una sesión activa. El cierre afecta a la sesión
 actual, limpia TanStack Query y descarta la caché persistente asociada. La sesión
-se conserva con SecureStore en Android/iOS y el refresco sigue AppState (AQU-17);
+de AquaBloom conserva solamente el token de renovación con SecureStore en
+Android/iOS y el refresco sigue AppState;
 web usa memoria. La ruta privada `/profile` vuelve al perfil después del login
 (AQU-19); el catálogo sigue siendo público. Los permisos de la API deben
 validarse en el servidor.

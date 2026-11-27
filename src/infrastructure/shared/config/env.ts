@@ -20,7 +20,7 @@ const schema = z
   .object({
     authProvider: z.preprocess(
       blankToUndefined,
-      z.enum(['local', 'supabase']).default('supabase'),
+      z.enum(['aquabloom', 'local', 'supabase']).default('aquabloom'),
     ),
     apiUrl: optionalUrl,
     supabaseUrl: optionalUrl,
@@ -32,11 +32,34 @@ const schema = z
       message: 'Configura tanto la URL como la clave pública de Supabase.',
       path: ['supabaseKey'],
     },
-  );
+  )
+  .transform((value) => ({
+    ...value,
+    apiUrl:
+      value.apiUrl ??
+      (value.authProvider === 'aquabloom'
+        ? 'https://api-aquabloom.inf.uct.cl/api/v1'
+        : undefined),
+  }));
 
 export function parseEnv(input: unknown, isDevelopment = __DEV__) {
   return schema
     .superRefine((value, context) => {
+      if (value.authProvider === 'aquabloom' && value.apiUrl) {
+        const url = new URL(value.apiUrl);
+        const local = ['localhost', '127.0.0.1', '10.0.2.2', '[::1]'].includes(
+          url.hostname,
+        );
+        if (
+          !url.pathname.replace(/\/$/, '').endsWith('/api/v1') ||
+          (url.protocol !== 'https:' && !(isDevelopment && local))
+        )
+          context.addIssue({
+            code: 'custom',
+            path: ['apiUrl'],
+            message: 'AquaBloom requiere HTTPS y el prefijo /api/v1.',
+          });
+      }
       if (
         value.authProvider === 'local' &&
         (!isDevelopment ||

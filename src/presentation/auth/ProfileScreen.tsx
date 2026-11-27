@@ -11,7 +11,7 @@ import { useAppServices } from '../shared/services/AppServicesProvider';
 
 export function ProfileScreen() {
   const { config } = useAppServices();
-  const { user, status, error, retry, signOut, signOutError } =
+  const { user, status, error, retry, signOut, signOutError, mfaRequired } =
     useCurrentUser();
   const name = user?.user_metadata?.full_name;
   return (
@@ -35,6 +35,18 @@ export function ProfileScreen() {
           kind="empty"
           message="El inicio de sesión aún no está disponible. Contacta al equipo de AquaBloom."
         />
+      ) : mfaRequired ? (
+        <View style={styles.card}>
+          <Text>
+            Completa la vinculación de tu autenticador para acceder a tu cuenta.
+          </Text>
+          <Link style={styles.secondaryLink} href="/mfa">
+            Configurar segundo factor
+          </Link>
+          <AppButton variant="secondary" onPress={() => void signOut()}>
+            Cerrar sesión
+          </AppButton>
+        </View>
       ) : !user ? (
         <View style={styles.guestCard}>
           <View style={styles.avatar}>
@@ -44,9 +56,11 @@ export function ProfileScreen() {
           <Text style={styles.guestDescription}>
             Inicia sesión para ver tu perfil.
           </Text>
-          <Link style={styles.primaryLink} href="/register">
-            Crear cuenta
-          </Link>
+          {config.registrationEnabled !== false ? (
+            <Link style={styles.primaryLink} href="/register">
+              Crear cuenta
+            </Link>
+          ) : null}
           <Link style={styles.secondaryLink} href="/login">
             Iniciar sesión
           </Link>

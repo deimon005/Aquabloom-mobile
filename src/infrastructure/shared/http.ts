@@ -14,7 +14,9 @@ export function createHttpClient(
     if (
       !path.startsWith('/') ||
       path.startsWith('//') ||
-      path.includes('://')
+      path.includes('://') ||
+      path.includes('\\') ||
+      /(^|\/)\.{1,2}(\/|\?|$)/.test(path)
     ) {
       throw new Error('La ruta debe ser relativa a la API.');
     }
@@ -37,6 +39,9 @@ export function createHttpClient(
     try {
       const response = await fetcher(`${baseUrl.replace(/\/$/, '')}${path}`, {
         ...init,
+        credentials: 'omit',
+        redirect: 'error',
+        cache: 'no-store',
         headers,
         signal: controller.signal,
       });

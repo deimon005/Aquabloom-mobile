@@ -8,7 +8,7 @@ export function RequireSession({
   children,
   returnTo = '/profile',
 }: PropsWithChildren<{ returnTo?: string }>) {
-  const { user, status, error, retry } = useCurrentUser();
+  const { user, status, error, retry, mfaRequired } = useCurrentUser();
   if (status === 'loading')
     return (
       <Screen title="Tu cuenta">
@@ -25,6 +25,8 @@ export function RequireSession({
         />
       </Screen>
     );
+  if (mfaRequired)
+    return <Redirect href={{ pathname: '/mfa', params: { returnTo } }} />;
   if (!user)
     return <Redirect href={{ pathname: '/login', params: { returnTo } }} />;
   return children;

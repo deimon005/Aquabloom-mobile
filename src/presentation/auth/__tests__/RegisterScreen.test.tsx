@@ -18,12 +18,25 @@ jest.mock('expo-router', () => ({
 const register = jest.fn();
 beforeEach(() => {
   register.mockReset();
-  jest
-    .mocked(useAppServices)
-    .mockReturnValue({ auth: { signUpWithPassword: register } } as never);
+  jest.mocked(useAppServices).mockReturnValue({
+    config: { registrationEnabled: true },
+    auth: { signUpWithPassword: register },
+  } as never);
   jest
     .mocked(useCurrentUser)
     .mockReturnValue({ user: null, status: 'ready' } as never);
+});
+it('does not offer registration when it is disabled on the deployed server', async () => {
+  jest.mocked(useAppServices).mockReturnValue({
+    config: { registrationEnabled: false },
+    auth: { signUpWithPassword: register },
+  } as never);
+  await render(<RegisterScreen />);
+  expect(
+    screen.getByText(/El registro público está deshabilitado/),
+  ).toBeTruthy();
+  expect(screen.queryByText('Registrarme')).toBeNull();
+  expect(register).not.toHaveBeenCalled();
 });
 async function fillForm() {
   await fireEvent.changeText(

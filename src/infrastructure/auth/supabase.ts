@@ -5,7 +5,7 @@ import { env } from '../shared/config/env';
 import { sessionStorage } from './sessionStorage';
 
 export const supabase =
-  env.authProvider !== 'local' && env.supabaseUrl && env.supabaseKey
+  env.authProvider === 'supabase' && env.supabaseUrl && env.supabaseKey
     ? createClient(env.supabaseUrl, env.supabaseKey, {
         auth: {
           storage: sessionStorage,

@@ -1,0 +1,16 @@
+// Keep CMake intermediates out of pnpm's long Windows dependency paths.
+// This changes generated build files only; native source remains untouched.
+gradle.beforeProject { target ->
+    ['com.android.application', 'com.android.library'].each { pluginId ->
+        target.pluginManager.withPlugin(pluginId) {
+            def android = target.extensions.getByName('android')
+            android.externalNativeBuild.cmake.buildStagingDirectory = new File(
+                target.rootProject.projectDir.parentFile,
+                ".android-cxx/${target.name}"
+            )
+            // CMake's Windows short path can rename clang++.exe to CLANG_~1.EXE
+            // when the SDK path contains spaces, losing its C++ linker mode.
+            android.defaultConfig.externalNativeBuild.cmake.cppFlags.add('--driver-mode=g++')
+        }
+    }
+}

@@ -36,7 +36,7 @@ export function HealthScreen() {
       {!config.environmentValid ? (
         <AsyncState
           kind="error"
-          message="Revisa las URL y la configuración pública de Supabase en .env.local."
+          message="La conexión con AquaBloom no está configurada correctamente. Contacta al equipo de soporte."
         />
       ) : !healthConfigured ? (
         <AsyncState

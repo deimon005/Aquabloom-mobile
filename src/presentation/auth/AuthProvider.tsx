@@ -17,6 +17,7 @@ export type { AuthClient } from '../../domain/auth/auth';
 
 type AuthState = {
   user: AuthUser | null;
+  mfaRequired?: boolean;
   status: 'loading' | 'ready' | 'error' | 'unconfigured';
   error: string | null;
 };
@@ -91,7 +92,8 @@ export function AuthProvider({
 
     const applySession = (session: AuthSession | null) => {
       if (!active) return;
-      const user = session?.user ?? null;
+      const mfaRequired = session?.mfa_required === true;
+      const user = mfaRequired ? null : (session?.user ?? null);
       if (identity !== user?.id) {
         // Removing queries also cancels pending requests before another account
         // can observe their data. Same-user refreshes preserve the cache.
@@ -99,7 +101,7 @@ export function AuthProvider({
         identity = user?.id;
         setCatalogIdentity(user?.id ?? null);
       }
-      setState({ user, status: 'ready', error: null });
+      setState({ user, mfaRequired, status: 'ready', error: null });
     };
 
     const {

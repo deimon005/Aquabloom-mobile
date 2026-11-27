@@ -1,7 +1,15 @@
 {
   "cli": { "version": ">= 24.8.0", "appVersionSource": "local" },
   "build": {
-    "base": { "node": "24.3.0", "pnpm": "11.5.0" },
+    "base": {
+      "node": "24.3.0",
+      "pnpm": "11.5.0",
+      "env": {
+        "EXPO_PUBLIC_AUTH_PROVIDER": "aquabloom",
+        "EXPO_PUBLIC_API_URL": "https://api-aquabloom.inf.uct.cl/api/v1",
+        "EXPO_PUBLIC_SCIENTIFIC_API_ENABLED": "false"
+      }
+    },
     "development": {
       "extends": "base",
       "environment": "development",

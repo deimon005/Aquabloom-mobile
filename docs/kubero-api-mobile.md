@@ -1,0 +1,142 @@
+# Integración móvil con la API de Kubero UCT
+
+Configuración pública de esta entrega (27 de noviembre de 2026):
+
+```dotenv
+EXPO_PUBLIC_AUTH_PROVIDER=aquabloom
+EXPO_PUBLIC_API_URL=https://api-aquabloom.inf.uct.cl/api/v1
+EXPO_PUBLIC_SCIENTIFIC_API_ENABLED=false
+```
+
+El valor predeterminado del código, `.env.example` y los perfiles EAS apuntan
+a esta API. `.env.local` puede sobrescribirlos durante el desarrollo; reiniciar
+Metro al modificarlo. Para Android se necesita un nuevo build por la protección
+de captura de pantalla en la vinculación MFA. MapLibre también requiere un
+development build o APK propio; Expo Go no contiene todos los módulos.
+
+## Flujos conectados
+
+| Función móvil                                               | Ruta del servidor                                 |
+| ----------------------------------------------------------- | ------------------------------------------------- |
+| Iniciar sesión, con TOTP o recuperación si ya está activado | `POST /auth/login`                                |
+| Restaurar y renovar una sesión                              | `POST /auth/refresh`                              |
+| Comprobar una sesión al volver al primer plano              | `GET /auth/me`                                    |
+| Cerrar y revocar la sesión actual                           | `POST /auth/logout`                               |
+| Vincular y confirmar el autenticador propio                 | `POST /auth/mfa/enroll`, `POST /auth/mfa/confirm` |
+| Estado de API y PostgreSQL                                  | `GET /api/v1/health`                              |
+| Catálogo, búsqueda, región y paginación                     | `GET /api/v1/lakes`                               |
+| Detalle y geometría GeoJSON de un lago                      | `GET /api/v1/lakes/{id}`                          |
+| Estaciones de un lago                                       | `GET /api/v1/lakes/{id}/stations`                 |
+
+El prefijo `/api/v1` corresponde al catálogo; autenticación utiliza `/auth`
+en el mismo origen. El cliente valida respuestas, aplica un plazo de 15 segundos
+y no sigue redirecciones ni utiliza cookies para estas solicitudes.
+
+El catálogo público admite navegación sin cuenta. En esta infraestructura el
+registro público está deshabilitado y la app explica que las cuentas deben
+solicitarse al equipo. Cambiar únicamente un botón no habilita el registro.
+
+## Sesiones y segundo factor
+
+Los tokens de acceso y el perfil permanecen en memoria. Solo el token de
+renovación, su versión y el origen se guardan en SecureStore nativo; no se
+guardan contraseñas ni claves de servidor en la app. La renovación se serializa
+con el login y logout para evitar usar dos veces un token rotativo. En web,
+la sesión permanece en memoria y la API debe autorizar explícitamente el origen
+HTTPS mediante CORS antes de utilizarla desde un navegador.
+
+Una sesión administrativa pendiente de MFA no expone un usuario autenticado a
+las pantallas privadas ni aporta credenciales al cliente del catálogo. Se
+conserva solo en memoria durante un máximo de cinco minutos. La app permite al
+propietario iniciar la vinculación, agregar manualmente la clave TOTP en su
+autenticador, confirmar un código y guardar sus códigos de recuperación. Los
+códigos solo se muestran en esa pantalla; no se registran ni persisten. La app
+no publica la sesión completa hasta que se confirma su custodia. La pantalla
+nativa bloquea capturas; esto no sustituye la custodia privada del propietario.
+
+Los límites administrativos de inactividad, duración absoluta, reautenticación,
+autorización y consumo de TOTP se verifican en el servidor. La renovación
+automática no amplía el plazo de inactividad del backend. Un fallo de red no
+transforma una sesión vencida en válida. El logout elimina el registro local
+y solicita revocación remota; si el servidor no responde, no acredita su
+revocación y presenta un error. No hay migración automática de cuentas Supabase.
+
+## Validación reproducible y alcance
+
+```sh
+pnpm check
+pnpm verify:api
+pnpm export:android
+```
+
+`verify:api` usa los adaptadores y validadores reales de la app para consultar
+salud y catálogo mediante HTTPS. Es de solo lectura y no necesita credenciales.
+Las pruebas de autenticación y MFA usan respuestas sintéticas, con casos de
+rotación, aislamiento entre servidores, revocación y fallo del almacén seguro.
+La validación Android y la evidencia de esta entrega se completan al terminar
+la construcción y las comprobaciones locales.
+
+El adaptador móvil también se comprobó contra el servidor real con una sesión
+administrativa: login correcto, `mfa_required=true`, perfil privado rechazado
+con HTTP 403 y logout revocado. La prueba no vinculó ningún autenticador ni
+guardó contraseñas o tokens nuevos. La activación del segundo factor sigue
+siendo una operación personal del propietario.
+
+## Construcción local en Windows
+
+Se actualizaron los parches de Expo dentro del SDK 57; `expo-doctor` aprobó
+21 de 21 comprobaciones. La configuración nativa generada existente forzaba
+Java 25; se ajustó localmente a JDK 21, conforme a los requisitos del proyecto.
+Si `android/gradle/gradle-daemon-jvm.properties` selecciona otra versión,
+ajustar su criterio a `toolchainVersion=21` antes de construir. El archivo
+anterior se conserva fuera de Git para recuperación.
+
+Las rutas de CMake dentro del almacén pnpm excedían el límite de Windows.
+El script de inicialización cambia únicamente la ubicación de sus archivos
+temporales a `.android-cxx`, sin modificar las bibliotecas ni sus fuentes:
+
+También conserva explícitamente el modo C++ del compilador. Al convertir una
+ruta del SDK con espacios a su nombre corto de Windows, `clang++.exe` perdía
+ese modo y no enlazaba la biblioteca estándar. Este ajuste se limita al proceso
+de construcción local.
+
+```powershell
+cd android
+.\gradlew.bat assembleRelease --init-script ..\scripts\android-windows.init.gradle --no-daemon --max-workers=2 '-PreactNativeArchitectures=arm64-v8a,x86_64'
+```
+
+La firma local de evaluación utiliza la configuración de firma existente del
+proyecto. No acredita una publicación en Google Play ni una firma de producción.
+
+## Dependencias y revisión pendiente
+
+Se actualizaron Zod y parches compatibles de `shell-quote`, `node-forge`,
+`source-map-js` y `brace-expansion`. El archivo de bloqueo conserva las
+versiones efectivas. Referencias de mantenimiento:
+[aviso de Zod](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) y
+[aviso de shell-quote](https://github.com/advisories/GHSA-pqg4-j6r4-53mv).
+
+La auditoría del árbol instalado todavía informa tres avisos: dos moderados y
+uno alto, asociados a `decode-uri-component@0.2.2` y `minimatch@10.2.6`.
+El primero llega mediante `query-string` de Expo Router y puede afectar el
+procesamiento de enlaces; el segundo corresponde al árbol de herramientas.
+Queda pendiente adoptar una corrección compatible del SDK. No se forzaron
+cambios mayores de módulos CommonJS a ESM ni se ocultaron esos avisos; esta
+entrega no acredita una auditoría sin vulnerabilidades. Revisar antes de una
+distribución pública fuera de esta evaluación.
+
+La base recién desplegada no tiene lagos y no se han trasladado datos de
+Supabase. Por ello, una respuesta vacía es válida y no debe sustituirse por
+datos ficticios. Los detalles y estaciones se prueban con contratos sintéticos
+hasta contar con registros reales autorizados.
+
+Las observaciones y fotos del Sprint 2 siguen siendo borradores locales;
+esta integración no declara una sincronización de esos archivos con el servidor.
+Las rutas científicas propuestas siguen deshabilitadas porque no están completas
+en esta infraestructura. Las demostraciones existentes continúan siendo optativas
+y están identificadas como sintéticas.
+
+Para recuperar la versión anterior, revertir los commits de esta rama y generar
+otro build conservando el mismo identificador Android. No borrar bases ni fotos
+del teléfono como mecanismo de actualización. Las sesiones del proveedor anterior
+no se importan al nuevo proveedor; se requiere iniciar sesión en AquaBloom.

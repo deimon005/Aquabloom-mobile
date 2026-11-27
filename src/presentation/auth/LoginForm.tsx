@@ -14,12 +14,14 @@ type LoginFormProps = {
   onSubmit: (credentials: LoginCredentials) => Promise<void>;
   onAuthenticated?: () => void;
   localEnvironment?: boolean;
+  secondFactorEnabled?: boolean;
 };
 
 export function LoginForm({
   onSubmit,
   onAuthenticated,
   localEnvironment,
+  secondFactorEnabled,
 }: LoginFormProps) {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const {
@@ -112,6 +114,33 @@ export function LoginForm({
           </View>
         )}
       />
+
+      {secondFactorEnabled ? (
+        <Controller
+          control={control}
+          name="secondFactor"
+          render={({ field: { onChange, value } }) => (
+            <View style={styles.field}>
+              <Text style={styles.label}>
+                Segundo factor (si ya está activado)
+              </Text>
+              <TextInput
+                accessibilityLabel="Código de autenticador o de recuperación"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="one-time-code"
+                textContentType="oneTimeCode"
+                secureTextEntry
+                maxLength={64}
+                editable={!isSubmitting}
+                value={value ?? ''}
+                onChangeText={onChange}
+                style={styles.input}
+              />
+            </View>
+          )}
+        />
+      ) : null}
 
       {submissionError && (
         <Text accessibilityRole="alert" style={styles.error}>

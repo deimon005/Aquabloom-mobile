@@ -12,9 +12,20 @@ export default function Login() {
     auth: { signInWithPassword },
     config,
   } = useAppServices();
-  const { user, status } = useCurrentUser();
+  const { user, status, mfaRequired } = useCurrentUser();
   const { returnTo } = useLocalSearchParams<{ returnTo?: string | string[] }>();
   if (user) return <Redirect href={loginDestination(returnTo ?? '/profile')} />;
+  if (mfaRequired)
+    return (
+      <Redirect
+        href={{
+          pathname: '/mfa',
+          params: {
+            returnTo: typeof returnTo === 'string' ? returnTo : '/profile',
+          },
+        }}
+      />
+    );
   return (
     <Screen
       title="Iniciar sesión"
@@ -30,24 +41,28 @@ export default function Login() {
           <LoginForm
             onSubmit={signInWithPassword}
             localEnvironment={config?.authProvider === 'local'}
+            secondFactorEnabled={config?.authProvider === 'aquabloom'}
           />
-          <Link
-            style={{
-              color: tokens.colors.primary,
-              textAlign: 'center',
-              padding: 14,
-              fontWeight: '700',
-              fontSize: 15,
-            }}
-            href={{
-              pathname: '/register',
-              params: {
-                returnTo: typeof returnTo === 'string' ? returnTo : '/profile',
-              },
-            }}
-          >
-            Crear cuenta
-          </Link>
+          {config.registrationEnabled !== false ? (
+            <Link
+              style={{
+                color: tokens.colors.primary,
+                textAlign: 'center',
+                padding: 14,
+                fontWeight: '700',
+                fontSize: 15,
+              }}
+              href={{
+                pathname: '/register',
+                params: {
+                  returnTo:
+                    typeof returnTo === 'string' ? returnTo : '/profile',
+                },
+              }}
+            >
+              Crear cuenta
+            </Link>
+          ) : null}
         </>
       )}
     </Screen>

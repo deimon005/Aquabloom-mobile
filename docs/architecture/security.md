@@ -15,6 +15,10 @@ y su actualización conserva sus propios criterios de aceptación.
 
 ## Controles aplicados
 
+- AquaBloom es el proveedor predeterminado y usa la API HTTPS de Kubero.
+  Su integración, MFA, custodia de tokens y límites están documentados en
+  [Integración móvil con Kubero](../kubero-api-mobile.md). No hay contraseñas,
+  credenciales de PostgreSQL ni claves JWT del servidor en el bundle.
 - La configuración pública se valida antes de crear clientes. Una combinación
   inválida deja el servicio sin configurar. `EXPO_PUBLIC_*` no admite secretos.
 - Supabase conserva su almacenamiento nativo mediante SecureStore. El proveedor

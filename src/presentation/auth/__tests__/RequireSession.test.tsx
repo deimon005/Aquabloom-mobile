@@ -34,6 +34,20 @@ it('redirects anonymous access without mounting private content', async () => {
     params: { returnTo: '/profile' },
   });
 });
+
+it('requires MFA before mounting private content for a restricted session', async () => {
+  state({ mfaRequired: true });
+  await render(
+    <RequireSession>
+      <Text>Private account</Text>
+    </RequireSession>,
+  );
+  expect(screen.queryByText('Private account')).toBeNull();
+  expect(jest.mocked(Redirect).mock.calls[0][0].href).toEqual({
+    pathname: '/mfa',
+    params: { returnTo: '/profile' },
+  });
+});
 it('waits for restoration and removes private content after logout', async () => {
   state({ status: 'loading' });
   const tree = () => (

@@ -33,9 +33,15 @@ export function CatalogScreen() {
   const [search, setSearch] = useState('');
   const [region, setRegion] = useState('');
   const [filters, setFilters] = useState<LakeFilters>(initialFilters);
+  const [filterError, setFilterError] = useState<string | null>(null);
   const lakes = useLakes(filters);
 
   const applyFilters = () => {
+    if (search.trim() && search.trim().length < 3) {
+      setFilterError('Escribe al menos 3 caracteres para buscar un lago.');
+      return;
+    }
+    setFilterError(null);
     setFilters({
       search,
       region,
@@ -44,6 +50,7 @@ export function CatalogScreen() {
     });
   };
   const clearFilters = () => {
+    setFilterError(null);
     setSearch('');
     setRegion('');
     setFilters(initialFilters);
@@ -67,6 +74,7 @@ export function CatalogScreen() {
           onChangeText={setSearch}
           onSubmitEditing={applyFilters}
           placeholder="Ej. Villarrica"
+          maxLength={255}
           returnKeyType="search"
           style={styles.input}
           value={search}
@@ -78,10 +86,19 @@ export function CatalogScreen() {
           onChangeText={setRegion}
           onSubmitEditing={applyFilters}
           placeholder="Ej. La Araucanía"
+          maxLength={255}
           returnKeyType="search"
           style={styles.input}
           value={region}
         />
+        {filterError ? (
+          <Text
+            accessibilityRole="alert"
+            style={{ color: tokens.colors.error }}
+          >
+            {filterError}
+          </Text>
+        ) : null}
         <View style={[styles.actions, layout.stackActions && styles.stack]}>
           <AppButton
             onPress={applyFilters}

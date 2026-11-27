@@ -71,6 +71,18 @@ describe('CatalogScreen', () => {
     expect(mockedUseLakes).toHaveBeenLastCalledWith({ page: 1, page_size: 20 });
   });
 
+  it('explains the API minimum search length before changing the query', async () => {
+    const view = await render(<CatalogScreen />);
+    await fireEvent.changeText(view.getByLabelText('Nombre del lago'), 'ab');
+    await fireEvent.press(
+      view.getByRole('button', { name: 'Aplicar filtros' }),
+    );
+    expect(
+      view.getByText('Escribe al menos 3 caracteres para buscar un lago.'),
+    ).toBeTruthy();
+    expect(mockedUseLakes).toHaveBeenLastCalledWith({ page: 1, page_size: 20 });
+  });
+
   it('muestra resultados accesibles y navega a la ficha del lago', async () => {
     mockedUseLakes.mockReturnValue(
       queryResult({

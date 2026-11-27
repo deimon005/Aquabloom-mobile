@@ -6,7 +6,16 @@ export type AuthUser = {
   app_metadata?: Record<string, unknown>;
   user_metadata: Record<string, unknown>;
 };
-export type AuthSession = { user: AuthUser; access_token?: string };
+export type AuthSession = {
+  user: AuthUser;
+  access_token?: string;
+  mfa_required?: boolean;
+};
+export type MfaClient = {
+  startEnrollment: () => Promise<{ secret: string; account: string }>;
+  confirmEnrollment: (code: string) => Promise<{ recoveryCodes: string[] }>;
+  finishEnrollment: () => Promise<void>;
+};
 export type AuthClient = {
   auth: {
     getSession: () => Promise<{

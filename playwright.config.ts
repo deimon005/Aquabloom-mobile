@@ -14,6 +14,7 @@ export default defineConfig({
       CI: '1',
       EXPO_NO_DOTENV: '1',
       EXPO_PUBLIC_API_URL: 'https://api.aquabloom.invalid',
+      EXPO_PUBLIC_AUTH_PROVIDER: 'supabase',
       EXPO_PUBLIC_SUPABASE_URL: 'https://auth.aquabloom.invalid',
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e_fixture',
     },

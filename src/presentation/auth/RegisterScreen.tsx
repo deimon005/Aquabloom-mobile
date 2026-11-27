@@ -56,6 +56,16 @@ export function RegisterScreen() {
     }
   });
   if (user) return <Redirect href={loginDestination(returnTo ?? '/profile')} />;
+  if (config?.registrationEnabled === false)
+    return (
+      <Screen title="Crear cuenta">
+        <Text>
+          El registro público está deshabilitado. Solicita tu cuenta al equipo
+          de AquaBloom.
+        </Text>
+        <Link href="/login">Ir a iniciar sesión</Link>
+      </Screen>
+    );
   return (
     <Screen
       title="Crear cuenta"

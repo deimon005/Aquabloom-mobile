@@ -1,5 +1,6 @@
 import type { AuthChangeEvent, Session, User } from '@supabase/supabase-js';
 import type { AuthClient } from '../AuthProvider';
+import type { AuthSession } from '../../../domain/auth/auth';
 
 export function sessionFor(id = 'jose', email = 'jose@example.com'): Session {
   const user: User = {
@@ -19,7 +20,7 @@ export function sessionFor(id = 'jose', email = 'jose@example.com'): Session {
   };
 }
 
-export function authFixture(session: Session | null = null) {
+export function authFixture(session: AuthSession | null = null) {
   let listener:
     Parameters<AuthClient['auth']['onAuthStateChange']>[0] | undefined;
   const unsubscribe = jest.fn();
@@ -56,7 +57,7 @@ export function authFixture(session: Session | null = null) {
     getSession,
     signOut,
     unsubscribe,
-    emit: (event: AuthChangeEvent, next: Session | null) =>
+    emit: (event: AuthChangeEvent, next: AuthSession | null) =>
       listener?.(event, next),
   };
 }

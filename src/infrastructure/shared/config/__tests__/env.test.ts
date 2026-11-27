@@ -2,10 +2,13 @@ import { parseEnv } from '../env';
 it('allows startup before credentials are provided', () => {
   expect(parseEnv({ apiUrl: '', supabaseUrl: '' }).success).toBe(true);
 });
-it('defaults to Supabase and allows local auth only with a development API', () => {
+it('defaults to AquaBloom and allows local auth only with a development API', () => {
   expect(parseEnv({}, false)).toMatchObject({
     success: true,
-    data: { authProvider: 'supabase' },
+    data: {
+      authProvider: 'aquabloom',
+      apiUrl: 'https://api-aquabloom.inf.uct.cl/api/v1',
+    },
   });
   expect(
     parseEnv(
@@ -28,6 +31,14 @@ it('defaults to Supabase and allows local auth only with a development API', () 
     parseEnv({ authProvider: 'local', apiUrl: 'not-a-url' }, true).success,
   ).toBe(false);
   expect(parseEnv({ authProvider: 'unknown' }, true).success).toBe(false);
+});
+it('rejects cleartext AquaBloom authentication in production', () => {
+  expect(
+    parseEnv({ apiUrl: 'http://127.0.0.1:8000/api/v1' }, false).success,
+  ).toBe(false);
+  expect(
+    parseEnv({ apiUrl: 'http://remote.example/api/v1' }, true).success,
+  ).toBe(false);
 });
 it('rejects malformed API URLs', () => {
   expect(parseEnv({ apiUrl: 'not-a-url' }).success).toBe(false);

@@ -1,5 +1,6 @@
 import type {
   AuthClient,
+  MfaClient,
   SessionCache,
   SessionRefresh,
 } from '../../domain/auth/auth';
@@ -17,13 +18,15 @@ import type { createScientificQueries } from '../scientific/scientificQueries';
 
 export type AppServices = {
   config: {
-    authProvider?: 'local' | 'supabase';
+    authProvider?: 'aquabloom' | 'local' | 'supabase';
+    registrationEnabled?: boolean;
     apiUrl?: string;
     environmentValid: boolean;
     scientificApiEnabled: boolean;
   };
   auth: {
     client: AuthClient | null;
+    mfa?: MfaClient;
     sessionRefresh: SessionRefresh | null;
     signInWithPassword: (credentials: LoginCredentials) => Promise<void>;
     signUpWithPassword: (

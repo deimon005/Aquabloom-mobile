@@ -19,6 +19,13 @@ export function getAuthErrorMessage(error: unknown) {
   const message =
     typeof failure.message === 'string' ? failure.message.toLowerCase() : '';
 
+  if (code === 'mfa_required')
+    return 'Ingresa también el código de tu autenticador o un código de recuperación.';
+  if (code === 'mfa_invalid')
+    return 'El segundo factor no es válido o ya fue utilizado. Usa un código nuevo.';
+  if (code === 'storage_failed')
+    return 'No se pudo guardar la sesión en el almacenamiento seguro del dispositivo.';
+
   if (code === 'invalid_credentials' || message.includes('invalid login')) {
     return 'El correo o la contraseña son incorrectos.';
   }

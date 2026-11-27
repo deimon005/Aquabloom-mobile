@@ -4,23 +4,26 @@ describe('Supabase bootstrap', () => {
     jest.dontMock('@supabase/supabase-js');
   });
 
-  it('does not create a Supabase client when the local provider is selected', () => {
-    const createClient = jest.fn();
-    jest.isolateModules(() => {
-      jest.doMock('../../shared/config/env', () => ({
-        env: {
-          authProvider: 'local',
-          supabaseUrl: 'https://example.supabase.co',
-          supabaseKey: 'public-test',
-        },
-      }));
-      jest.doMock('@supabase/supabase-js', () => ({ createClient }));
-      const { supabase } =
-        jest.requireActual<typeof import('../supabase')>('../supabase');
-      expect(supabase).toBeNull();
-    });
-    expect(createClient).not.toHaveBeenCalled();
-  });
+  it.each(['local', 'aquabloom'])(
+    'does not create a Supabase client when %s is selected',
+    (authProvider) => {
+      const createClient = jest.fn();
+      jest.isolateModules(() => {
+        jest.doMock('../../shared/config/env', () => ({
+          env: {
+            authProvider,
+            supabaseUrl: 'https://example.supabase.co',
+            supabaseKey: 'public-test',
+          },
+        }));
+        jest.doMock('@supabase/supabase-js', () => ({ createClient }));
+        const { supabase } =
+          jest.requireActual<typeof import('../supabase')>('../supabase');
+        expect(supabase).toBeNull();
+      });
+      expect(createClient).not.toHaveBeenCalled();
+    },
+  );
 
   it('allows startup without credentials', () => {
     jest.isolateModules(() => {
@@ -42,6 +45,7 @@ describe('Supabase bootstrap', () => {
     jest.isolateModules(() => {
       jest.doMock('../../shared/config/env', () => ({
         env: {
+          authProvider: 'supabase',
           supabaseUrl: 'https://example.supabase.co',
           supabaseKey: 'sb_publishable_test',
         },

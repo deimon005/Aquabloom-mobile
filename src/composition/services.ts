@@ -2,6 +2,7 @@ import type { AppServices } from '../application/shared/AppServices';
 import { env, environment } from './config';
 import {
   authClient,
+  mfaClient,
   sessionRefresh,
   signInWithPassword,
   signUpWithPassword,
@@ -18,12 +19,14 @@ export function createAppServices(): AppServices {
   return {
     config: {
       authProvider: env.authProvider,
+      registrationEnabled: env.authProvider !== 'aquabloom',
       apiUrl: env.apiUrl,
       environmentValid: environment.success,
       scientificApiEnabled,
     },
     auth: {
       client: authClient,
+      mfa: mfaClient,
       sessionRefresh,
       signInWithPassword,
       signUpWithPassword,

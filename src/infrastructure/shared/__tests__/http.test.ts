@@ -19,6 +19,11 @@ describe('HTTP client', () => {
     expect(fetcher.mock.calls[0][1].headers.get('Authorization')).toBe(
       'Bearer test-token',
     );
+    expect(fetcher.mock.calls[0][1]).toMatchObject({
+      credentials: 'omit',
+      redirect: 'error',
+      cache: 'no-store',
+    });
   });
   it('does not leak a server error body', async () => {
     fetcher.mockResolvedValue({

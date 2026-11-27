@@ -12,6 +12,9 @@ export async function signInWithPassword(
   const { error } = await client.auth.signInWithPassword({
     email: credentials.email,
     password: credentials.password,
+    ...(credentials.secondFactor
+      ? { secondFactor: credentials.secondFactor }
+      : {}),
   });
 
   if (error) throw error;

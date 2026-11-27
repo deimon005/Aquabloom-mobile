@@ -39,6 +39,17 @@ it('loads the current user and updates their profile on auth events', async () =
   expect(screen.getByText('new@example.com')).toBeTruthy();
 });
 
+it('does not expose an administrator identity before MFA is confirmed', async () => {
+  const auth = authFixture({ ...sessionFor(), mfa_required: true });
+  await mount(auth.client);
+  expect(await screen.findByText('ready')).toBeTruthy();
+  expect(screen.queryByText('jose@example.com')).toBeNull();
+  await act(() =>
+    auth.emit('SIGNED_IN', { ...sessionFor(), mfa_required: false }),
+  );
+  expect(await screen.findByText('jose@example.com')).toBeTruthy();
+});
+
 it('starts without configuration and does not call Supabase', async () => {
   await mount(null);
   expect(screen.getByText('unconfigured')).toBeTruthy();
