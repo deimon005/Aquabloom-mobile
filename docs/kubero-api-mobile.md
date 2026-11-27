@@ -166,10 +166,24 @@ cambios mayores de módulos CommonJS a ESM ni se ocultaron esos avisos; esta
 entrega no acredita una auditoría sin vulnerabilidades. Revisar antes de una
 distribución pública fuera de esta evaluación.
 
-La base recién desplegada no tiene lagos y no se han trasladado datos de
-Supabase. Por ello, una respuesta vacía es válida y no debe sustituirse por
-datos ficticios. Los detalles y estaciones se prueban con contratos sintéticos
-hasta contar con registros reales autorizados.
+### Datos de evaluación cargados
+
+La comprobación inicial del APK y sus capturas se realizaron con el catálogo
+vacío. Posteriormente, el 27 de noviembre de 2026, se cargó el conjunto
+`[AQUA-EVAL-V1]` en Kubero: 24 lagos activos, 2 inactivos y 78 estaciones.
+Los nombres usan el prefijo `EVAL -` y las descripciones advierten que sus
+geometrías son sintéticas y no representan mediciones ni límites oficiales.
+
+La lectura con los adaptadores reales de esta app verificó páginas de 20 y 4
+lagos, búsqueda de Villarrica, filtros por tres regiones, detalle GeoJSON y tres
+estaciones para el lago de ejemplo. La API mantiene el rechazo HTTP 403 de
+consultas anónimas a lagos inactivos. No hace falta otro APK para consultar los
+registros remotos; vuelve a entrar al catálogo para actualizar la consulta.
+
+La carga está documentada en el repositorio de la API, rama
+`data/evaluation-seed`, archivo `docs/EVALUATION_DATA.md`. No se trasladaron
+cuentas, archivos ni datos anteriores de Supabase. La vinculación del
+autenticador del administrador sigue correspondiendo al propietario.
 
 Las observaciones y fotos del Sprint 2 siguen siendo borradores locales;
 esta integración no declara una sincronización de esos archivos con el servidor.
