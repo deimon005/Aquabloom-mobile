@@ -11,6 +11,16 @@ gradle.beforeProject { target ->
             // CMake's Windows short path can rename clang++.exe to CLANG_~1.EXE
             // when the SDK path contains spaces, losing its C++ linker mode.
             android.defaultConfig.externalNativeBuild.cmake.cppFlags.add('--driver-mode=g++')
+            if (target.name == 'app') {
+                def ninja = new File(target.rootProject.projectDir.parentFile,
+                    '.native-tools/ninja-1.13.2/ninja.exe')
+                if (!ninja.isFile()) {
+                    throw new GradleException('Run scripts/setup-windows-ninja.ps1 before building on Windows.')
+                }
+                android.defaultConfig.externalNativeBuild.cmake.arguments.add(
+                    "-DCMAKE_MAKE_PROGRAM=${ninja.absolutePath.replace('\\', '/')}"
+                )
+            }
         }
     }
 }

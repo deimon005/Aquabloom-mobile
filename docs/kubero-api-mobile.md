@@ -100,7 +100,14 @@ ruta del SDK con espacios a su nombre corto de Windows, `clang++.exe` perdía
 ese modo y no enlazaba la biblioteca estándar. Este ajuste se limita al proceso
 de construcción local.
 
+MapLibre genera también rutas de entrada de más de 260 caracteres. Se usa
+Ninja 1.13.2 local al proyecto para ese módulo. El instalador descarga el archivo
+oficial de `ninja-build/ninja` y comprueba su SHA-256 antes de extraerlo; no
+reemplaza la herramienta del SDK global. La carpeta `.native-tools` queda fuera
+de Git y del paquete móvil.
+
 ```powershell
+.\scripts\setup-windows-ninja.ps1
 cd android
 .\gradlew.bat assembleRelease --init-script ..\scripts\android-windows.init.gradle --no-daemon --max-workers=2 '-PreactNativeArchitectures=arm64-v8a,x86_64'
 ```

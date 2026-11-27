@@ -5,6 +5,8 @@ coverage
 package-lock.json
 pnpm-lock.yaml
 android
+.android-cxx
+.native-tools
 ios
 src/infrastructure/shared/contracts/api.generated.ts
 test-results
