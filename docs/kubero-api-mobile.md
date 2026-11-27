@@ -73,8 +73,42 @@ pnpm export:android
 salud y catálogo mediante HTTPS. Es de solo lectura y no necesita credenciales.
 Las pruebas de autenticación y MFA usan respuestas sintéticas, con casos de
 rotación, aislamiento entre servidores, revocación y fallo del almacén seguro.
-La validación Android y la evidencia de esta entrega se completan al terminar
-la construcción y las comprobaciones locales.
+Evidencia de esta entrega:
+
+| Comprobación         | Resultado                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pnpm check`         | Formato, lint y tipos correctos; 367 pruebas Jest, 29 de persistencia, 2 de permisos y 5 de arquitectura aprobadas |
+| `pnpm test:e2e`      | 3 flujos de interfaz aprobados con servicios simulados                                                             |
+| `pnpm run doctor`    | 21 de 21 comprobaciones aprobadas con Expo 57.0.34                                                                 |
+| `pnpm verify:api`    | API y PostgreSQL disponibles; catálogo real vacío y paginación de 20 registros aceptada                            |
+| Archivo de bloqueo   | Instalación congelada correcta; también validado con pnpm 11.5.0, declarado para EAS                               |
+| Revisión de secretos | Sin coincidencias de las credenciales privadas del proyecto en las fuentes revisadas                               |
+
+Las pruebas simuladas de interfaz no sustituyen la comprobación nativa del APK
+ni acreditan la activación personal de MFA.
+
+### APK y simulador verificados
+
+- Construcción `assembleRelease` aprobada para `arm64-v8a` y `x86_64`.
+- Firma del APK verificada con `apksigner`.
+- Instalación mediante `adb install -r` e inicio correctos en
+  `Medium_Phone_API_37.0`, Android 17 / API 37.
+- Pantalla principal: **API disponible**, comprobado en la interfaz nativa.
+- Catálogo: respuesta vacía, sin error de conexión, coherente con PostgreSQL.
+- Manifest final: cámara y ubicación de primer plano; sin audio, acceso general
+  a imágenes/vídeos ni ubicación en segundo plano.
+- APK y bundle revisados sin coincidencias de las credenciales privadas del
+  proyecto. La dirección de Kubero está incorporada al bundle.
+
+Artefacto local: `D:\Integracion\entregas\aquabloom-api\AquaBloom-API-evaluacion.apk`
+(92.179.292 bytes). Las capturas públicas `API-disponible.png` y
+`Catalogo-vacio.png` están en el mismo directorio.
+
+SHA-256 del APK:
+
+```text
+1e77771145a169ff61eb3cd5d0032b883ffce255012230dce4cdb46cae7f4373
+```
 
 El adaptador móvil también se comprobó contra el servidor real con una sesión
 administrativa: login correcto, `mfa_required=true`, perfil privado rechazado
