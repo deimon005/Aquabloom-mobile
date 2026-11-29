@@ -2,7 +2,7 @@ import { nativePhotoStorage } from '../nativePhotoStorage';
 import { scopeSegment } from '../../../domain/observations/photoStorage';
 
 const mockFiles = new Map<string, number>();
-const mockCopy = jest.fn(async () => undefined);
+const mockCopy = jest.fn<Promise<void>, []>(async () => undefined);
 jest.mock('expo-file-system', () => {
   const uri = (parts: (string | { uri: string })[]) =>
     parts
