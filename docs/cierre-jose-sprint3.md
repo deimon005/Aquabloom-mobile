@@ -67,6 +67,30 @@ del emulador puede diferir del anfitrión tras pausarlo durante las compilacione
 
 ## Artefactos y revisión
 
+### APK normal con las correcciones instalado en el emulador
+
+Después de los ensayos aislados se compiló la entrada normal `expo-router/entry`
+del commit `8d3786fdfec859e4ed1912f872e060fb2799e816`. El APK de la aplicación
+`com.aquabloom.mobile` se instaló mediante `adb install -r`, sin borrar datos,
+y se abrió su `MainActivity` en el emulador visible. El hash del APK instalado
+se comparó con el artefacto y coincide. Esto sustituye el APK de evaluación
+anterior que se había abierto inicialmente.
+
+- Archivo local: `D:\Integracion\entregas\jose-sprint3-2026-11-29\producto-corregido\AquaBloom-corregida-8d3786f.apk`.
+- SHA-256: `4c7f172bb80276c0a39978bceb77145574d64a47476ee4ab51ee692708a1e8bc`.
+- El mapa de fuentes del bundle acredita `await source.copy(target)` y la
+  invalidación de consultas sin borrado global al restaurar identidad.
+- Compilación release normal, firma comprobada y ejecutable de QA ausente.
+- La revisión de secretos conocidos del APK no encontró coincidencias.
+- La API volvió a responder salud/base de datos `ok`, con catálogo de 38 lagos.
+- [Verificación de instalación y hashes](evidencias/jose-sprint3-2026-11-29/producto-corregido/verification.json).
+
+Esta es una instalación local para verificación manual, sin despliegue en el
+servidor ni publicación en una tienda. La consulta científica real sigue con
+su configuración previa y deshabilitada hasta completar su integración.
+
+### APK e informes del ensayo aislado
+
 Emulador Android 17/API 37, x86_64, con almacenamiento temporal de pruebas.
 Paquete aislado: `com.aquabloom.mobile.joseqa`. Los dos APK son de QA, depurables
 y con datos sintéticos; no son una publicación del producto. Están disponibles
