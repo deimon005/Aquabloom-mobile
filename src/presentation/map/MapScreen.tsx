@@ -24,6 +24,7 @@ import { EstimateInfoSheet } from './EstimateInfoSheet';
 import { tokens } from '../shared/theme/tokens';
 import { isCatalogId } from '../../domain/lakes/catalogSchemas';
 import { lakeVisualizationExample } from '../../domain/map/spatialData';
+import { scientificDate } from '../scientific/scientificPresentation';
 
 export function MapScreen() {
   const params = useLocalSearchParams<{ lakeId?: string | string[] }>();
@@ -199,6 +200,13 @@ function MapScreenContent({ requestedLake }: { requestedLake: string }) {
           ) : (
             <Text>{feature.properties.name}</Text>
           ))}
+        {feature &&
+          detail.data?.description &&
+          !(showSheet && !selectedStation) && (
+            <Text style={{ color: tokens.colors.muted, fontSize: 11 }}>
+              {detail.data.description}
+            </Text>
+          )}
         {detail.isOffline && !detail.isError && (
           <OfflineNotice savedAt={detail.savedAt} />
         )}
@@ -442,7 +450,10 @@ function MapScreenContent({ requestedLake }: { requestedLake: string }) {
               {selectedMeasurement?.unit ?? surface?.unit}
             </Text>
             <Text>
-              Fecha: {selectedMeasurement?.measured_at ?? surface?.observed_at}
+              Fecha:{' '}
+              {scientificDate(
+                selectedMeasurement?.measured_at ?? surface!.observed_at,
+              )}
             </Text>
             {selectedCell && <Text>Modelo: {surface?.model_version}</Text>}
             <Button

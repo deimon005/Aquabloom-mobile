@@ -16,7 +16,9 @@ export const measurementSchema = z.object({
   value: z.number().finite(),
   unit: z.string().min(1),
   variable: z.string().min(1),
-  measured_at: z.iso.datetime(),
+  measured_at: z.union([z.iso.date(), z.iso.datetime()]),
+  time_precision: z.enum(['date', 'datetime']).optional(),
+  warning: z.string().optional(),
 });
 export const predictionSurfaceSchema = z.object({
   lake_id: catalogId,

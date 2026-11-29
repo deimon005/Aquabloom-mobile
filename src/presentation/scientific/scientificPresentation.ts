@@ -13,6 +13,10 @@ export function metadata(value: string | null | undefined) {
   return value?.trim() || 'No informado';
 }
 export function scientificDate(value: string) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split('-');
+    return `${day}-${month}-${year} · hora no registrada`;
+  }
   return new Date(value).toLocaleString('es-CL', { timeZone: 'UTC' }) + ' UTC';
 }
 export function scientificError(error: unknown) {

@@ -8,7 +8,9 @@ export function ScientificNotice({ source }: { source: ScientificSource }) {
       <Text accessibilityRole="alert" style={{ color: tokens.colors.text }}>
         {source === 'demo'
           ? 'DEMOSTRACIÓN LOCAL · Datos sintéticos. Sin consulta al servidor; no son resultados ambientales reales.'
-          : 'Contrato científico propuesto · Pendiente de acuerdo con Web/API. Esta interfaz no acredita integración real.'}
+          : source === 'proposal'
+            ? 'Estimaciones históricas experimentales · Revisa el modelo, la escena y las advertencias de cada resultado.'
+            : 'Consulta científica remota deshabilitada.'}
       </Text>
       <Text style={{ color: tokens.colors.text, lineHeight: 24 }}>
         Las estimaciones son experimentales. Clorofila-a no equivale a toxicidad
