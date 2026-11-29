@@ -10,6 +10,10 @@ import { api } from '../../../composition/api';
 import { CatalogScreen } from '../../lakes/CatalogScreen';
 import { LakeDetailScreen } from '../../lakes/LakeDetailScreen';
 import { lake, lakeId, station } from '../../lakes/__tests__/fixtures';
+import { EstimatesScreen } from '../../scientific/EstimatesScreen';
+import { createScientificQueries } from '../../../application/scientific/scientificQueries';
+import { AppServicesProvider } from '../../shared/services/AppServicesProvider';
+import type { AppServices } from '../../../application/shared/AppServices';
 import {
   catalogCache,
   cachedCatalog,
@@ -17,6 +21,9 @@ import {
 } from '../../../composition/catalogCache';
 
 jest.mock('../../../composition/api', () => ({ api: jest.fn() }));
+jest.mock('../../auth/useCurrentUser', () => ({
+  useCurrentUser: () => ({ user: { id: 'account-a' } }),
+}));
 jest.mock('expo-router', () => ({
   Link: jest.requireActual('react-native').Text,
   router: { push: jest.fn() },
@@ -77,6 +84,59 @@ it('shows an actionable cache miss instead of leaving an offline query paused', 
   ).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Reintentar' })).toBeTruthy();
   expect(request).not.toHaveBeenCalled();
+});
+
+it('automatically replaces the dated scientific snapshot when connectivity returns', async () => {
+  const estimate = {
+    id: lakeId,
+    lake_id: lakeId,
+    point_id: 'QA-point',
+    value: 12,
+    unit: 'mg/m3',
+    variable: 'chlorophyll-a',
+    observed_at: '2026-11-29T15:00:00Z',
+    status: 'experimental',
+    warnings: [],
+  };
+  jest
+    .spyOn(catalogCache, 'read')
+    .mockResolvedValue({ data: { items: [estimate] }, savedAt: Date.now() });
+  const loadEstimates = jest.fn(async () => ({
+    items: [{ ...estimate, value: 24 }],
+  }));
+  const scientificQueries = createScientificQueries(
+    { loadEstimates, loadJob: jest.fn() },
+    catalogCache,
+    'https://qa.example.test',
+    () => onlineManager.isOnline(),
+  );
+  // This screen only consumes these two service groups; storage is covered by
+  // the real-SQLite and native suites, while this test exercises QueryClient.
+  const services = {
+    config: {
+      apiUrl: 'https://qa.example.test',
+      scientificApiEnabled: true,
+      environmentValid: true,
+    },
+    scientificQueries,
+  } as AppServices;
+  await mount(
+    <AppServicesProvider services={services}>
+      <EstimatesScreen lakeId={lakeId} />
+    </AppServicesProvider>,
+  );
+  expect(await screen.findByText('Valor: 12 mg/m3')).toBeTruthy();
+  expect(
+    screen.getByText(/Sin conexión. Mostrando datos guardados/),
+  ).toBeTruthy();
+  expect(loadEstimates).not.toHaveBeenCalled();
+  await act(async () => {
+    onlineManager.setOnline(true);
+  });
+  expect(await screen.findByText('Valor: 24 mg/m3')).toBeTruthy();
+  expect(
+    screen.queryByText(/Sin conexión. Mostrando datos guardados/),
+  ).toBeNull();
 });
 
 it('opens saved lake details and their stations without a network request', async () => {
