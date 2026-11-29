@@ -84,6 +84,7 @@ jobs:
           import json
           import os
           import re
+          import urllib.error
           import urllib.request
           import zipfile
           from pathlib import Path
@@ -139,17 +140,24 @@ jobs:
               fail('missing-https-apk-artifact')
           apk = Path(os.environ['RUNNER_TEMP']) / 'aquabloom.apk'
           try:
-              with urllib.request.urlopen(archive_url, timeout=60) as source, apk.open('wb') as target:
+              request = urllib.request.Request(archive_url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': '*/*'})
+              with urllib.request.urlopen(request, timeout=60) as source, apk.open('wb') as target:
                   size = 0
                   while chunk := source.read(1024 * 1024):
                       size += len(chunk)
                       if size > 512 * 1024 * 1024:
-                          raise ValueError('APK size limit exceeded')
+                          fail('apk-size-limit')
                       target.write(chunk)
               with zipfile.ZipFile(apk) as archive:
                   names = archive.namelist()
                   if 'AndroidManifest.xml' not in names or not any(name.startswith('lib/x86_64/') for name in names):
-                      raise ValueError('Not an x86_64-compatible APK')
+                      fail('apk-missing-manifest-or-x86_64')
+          except urllib.error.HTTPError as error:
+              fail(f'apk-download-http-{error.code}')
+          except (TimeoutError, urllib.error.URLError):
+              fail('apk-download-network')
+          except zipfile.BadZipFile:
+              fail('apk-invalid-archive')
           except Exception:
               # Signed artifact URLs and raw EAS metadata must never enter logs/artifacts.
               fail('apk-download-or-archive-validation')
