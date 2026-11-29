@@ -23,6 +23,7 @@ const estimatePointSchema = z.object({
 
 const estimateListSchema = z.object({
   items: z.array(estimatePointSchema),
+  scope: z.literal('historical_dataset_points').optional(),
   surface: predictionSurfaceSchema.optional(),
   measurements: z.array(measurementSchema).optional(),
 });

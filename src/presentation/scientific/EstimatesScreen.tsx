@@ -99,7 +99,9 @@ export function EstimatesScreen({
           </View>
         ))
       )}
-      {source !== 'disabled' && isCatalogId(lakeId) ? (
+      {source !== 'disabled' &&
+      isCatalogId(lakeId) &&
+      query.data?.scope !== 'historical_dataset_points' ? (
         <>
           <Text accessibilityRole="header">Consultar trabajo existente</Text>
           {source === 'demo' ? (

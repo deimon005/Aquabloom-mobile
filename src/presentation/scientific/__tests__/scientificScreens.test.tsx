@@ -89,6 +89,22 @@ it('shows a genuine empty result', async () => {
     screen.getByText('No hay estimaciones disponibles para este lago.'),
   ).toBeTruthy();
 });
+it('shows historical MLP results without offering unsupported processing jobs', async () => {
+  const previous = process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED;
+  process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED = 'true';
+  try {
+    estimates.mockReturnValue({
+      data: { items: [estimate], scope: 'historical_dataset_points' },
+    });
+    await render(<EstimatesScreen lakeId={lakeId} />);
+    expect(screen.getByText('Punto o estación: P-DEMO-01')).toBeTruthy();
+    expect(screen.queryByText('Consultar trabajo existente')).toBeNull();
+  } finally {
+    if (previous === undefined)
+      delete process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED;
+    else process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED = previous;
+  }
+});
 it('hides stale results on failure, reports permission safely and retries', async () => {
   estimates.mockReturnValue({
     data: { items: [estimate] },

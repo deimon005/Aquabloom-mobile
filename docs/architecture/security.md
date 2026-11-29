@@ -59,8 +59,8 @@ de actualización.
 
 ## Pendientes y límites
 
-- Confirmar la integración con las rutas científicas reales antes de activar su
-  bandera. El contrato espacial documentado sigue siendo una propuesta.
+- Validar las futuras superficies ráster y los trabajos remotos antes de
+  activarlos. La integración actual cubre estimaciones históricas por punto.
 - Repetir las verificaciones físicas y de actualización sobre el APK candidato,
   registrando versión, dispositivo y resultados sin datos personales ni tokens.
 - Definir retención y borrado de borradores/fotografías conforme al uso de terreno;
@@ -71,19 +71,22 @@ de actualización.
 
 ## Catálogo real y backprop — 29-11-2026
 
-El backend prepara 14 lagos con contornos reales (13 DGA y Tinquilco OSM),
+El backend publicado incorpora 14 lagos con contornos reales (13 DGA y Tinquilco OSM),
 39 estaciones y 162 estimaciones históricas del MLP evaluado. La presentación
 del mapa muestra la procedencia que entrega el catálogo, incluida la atribución
 © OpenStreetMap contributors y ODbL para Tinquilco. No se mueven estaciones
 para ajustarlas al borde. El adaptador científico conserva la fecha de terreno
 sin inventar hora y valida que mediciones y estimaciones pertenezcan al lago.
 
-La carga remota aún requiere acceso a Kubero. El indicador científico local
-permanece deshabilitado hasta verificar la publicación de la ruta autenticada.
+La carga remota quedó verificada en la release `1e15379` de Kubero. El indicador
+`EXPO_PUBLIC_SCIENTIFIC_API_ENABLED=true` está activado en la configuración local
+para las próximas compilaciones. Las respuestas con alcance histórico no ofrecen
+trabajos de procesamiento que el servicio aún no implementa. El APK anterior
+no se actualiza por cambiar esta configuración; su validación continúa pendiente.
 El detalle del modelo y la migración está en `D:\Integracion\aqua-git\docs\REAL_DATA_BACKPROP.md`.
 Las tareas Android que requieren validación y que se pausaron siguen pendientes.
 
-Validación de esta modificación: formato, lint y TypeScript aprobados; 369
+Validación de esta modificación: formato, lint y TypeScript aprobados; 370
 pruebas Jest verificadas (incluida la repetición del mapa después de corregir
 una descripción duplicada), 29 pruebas de persistencia, dos de permisos y cinco
 de arquitectura. La exportación Android terminó correctamente; no se instaló
