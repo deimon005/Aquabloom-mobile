@@ -82,3 +82,9 @@ La carga remota aún requiere acceso a Kubero. El indicador científico local
 permanece deshabilitado hasta verificar la publicación de la ruta autenticada.
 El detalle del modelo y la migración está en `D:\Integracion\aqua-git\docs\REAL_DATA_BACKPROP.md`.
 Las tareas Android que requieren validación y que se pausaron siguen pendientes.
+
+Validación de esta modificación: formato, lint y TypeScript aprobados; 369
+pruebas Jest verificadas (incluida la repetición del mapa después de corregir
+una descripción duplicada), 29 pruebas de persistencia, dos de permisos y cinco
+de arquitectura. La exportación Android terminó correctamente; no se instaló
+ni se validó un APK nuevo en un dispositivo.
