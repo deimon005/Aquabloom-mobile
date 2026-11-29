@@ -9,6 +9,14 @@ on:
           - preview
           - android-qa
         default: preview
+      verify_build_id:
+        description: ID de un APK preview terminado; vacío genera un build nuevo
+        type: string
+        default: ''
+      expected_commit_sha:
+        description: SHA completo del candidato; obligatorio al verificar un APK
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -16,6 +24,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: ${{ inputs.verify_build_id == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -40,3 +49,166 @@ jobs:
         env:
           BUILD_PROFILE: ${{ inputs.profile }}
         run: pnpm dlx eas-cli@24.8.0 build --platform android --profile "$BUILD_PROFILE" --non-interactive
+  verify:
+    if: ${{ inputs.verify_build_id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      EAS_BUILD_ID: ${{ inputs.verify_build_id }}
+      EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.5.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Download the exact finished preview APK
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EAS_BUILD_ID" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]] || { echo '::error::verify_build_id must be a UUID.'; exit 1; }
+          [[ "$EXPECTED_COMMIT_SHA" =~ ^[0-9a-fA-F]{40}$ ]] || { echo '::error::expected_commit_sha must be the full candidate SHA.'; exit 1; }
+          test -n "$EXPO_TOKEN" || { echo '::error::EXPO_TOKEN is required to read this EAS build.'; exit 1; }
+          metadata="$(mktemp)"
+          trap 'rm -f "$metadata" "$metadata.stderr"' EXIT
+          if ! pnpm dlx eas-cli@24.8.0 build:view "$EAS_BUILD_ID" --json > "$metadata" 2> "$metadata.stderr"; then
+            echo '::error::Could not retrieve the EAS build metadata.'
+            exit 1
+          fi
+          METADATA_FILE="$metadata" python3 <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+          from urllib.parse import urlparse
+
+          build = json.loads(Path(os.environ['METADATA_FILE']).read_text())
+          config = json.loads(Path('app.json').read_text())['expo']
+          checks = {
+              'build ID': str(build.get('id', '')).lower() == os.environ['EAS_BUILD_ID'].lower(),
+              'finished Android build': build.get('status') == 'FINISHED' and build.get('platform') == 'ANDROID',
+              'project': build.get('app', {}).get('id') == config['extra']['eas']['projectId'],
+              'preview profile': build.get('buildProfile') == 'preview' and build.get('distribution') == 'INTERNAL',
+              'package': build.get('appIdentifier') == 'com.aquabloom.mobile',
+              'candidate commit': str(build.get('gitCommitHash', '')).lower() == os.environ['EXPECTED_COMMIT_SHA'].lower(),
+              'version': build.get('appVersion') == config['version'],
+              'version code': re.fullmatch(r'[0-9]+', str(build.get('appBuildVersion', ''))) is not None,
+          }
+          for name, valid in checks.items():
+              if not valid:
+                  raise SystemExit(f'EAS verification failed: {name}.')
+          archive_url = build.get('artifacts', {}).get('applicationArchiveUrl') or ''
+          parsed = urlparse(archive_url)
+          if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or not parsed.path.lower().endswith('.apk'):
+              raise SystemExit('EAS did not return an HTTPS APK artifact.')
+          apk = Path(os.environ['RUNNER_TEMP']) / 'aquabloom.apk'
+          try:
+              with urllib.request.urlopen(archive_url, timeout=60) as source, apk.open('wb') as target:
+                  size = 0
+                  while chunk := source.read(1024 * 1024):
+                      size += len(chunk)
+                      if size > 512 * 1024 * 1024:
+                          raise ValueError('APK size limit exceeded')
+                      target.write(chunk)
+              with zipfile.ZipFile(apk) as archive:
+                  names = archive.namelist()
+                  if 'AndroidManifest.xml' not in names or not any(name.startswith('lib/x86_64/') for name in names):
+                      raise ValueError('Not an x86_64-compatible APK')
+          except Exception:
+              # Signed artifact URLs and raw EAS metadata must never enter logs/artifacts.
+              raise SystemExit('Could not download or validate the x86_64 APK.') from None
+          evidence = Path('android-verification')
+          evidence.mkdir(exist_ok=True)
+          public = {key: build[key] for key in ('id', 'status', 'platform', 'buildProfile', 'distribution', 'appIdentifier', 'appVersion', 'appBuildVersion', 'gitCommitHash')}
+          public['artifactType'] = 'apk'
+          public['sha256'] = hashlib.file_digest(apk.open('rb'), 'sha256').hexdigest()
+          public['dashboardUrl'] = f"https://expo.dev/accounts/deimon005/projects/aquabloom-mobile/builds/{build['id']}"
+          (evidence / 'build.json').write_text(json.dumps(public, indent=2) + '\n')
+          print(f"Verified Android APK {build['id']} from {build['gitCommitHash']}; SHA-256 {public['sha256']}.")
+          PY
+      - name: Prepare bounded Android installation check
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/verify-apk.sh" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          evidence="$GITHUB_WORKSPACE/android-verification"
+          trap 'adb exec-out screencap -p > "$evidence/launch.png" 2>/dev/null || true' EXIT
+          test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 36
+          timeout 120 adb install -r "$RUNNER_TEMP/aquabloom.apk"
+          adb shell dumpsys package com.aquabloom.mobile > "$RUNNER_TEMP/installed-package.txt"
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+          metadata = json.loads(Path('android-verification/build.json').read_text())
+          package = (Path(os.environ['RUNNER_TEMP']) / 'installed-package.txt').read_text()
+          version = re.search(r'\bversionName=([^\s]+)', package)
+          code = re.search(r'\bversionCode=(\d+)', package)
+          if not version or not code or version[1] != metadata['appVersion'] or code[1] != metadata['appBuildVersion']:
+              raise SystemExit('Installed package version does not match the EAS build.')
+          Path('android-verification/package.json').write_text(json.dumps({'package': 'com.aquabloom.mobile', 'versionName': version[1], 'versionCode': code[1], 'androidSdk': 36}, indent=2) + '\n')
+          PY
+          timeout 60 adb shell am start -W -n com.aquabloom.mobile/.MainActivity > "$evidence/launch.txt"
+          grep -q 'Status: ok' "$evidence/launch.txt"
+          sleep 15
+          adb shell pidof com.aquabloom.mobile > "$evidence/process.txt"
+          test -s "$evidence/process.txt"
+          adb shell dumpsys activity activities | grep -E '(mResumedActivity|topResumedActivity).*com\.aquabloom\.mobile/' > "$evidence/resumed-activity.txt"
+          test -s "$evidence/resumed-activity.txt"
+          printf '%s\n' 'PASS: exact APK installed; version matched; process alive and MainActivity resumed on Android API 36.' > "$evidence/result.txt"
+          SH
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and launch the exact APK on Android 16
+        id: android
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2, verified 2026-11-28
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-boot-timeout: 300
+          script: bash "$RUNNER_TEMP/verify-apk.sh"
+      - name: Summarize APK verification
+        if: ${{ always() }}
+        env:
+          ANDROID_OUTCOME: ${{ steps.android.outcome }}
+        shell: bash
+        run: |
+          python3 <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          evidence = Path('android-verification/build.json')
+          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as summary:
+              summary.write('## Android APK verification\n\n')
+              if not evidence.exists():
+                  summary.write('Failed before downloading a verified APK. No artifact URL or credentials are published.\n')
+              else:
+                  build = json.loads(evidence.read_text())
+                  for key in ('id', 'gitCommitHash', 'appVersion', 'appBuildVersion', 'artifactType', 'sha256'):
+                      summary.write(f"- {key}: `{build[key]}`\n")
+                  summary.write(f"- [EAS build dashboard]({build['dashboardUrl']})\n")
+                  summary.write(f"- Android installation and launch: **{os.environ['ANDROID_OUTCOME']}**\n")
+                  summary.write('\nThis verifies installation and startup only. Gateway, authentication, catalog, map and scientific acceptance remain separate checks.\n')
+          PY
+      - name: Upload installation evidence only
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-verification-${{ github.run_id }}
+          path: android-verification/
+          if-no-files-found: ignore
+          retention-days: 14
