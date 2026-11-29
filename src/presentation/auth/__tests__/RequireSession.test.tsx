@@ -92,6 +92,31 @@ it('returns to an observation only for a strict internal lake UUID', () => {
   }
 });
 
+it('retains the requested private destination after expiry and mounts it again after authentication', async () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  const returnTo = `/lakes/${id}/observations`;
+  const tree = () => (
+    <RequireSession returnTo={returnTo}>
+      <Text>Private observation</Text>
+    </RequireSession>
+  );
+  state({ user: sessionFor().user });
+  const view = await render(tree());
+  expect(screen.getByText('Private observation')).toBeTruthy();
+  state();
+  await view.rerender(tree());
+  expect(screen.queryByText('Private observation')).toBeNull();
+  const redirect = jest.mocked(Redirect).mock.calls.at(-1)![0].href;
+  expect(redirect).toEqual({ pathname: '/login', params: { returnTo } });
+  expect(loginDestination(returnTo)).toEqual({
+    pathname: '/lakes/[id]/observations',
+    params: { id },
+  });
+  state({ user: sessionFor().user });
+  await view.rerender(tree());
+  expect(screen.getByText('Private observation')).toBeTruthy();
+});
+
 it('only accepts known scientific destinations with UUIDs, without query/open redirects', () => {
   const id = '11111111-1111-4111-8111-111111111111';
   expect(loginDestination(`/lakes/${id}/estimates`)).toEqual({

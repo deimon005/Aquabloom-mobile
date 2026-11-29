@@ -1,0 +1,77 @@
+# Seguridad y arquitectura · cierre de José, Sprint 3
+
+## Alcance
+
+Validación de sesión, borradores y fotografías locales, caché científico,
+reconexión y conservación de datos durante actualización Android. Base local
+`e0d43f4c158339402aad9f98301874ecfa474323`, con la integración de Kubero ya
+existente. La rama de trabajo conserva esa implementación y sus datos.
+
+## Decisiones
+
+- La identidad del catálogo cambia una generación de consultas en memoria.
+  Las respuestas y escrituras anteriores quedan canceladas sin borrar las
+  instantáneas persistentes al restaurar la misma cuenta.
+- Las instantáneas científicas siguen separadas por origen de API, usuario y
+  lago. Las consultas públicas mantienen un espacio de nombres independiente.
+  El cierre explícito de sesión continúa cancelando consultas y purgando caché.
+- Un rechazo 401/403/404 elimina la entrada y cancela respuestas anteriores que
+  podrían volver a guardarla. Si falla esa eliminación, el adaptador bloquea
+  lecturas y escrituras persistentes durante esa instancia hasta una limpieza
+  correcta. No se presenta el contenido anterior como resultado autorizado.
+- Los borradores y las fotos pertenecen al ámbito API/cuenta/UUID. Conservan
+  independencia del caché y del cierre de sesión. Las pruebas de interfaz
+  comprueban que los campos y las referencias de foto desaparecen al cambiar
+  de cuenta y vuelven únicamente con el propietario.
+- Los casos de uso continúan independientes de React, Expo y SQLite. La
+  composición conecta los adaptadores. La corrección se limita al ciclo de vida
+  del caché, con pruebas de comportamiento y concurrencia.
+
+## Entorno de evidencia
+
+El ejecutable `qa/native-entry.tsx` se empaqueta solo mediante un script de
+compilación explícito. Usa `com.aquabloom.mobile.joseqa` y no comparte el
+almacenamiento del producto. La entrada normal no lo importa. Sus cuentas,
+sesiones, imágenes y coordenadas son sintéticas; las llamadas de autenticación
+y ciencia se sustituyen en el límite de red. SQLite, el sistema de archivos y
+SecureStore sí son los módulos nativos reales.
+
+El ejecutable de QA es depurable para extraer informes sin dar acceso al
+almacenamiento del producto. No debe distribuirse como aplicación final. Los
+ensayos de eliminación afectan exclusivamente a registros desechables creados
+por el propio ensayo. No se restablece ni desinstala la aplicación del usuario.
+
+ESLint excluye las carpetas nativas generadas y sus intermediarios de CMake;
+mantiene el análisis de las fuentes de la aplicación y del ejecutable de QA.
+
+## Recuperación
+
+La corrección no modifica esquemas ni transforma datos. Para revertirla se
+puede revertir el commit correspondiente y generar otro APK con la misma firma
+e identificador. No borrar bases o fotos para actualizar. La regresión de
+actualización se limita al par exacto de APK de QA identificado en la evidencia;
+no demuestra compatibilidad con todas las versiones históricas.
+
+## Límites y pendientes
+
+Las pruebas sintéticas no acreditan la autorización del Gateway científico real,
+la precisión de un modelo, el funcionamiento de sensores físicos ni la
+vinculación personal de MFA. La configuración de producto conserva deshabilitada
+la consulta científica remota hasta contar con el contrato y el servicio.
+
+La auditoría de dependencias del 29 de noviembre informa tres avisos existentes:
+dos moderados y uno alto en `decode-uri-component` y `minimatch`. No se modificó
+el árbol de dependencias en esta corrección. La aplicabilidad y actualización
+compatible deben resolverse antes de distribución pública; esta entrega de
+evaluación no se presenta como libre de vulnerabilidades.
+
+La API de Kubero se comprobó por HTTPS mediante el adaptador real: salud y base
+de datos `ok`, 38 lagos en catálogo y tamaño de página 20. Es una comprobación
+de lectura pública; no certifica sesiones reales ni rutas científicas privadas.
+
+## Referencias
+
+- [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/).
+- [SQLite nativo en Expo 57](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/).
+- [Procedimiento nativo de QA](../qa/README.md).
+- [Integración y controles existentes de Kubero](kubero-api-mobile.md).

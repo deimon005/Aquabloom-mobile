@@ -6,6 +6,10 @@ module.exports = defineConfig([
   prettier,
   {
     ignores: [
+      'android/**',
+      'ios/**',
+      '.android-cxx/**',
+      '.native-tools/**',
       'dist/*',
       'coverage/*',
       'test-results/**',

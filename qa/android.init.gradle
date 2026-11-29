@@ -1,0 +1,13 @@
+// Isolated native regression APK. Never use this init script for distribution.
+gradle.beforeProject { target ->
+    if (target.path == ':app') {
+        target.afterEvaluate {
+            def android = target.extensions.getByName('android')
+            android.defaultConfig.applicationId = 'com.aquabloom.mobile.joseqa'
+            android.defaultConfig.versionCode = Integer.parseInt(System.getenv('JOSE_QA_VERSION') ?: '1')
+            android.defaultConfig.versionName = '0.0-jose-qa'
+            android.buildTypes.release.debuggable = true
+            target.extensions.getByName('react').entryFile.set(new File(target.rootProject.projectDir.parentFile, 'qa/native-entry.tsx'))
+        }
+    }
+}

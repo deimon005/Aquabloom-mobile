@@ -97,8 +97,9 @@ it('opens saved lake details and their stations without a network request', asyn
   expect(request).not.toHaveBeenCalled();
 });
 
-it('partitions requests by identity and clears once per identity transition', async () => {
+it('partitions requests and cancels pending work without erasing restored snapshots', async () => {
   const clear = jest.spyOn(catalogCache, 'clear').mockResolvedValue(undefined);
+  const invalidate = jest.spyOn(catalogCache, 'invalidatePending');
   const read = jest
     .spyOn(catalogCache, 'read')
     .mockResolvedValue({ data: list, savedAt: Date.now() });
@@ -112,10 +113,11 @@ it('partitions requests by identity and clears once per identity transition', as
   expect(accountScope).not.toBe(guestScope);
   expect(JSON.parse(accountScope)[2]).toBe('account-a');
   setCatalogIdentity('account-a');
-  expect(clear).toHaveBeenCalledTimes(1);
+  expect(invalidate).toHaveBeenCalledTimes(1);
   setCatalogIdentity('account-b');
   await cachedCatalog(['test'], load, parse);
   expect(JSON.parse(read.mock.calls[2][0])[2]).toBe('account-b');
-  expect(clear).toHaveBeenCalledTimes(2);
+  expect(invalidate).toHaveBeenCalledTimes(2);
+  expect(clear).not.toHaveBeenCalled();
   expect(load).not.toHaveBeenCalled();
 });
