@@ -42,7 +42,20 @@ function expect(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message);
 }
 function equal(actual: unknown, expected: unknown, message: string) {
-  expect(JSON.stringify(actual) === JSON.stringify(expected), message);
+  const canonical = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(canonical);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(
+        Object.entries(value)
+          .sort(([left], [right]) => left.localeCompare(right))
+          .map(([key, item]) => [key, canonical(item)]),
+      );
+    return value;
+  };
+  expect(
+    JSON.stringify(canonical(actual)) === JSON.stringify(canonical(expected)),
+    message,
+  );
 }
 export function sourcePhoto() {
   const file = new File(Paths.cache, 'jose-synthetic-photo.png');

@@ -34,13 +34,19 @@ if ($Phase -ne 'RecoverOffline') {
 }
 try {
     Invoke-Adb -Arguments @('shell', 'am', 'force-stop', $package) | Out-Null
+    $reportName = switch ($Phase) { 'Seed' { 'seed' } 'RecoverOffline' { 'restart-offline' } 'Upgrade' { 'apk-upgrade' } }
+    $outputName = $reportName
+    if ($Phase -eq 'RecoverOffline') {
+        $nativeState = (Invoke-Adb -Arguments @('shell', 'run-as', $package, 'cat', 'files/jose-qa-state.json') | Out-String) | ConvertFrom-Json
+        if ($nativeState.phase -ne 'seeded') { $reportName = 'apk-upgrade' }
+    }
+    Invoke-Adb -Arguments @('shell', 'run-as', $package, 'rm', '-f', "files/jose-qa-$reportName.json") | Out-Null
     if ($Phase -eq 'Seed' -or $Phase -eq 'RecoverOffline') {
         Invoke-Adb -Arguments @('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable') | Out-Null
     } else {
         Invoke-Adb -Arguments @('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable') | Out-Null
     }
     Invoke-Adb -Arguments @('shell', 'monkey', '-p', $package, '-c', 'android.intent.category.LAUNCHER', '1') | Out-Null
-    $reportName = switch ($Phase) { 'Seed' { 'seed' } 'RecoverOffline' { 'restart-offline' } 'Upgrade' { 'apk-upgrade' } }
     $deadline = [DateTime]::UtcNow.AddSeconds(90)
     $report = $null
     do {
@@ -53,11 +59,13 @@ try {
     if (-not $report -or -not ($report.checks.name -contains 'Sesión: inicio, restauración SecureStore, renovación rechazada y cierre')) {
         throw 'No se obtuvo el informe nativo completo.'
     }
-    $report | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $EvidenceDirectory "native-$reportName.json")
+    $report | Add-Member -NotePropertyName execution -NotePropertyValue $Phase
+    $report | Add-Member -NotePropertyName collectedAtHostUtc -NotePropertyValue ([DateTime]::UtcNow.ToString('o'))
+    $report | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $EvidenceDirectory "native-$outputName.json")
     Invoke-Adb -Arguments @('shell', 'settings', 'get', 'global', 'airplane_mode_on') | Set-Content (Join-Path $EvidenceDirectory "$Phase-airplane-mode.txt")
     Invoke-Adb -Arguments @('shell', 'getprop', 'ro.build.version.release') | Set-Content (Join-Path $EvidenceDirectory 'android-version.txt')
     Invoke-Adb -Arguments @('shell', 'screencap', '-p', "/sdcard/jose-qa-$reportName.png") | Out-Null
-    Invoke-Adb -Arguments @('pull', "/sdcard/jose-qa-$reportName.png", (Join-Path $EvidenceDirectory "native-$reportName.png")) | Out-Null
+    Invoke-Adb -Arguments @('pull', "/sdcard/jose-qa-$reportName.png", (Join-Path $EvidenceDirectory "native-$outputName.png")) | Out-Null
     $failed = @($report.checks | Where-Object { -not $_.passed })
     $report.checks | Select-Object name, passed | Format-Table -AutoSize
     if ($failed.Count -gt 0) { throw "Fallaron $($failed.Count) comprobaciones nativas." }
