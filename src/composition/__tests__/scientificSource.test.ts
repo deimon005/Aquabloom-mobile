@@ -28,7 +28,7 @@ beforeEach(() => jest.clearAllMocks());
 it('keeps disabled routes quiet and never silently substitutes demo data', async () => {
   expect(scientificSource(undefined)).toBe('disabled');
   expect(scientificSource(['1'])).toBe('disabled');
-  expect(scientificSource('1')).toBe('demo');
+  expect(scientificSource('1')).toBe('disabled');
   await expect(loadEstimates('disabled', lakeId)).rejects.toThrow('pendiente');
   await expect(loadJob('disabled', demoJobIds[0])).rejects.toThrow('pendiente');
   expect(fetchLakeEstimates).not.toHaveBeenCalled();

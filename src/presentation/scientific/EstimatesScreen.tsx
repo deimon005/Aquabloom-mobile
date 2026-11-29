@@ -21,7 +21,11 @@ export function EstimatesScreen({
   demo?: string;
 }) {
   const { config } = useAppServices();
-  const source = scientificSource(demo, config.scientificApiEnabled);
+  const source = scientificSource(
+    demo,
+    config.scientificApiEnabled,
+    config.demoEnabled,
+  );
   const query = useEstimates(lakeId, source);
   const [jobId, setJobId] = useState('');
   const [jobError, setJobError] = useState(false);
@@ -37,19 +41,23 @@ export function EstimatesScreen({
       ) : source === 'disabled' ? (
         <>
           <Text>
-            Consulta remota deshabilitada hasta acordar contrato, rutas y
-            permisos. Puedes explorar un ejemplo claramente identificado.
+            La consulta remota no está habilitada en esta versión.
+            {config.demoEnabled
+              ? ' Puedes explorar un ejemplo claramente identificado.'
+              : ''}
           </Text>
-          <AppButton
-            onPress={() =>
-              router.push({
-                pathname: '/lakes/[id]/estimates',
-                params: { id: lakeId, demo: '1' },
-              })
-            }
-          >
-            Abrir demostración local
-          </AppButton>
+          {config.demoEnabled && (
+            <AppButton
+              onPress={() =>
+                router.push({
+                  pathname: '/lakes/[id]/estimates',
+                  params: { id: lakeId, demo: '1' },
+                })
+              }
+            >
+              Abrir demostración local
+            </AppButton>
+          )}
         </>
       ) : query.isError ? (
         <AsyncState

@@ -11,7 +11,7 @@ import {
 import { setCatalogIdentity } from './catalogCache';
 import { catalogQueries } from './lakes';
 import { scientificQueries } from './scientific';
-import { scientificApiEnabled } from './scientificSource';
+import { demoEnabled, scientificApiEnabled } from './scientificSource';
 import * as observations from './observations';
 import { healthConfigured, loadHealth } from './health';
 import { subscribeConnectivity } from './connectivity';
@@ -23,6 +23,7 @@ export function createAppServices(): AppServices {
       apiUrl: env.apiUrl,
       environmentValid: environment.success,
       scientificApiEnabled,
+      demoEnabled,
     },
     auth: {
       client: authClient,

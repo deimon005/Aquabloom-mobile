@@ -2,7 +2,7 @@ import { ActionButton as Button } from '../shared/components/ActionButton';
 import { useAppServices } from '../shared/services/AppServicesProvider';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AsyncState } from '../shared/components/AsyncState';
 import { useLakes } from '../lakes/useLakes';
@@ -25,6 +25,7 @@ import { tokens } from '../shared/theme/tokens';
 import { isCatalogId } from '../../domain/lakes/catalogSchemas';
 import { lakeVisualizationExample } from '../../domain/map/spatialData';
 import { scientificDate } from '../scientific/scientificPresentation';
+import { useCurrentUser } from '../auth/useCurrentUser';
 
 export function MapScreen() {
   const params = useLocalSearchParams<{ lakeId?: string | string[] }>();
@@ -46,8 +47,12 @@ function MapScreenContent({ requestedLake }: { requestedLake: string }) {
   const detail = useLakeDetail(selectedId);
   const stations = useStations(selectedId);
   const { config } = useAppServices();
+  const { user } = useCurrentUser();
   const source = scientificSource(undefined, config.scientificApiEnabled);
+  const needsSession = source === 'proposal' && !user;
   const estimates = useEstimates(selectedId, source);
+  const scientificData =
+    user && !estimates.isError ? estimates.data : undefined;
   const markers = useMemo(
     () =>
       stationFeatures(
@@ -62,14 +67,15 @@ function MapScreenContent({ requestedLake }: { requestedLake: string }) {
   );
   const remoteSurface =
     !estimates.isError &&
-    estimates.data?.surface?.lake_id.toLowerCase() === selectedId.toLowerCase()
-      ? estimates.data.surface
+    scientificData?.surface?.lake_id.toLowerCase() === selectedId.toLowerCase()
+      ? scientificData.surface
       : null;
   const exampleActive = Boolean(
+    config.demoEnabled &&
     feature &&
     exampleLakeId === selectedId &&
     !remoteSurface &&
-    !estimates.data?.measurements?.length,
+    !scientificData?.measurements?.length,
   );
   const exampleData = useMemo(
     () => (feature && exampleActive ? lakeVisualizationExample(feature) : null),
@@ -77,8 +83,7 @@ function MapScreenContent({ requestedLake }: { requestedLake: string }) {
   );
   const surface = remoteSurface ?? exampleData?.surface ?? null;
   const measurements =
-    exampleData?.measurements ??
-    (!estimates.isError ? (estimates.data?.measurements ?? []) : []);
+    exampleData?.measurements ?? scientificData?.measurements ?? [];
   const selectedMeasurement =
     showMeasurements && selection?.kind === 'measurement'
       ? measurements.find((point) => point.id === selection.id)
@@ -90,12 +95,8 @@ function MapScreenContent({ requestedLake }: { requestedLake: string }) {
         )
       : undefined;
   const estimateMarkers = useMemo(
-    () =>
-      estimateFeatures(
-        estimates.isError ? [] : (estimates.data?.items ?? []),
-        selectedId,
-      ),
-    [estimates.data, estimates.isError, selectedId],
+    () => estimateFeatures(scientificData?.items ?? [], selectedId),
+    [scientificData, selectedId],
   );
   const selectedStation =
     selection?.kind === 'station' && !stations.isError
@@ -108,7 +109,7 @@ function MapScreenContent({ requestedLake }: { requestedLake: string }) {
     selection?.kind === 'estimate' &&
     !estimates.isError &&
     estimateMarkers.features.some((item) => item.properties.id === selection.id)
-      ? estimates.data?.items.find(
+      ? scientificData?.items.find(
           (estimate) =>
             estimate.id === selection.id && estimate.lake_id === selectedId,
         )
@@ -236,7 +237,23 @@ function MapScreenContent({ requestedLake }: { requestedLake: string }) {
             </>
           ))}
         {!!selectedId &&
-          (source === 'disabled' ? null : estimates.isPending ? (
+          (source === 'disabled' ? null : needsSession ? (
+            <>
+              <Text>
+                Inicia sesión para consultar las mediciones históricas y
+                estimaciones de este lago.
+              </Text>
+              <Button
+                title="Consultar resultados del lago"
+                onPress={() =>
+                  router.push({
+                    pathname: '/lakes/[id]/estimates',
+                    params: { id: selectedId },
+                  })
+                }
+              />
+            </>
+          ) : estimates.isPending ? (
             <AsyncState kind="loading" message="Cargando estimaciones…" />
           ) : estimates.isError ? (
             <AsyncState
@@ -244,8 +261,8 @@ function MapScreenContent({ requestedLake }: { requestedLake: string }) {
               message="No pudimos consultar las estimaciones de este lago."
               onRetry={() => estimates.refetch()}
             />
-          ) : !estimates.data?.items.length &&
-            (surface || measurements.length) ? null : !estimates.data?.items
+          ) : !scientificData?.items.length &&
+            (surface || measurements.length) ? null : !scientificData?.items
               .length ? (
             <AsyncState
               kind="empty"
@@ -378,21 +395,23 @@ function MapScreenContent({ requestedLake }: { requestedLake: string }) {
               </Pressable>
             )}
           </View>
-          {!remoteSurface && !estimates.data?.measurements?.length && (
-            <Button
-              title={
-                exampleActive
-                  ? 'Cerrar ejemplo visual'
-                  : 'Ver ejemplo de visualización'
-              }
-              onPress={() => {
-                setExampleLakeId(exampleActive ? null : selectedId);
-                setSelection(null);
-                setShowSurface(true);
-                setShowMeasurements(true);
-              }}
-            />
-          )}
+          {config.demoEnabled &&
+            !remoteSurface &&
+            !scientificData?.measurements?.length && (
+              <Button
+                title={
+                  exampleActive
+                    ? 'Cerrar ejemplo visual'
+                    : 'Ver ejemplo de visualización'
+                }
+                onPress={() => {
+                  setExampleLakeId(exampleActive ? null : selectedId);
+                  setSelection(null);
+                  setShowSurface(true);
+                  setShowMeasurements(true);
+                }}
+              />
+            )}
         </View>
       )}
       <LakeMap

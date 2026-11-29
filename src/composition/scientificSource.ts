@@ -8,11 +8,12 @@ import {
 } from '../domain/scientific/source';
 export type { ScientificSource } from '../domain/scientific/source';
 export { demoEstimateId, demoJobIds } from '../domain/scientific/source';
-// Enable only after the proposed routes/permissions have been agreed with Web/API.
+// The deployed /lakes/{id}/estimates route requires a server-validated session.
 export const scientificApiEnabled =
   process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED === 'true';
+export const demoEnabled = process.env.EXPO_PUBLIC_DEMO_ENABLED === 'true';
 export function scientificSource(demo: unknown): ScientificSource {
-  return selectSource(demo, scientificApiEnabled);
+  return selectSource(demo, scientificApiEnabled, demoEnabled);
 }
 
 export const { loadEstimates, loadJob } = createScientificDataSource(

@@ -19,7 +19,11 @@ export function ScientificJobScreen({
   demo?: string;
 }) {
   const { config } = useAppServices();
-  const source = scientificSource(demo, config.scientificApiEnabled);
+  const source = scientificSource(
+    demo,
+    config.scientificApiEnabled,
+    config.demoEnabled,
+  );
   const query = useScientificJob(jobId, source);
   return (
     <Screen title="Estado de trabajo científico">

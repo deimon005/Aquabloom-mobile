@@ -16,6 +16,7 @@ function testServices(): AppServices {
         environmentValid: environment?.success ?? true,
         scientificApiEnabled:
           process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED === 'true',
+        demoEnabled: true,
       };
     },
     get auth() {
