@@ -34,7 +34,7 @@ if ($Phase -ne 'RecoverOffline') {
 }
 try {
     Invoke-Adb -Arguments @('shell', 'am', 'force-stop', $package) | Out-Null
-    if ($Phase -eq 'RecoverOffline') {
+    if ($Phase -eq 'Seed' -or $Phase -eq 'RecoverOffline') {
         Invoke-Adb -Arguments @('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable') | Out-Null
     } else {
         Invoke-Adb -Arguments @('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable') | Out-Null

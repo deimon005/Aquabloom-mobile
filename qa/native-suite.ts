@@ -457,6 +457,13 @@ export async function runNativeSuite(
         }) as typeof fetch,
       };
       const client = createAquaBloomAuthClient(options);
+      if (previous) {
+        equal(
+          (await client.auth.getSession()).data.session?.user.id,
+          lakeId,
+          'La sesión nativa no sobrevivió al reinicio o actualización',
+        );
+      }
       expect(
         !(
           await client.auth.signInWithPassword({
@@ -492,6 +499,11 @@ export async function runNativeSuite(
         null,
         'Restauró sesión tras cierre',
       );
+      // Leave only a synthetic token in the isolated app for the next process.
+      await client.auth.signInWithPassword({
+        email: 'qa@example.test',
+        password: 'synthetic-qa-password',
+      });
     },
   );
   return report;
