@@ -8,6 +8,9 @@ gradle.beforeProject { target ->
             android.defaultConfig.versionName = '0.0-jose-qa'
             android.buildTypes.release.debuggable = true
             target.extensions.getByName('react').entryFile.set(new File(target.rootProject.projectDir.parentFile, 'qa/native-entry.tsx'))
+            target.tasks.named('createBundleReleaseJsAndAssets').configure {
+                inputs.dir(new File(target.rootProject.projectDir.parentFile, 'qa'))
+            }
         }
     }
 }
