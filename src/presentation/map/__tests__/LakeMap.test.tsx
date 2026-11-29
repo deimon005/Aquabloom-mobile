@@ -6,11 +6,20 @@ import type { LakeFeature } from '../../../domain/map/geometry';
 
 jest.mock('@maplibre/maplibre-react-native', () => {
   const { View } = jest.requireActual('react-native');
+  const { useRef } = jest.requireActual('react');
   return {
     Map: View,
     Camera: (props: object) => <View testID="map-camera" {...props} />,
     GeoJSONSource: (props: object) => <View testID="map-source" {...props} />,
-    Layer: (props: object) => <View testID="map-layer" {...props} />,
+    Layer: (props: { afterId?: string }) => {
+      const previousAnchor = useRef(props.afterId);
+      // MapLibre 11.3.10 Android dereferences a cleared anchor on mounted layers.
+      if (previousAnchor.current && !props.afterId) {
+        throw new Error('Native layer anchor cannot be cleared while mounted');
+      }
+      previousAnchor.current = props.afterId;
+      return <View testID="map-layer" {...props} />;
+    },
   };
 });
 
@@ -124,7 +133,50 @@ const exampleLake: LakeFeature = {
     ],
   },
 };
-it('renders colored cells beneath a shore mask and white measurement markers only when spatial data exists', async () => {
+it('survives a loaded lake changing through an empty loading state to another lake', async () => {
+  const data = lakeVisualizationExample(exampleLake);
+  const points = { type: 'FeatureCollection' as const, features: [] };
+  const view = await render(
+    <LakeMap feature={exampleLake} stations={points} estimates={points} />,
+  );
+  await view.rerender(<LakeMap stations={points} estimates={points} />);
+  const sourceData = (id: string) =>
+    screen.getAllByTestId('map-source').find((source) => source.props.id === id)
+      ?.props.data;
+  expect(sourceData('selected-lake').features).toEqual([]);
+  expect(sourceData('lake-boundary').features).toEqual([]);
+  const nextLake: LakeFeature = {
+    ...exampleLake,
+    properties: {
+      ...exampleLake.properties,
+      id: '22222222-2222-4222-8222-222222222222',
+    },
+  };
+  await view.rerender(
+    <LakeMap feature={nextLake} stations={points} estimates={points} />,
+  );
+  expect(sourceData('selected-lake').properties.id).toBe(
+    nextLake.properties.id,
+  );
+  await view.rerender(
+    <LakeMap
+      feature={exampleLake}
+      stations={points}
+      estimates={points}
+      measurements={data.measurements}
+      observationLocation={{ longitude: 0.5, latitude: 0.5 }}
+    />,
+  );
+  await view.rerender(
+    <LakeMap observationLocation={{ longitude: 0.5, latitude: 0.5 }} />,
+  );
+  expect(sourceData('measurements').features).toEqual([]);
+  expect(sourceData('estimates').features).toEqual([]);
+  expect(sourceData('captured-location').geometry.coordinates).toEqual([
+    0.5, 0.5,
+  ]);
+});
+it('renders colored cells beneath a shore mask and white measurement markers', async () => {
   const data = lakeVisualizationExample(exampleLake);
   const onSelect = jest.fn();
   await render(
@@ -155,7 +207,10 @@ it('renders colored cells beneath a shore mask and white measurement markers onl
   expect(afterId('prediction-mask')).toBe('prediction-colors');
   expect(afterId('lake-outline-white')).toBe('prediction-mask');
   expect(afterId('lake-outline')).toBe('lake-outline-white');
-  expect(afterId('measurement-markers')).toBe('lake-outline');
+  expect(afterId('station-markers')).toBe('lake-outline');
+  expect(afterId('estimate-markers')).toBe('station-markers');
+  expect(afterId('measurement-markers')).toBe('estimate-markers');
+  expect(afterId('captured-location-marker')).toBe('measurement-markers');
   const measurements = sources.find((item) => item.props.id === 'measurements');
   await fireEvent(measurements!, 'onPress', {
     stopPropagation: jest.fn(),
@@ -183,6 +238,7 @@ it('does not render a surface for a different lake or from isolated estimate poi
   expect(
     screen
       .getAllByTestId('map-source')
-      .some((source) => source.props.id === 'prediction-surface'),
-  ).toBe(false);
+      .find((source) => source.props.id === 'prediction-surface')?.props.data
+      .features,
+  ).toEqual([]);
 });
