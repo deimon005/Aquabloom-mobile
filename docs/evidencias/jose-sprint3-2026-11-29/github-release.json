@@ -1,0 +1,33 @@
+{
+  "targetCommit": "a4af2c71071b015322e2306b78cc1daa2cc86047",
+  "draft": true,
+  "assets": [
+    {
+      "url": "https://github.com/deimon005/Aquabloom-mobile/releases/download/untagged-b744ce236176ac18ddca/AquaBloom-cambio-lagos-8eed15b.apk",
+      "size": 92184080,
+      "digest": "sha256:9af2051e05c08bf9b80066c8aef46a67044340ddf5e34bf077eb0aa0d6885739",
+      "name": "AquaBloom-cambio-lagos-8eed15b.apk"
+    },
+    {
+      "url": "https://github.com/deimon005/Aquabloom-mobile/releases/download/untagged-b744ce236176ac18ddca/evidencia-cambio-lagos-8eed15b.zip",
+      "size": 298959,
+      "digest": "sha256:44351d36f17e4f9532ff6356bbddeaf0ad84130c25fd5562f0a580c8523aae78",
+      "name": "evidencia-cambio-lagos-8eed15b.zip"
+    },
+    {
+      "url": "https://github.com/deimon005/Aquabloom-mobile/releases/download/untagged-b744ce236176ac18ddca/cambio-lagos-8eed15b.mp4",
+      "size": 1082395,
+      "digest": "sha256:611a8327157258ae384b4061366d00d9cbf1e7e3e24e2c0a2f67b14a180041e2",
+      "name": "cambio-lagos-8eed15b.mp4"
+    },
+    {
+      "url": "https://github.com/deimon005/Aquabloom-mobile/releases/download/untagged-b744ce236176ac18ddca/SHA256SUMS.txt",
+      "size": 296,
+      "digest": "sha256:d1825fc8e0cc089602104afda0ba080801e42aabed59d0a5920b22cc1cade083",
+      "name": "SHA256SUMS.txt"
+    }
+  ],
+  "url": "https://github.com/deimon005/Aquabloom-mobile/releases/tag/untagged-b744ce236176ac18ddca",
+  "tag": "jose-sprint3-verificacion-2026-11-29",
+  "id": 462660848
+}

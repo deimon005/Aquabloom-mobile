@@ -79,6 +79,13 @@ de lectura pública; no certifica sesiones reales ni rutas científicas privadas
 
 ## Referencias
 
+El propietario solicitó el cierre de las 16 tareas de Linear y se verificaron en
+**Done**. La entrega de GitHub en borrador contiene el APK normal, evidencia,
+video y hashes. El SHA-256 y el tamaño informados por GitHub coinciden con cada
+archivo local; el APK pasó la revisión de secretos conocidos antes de subirse.
+La revisión técnica independiente y la fusión del PR siguen pendientes. No se
+modificaron permisos, credenciales ni configuración del servidor para esta entrega.
+
 La [corrección del cierre al cambiar de lago](correccion-cambio-lagos.md) mantiene
 el orden de capas nativas con datos GeoJSON vacíos durante las cargas. No modifica
 autenticación, permisos, persistencia ni dependencias. La instalación conserva

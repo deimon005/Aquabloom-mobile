@@ -1,11 +1,17 @@
 # José Jimenez · Sprint 3 · evidencia del 29 de noviembre de 2026
 
-Las 16 tareas tienen implementación y comprobaciones registradas, listas para
-revisión. Se corrigieron el borrado de caché al restaurar la identidad y el
+Las 16 tareas tienen implementación y comprobaciones registradas y están **Done**
+en Linear por indicación expresa de José el 29 de noviembre de 2026. El
+[estado de cierre se volvió a consultar](evidencias/jose-sprint3-2026-11-29/cierre-linear.json).
+La revisión técnica independiente y la fusión del PR siguen pendientes; el cierre
+de tarjetas no se presenta como una aprobación técnica de otro integrante.
+
+Se corrigieron el borrado de caché al restaurar la identidad y el
 guardado de fotografía antes de terminar su copia asíncrona. También se reforzó
 la retirada de resultados rechazados frente a respuestas tardías y errores de disco.
 
-Código final comprobado: `72ca4a596e08b9223c3afa28d1afe59254017336`.
+Código del APK normal final: `8eed15ba76b399689f5e31f908ca686d2be557f1`.
+Las secciones posteriores conservan el historial de las comprobaciones iniciales.
 Base de integración preservada: `e0d43f4c158339402aad9f98301874ecfa474323`.
 La rama `fix/jose-sprint3-evidence` propone estos cambios sobre
 `integrate/kubero-api`; no se publicaron en producción.
@@ -66,6 +72,18 @@ del emulador puede diferir del anfitrión tras pausarlo durante las compilacione
    orden y sigue comprobando todos los valores y bytes de las fotografías.
 
 ## Artefactos y revisión
+
+### Archivos descargables en GitHub
+
+La [entrega en borrador](https://github.com/deimon005/Aquabloom-mobile/releases/tag/untagged-b744ce236176ac18ddca)
+incluye el APK normal corregido, el ZIP de evidencia del cambio de lago, el video
+y `SHA256SUMS.txt`. Tamaños y SHA-256 de cada archivo remoto coinciden con los
+locales, según el [manifiesto de carga](evidencias/jose-sprint3-2026-11-29/github-release.json).
+El código, las pruebas y la documentación están en el
+[PR #5](https://github.com/deimon005/Aquabloom-mobile/pull/5).
+
+Los binarios están fuera del historial Git. La entrega y el PR permanecen en
+borrador para su revisión; no hay una publicación en tienda ni fusión del PR.
 
 ### Corrección posterior: cierre al cambiar de lago
 
@@ -142,10 +160,10 @@ en `D:\Integracion\entregas\jose-sprint3-2026-11-29` como
 `jose-qa-v1.apk` y `jose-qa-v2.apk`. Linear rechazó su adjunto por el límite de
 10 MB del plan gratuito; los informes y capturas sí pueden adjuntarse.
 
-La plantilla del repositorio indica «cerrar solo después de revisión y aceptación»
-y pide revisión de otro integrante. Por eso las tareas verificadas pasan a
-**In Review**, conservando pendiente esa aceptación. Véase la
-[plantilla](../.github/pull_request_template.md).
+Inicialmente, la [plantilla](../.github/pull_request_template.md) motivó mantener
+las tareas en **In Review** hasta la revisión y aceptación. Posteriormente José
+pidió expresamente marcarlas como listas; las 16 se cerraron como **Done** por
+esa instrucción. La revisión de otro integrante permanece pendiente en GitHub.
 
 Las cuentas, sesiones, coordenadas, fotografías y respuestas científicas son
 sintéticas. Las pruebas no certifican cámara/GPS físicos, permisos científicos
