@@ -67,6 +67,16 @@ del emulador puede diferir del anfitrión tras pausarlo durante las compilacione
 
 ## Artefactos y revisión
 
+### Corrección posterior: cierre al cambiar de lago
+
+Se reprodujo y corrigió el fallo nativo `MLRNLayer.afterId` al pasar de Budi a
+Neltume. El APK normal del commit `8eed15ba76b399689f5e31f908ca686d2be557f1`
+está instalado sin borrar datos. Se verificaron nueve cambios entre cuatro lagos,
+con estados de carga y cambios rápidos, conservando el mismo proceso y sin
+nuevos cierres. La sesión y los resultados históricos reales se comprobaron
+en pantalla. Pasaron 57 suites/383 pruebas Jest, 32 SQLite, dos permisos y cinco
+arquitectura. [Causa, solución, hashes y evidencia](correccion-cambio-lagos.md).
+
 ### Actualización con catálogo real del 29 de noviembre
 
 La versión posterior del producto es `23b17a0ba6cada387f03afb0d0205e46f9244894`.
@@ -85,8 +95,10 @@ y cuatro estaciones reales. Los ejemplos quedan deshabilitados en este APK.
 - [Verificación de instalación](evidencias/jose-sprint3-2026-11-29/datos-reales/verification.json)
   y [configuración, procedencia y límites](datos-reales-movil.md).
 
-La ruta científica publicada queda habilitada y exige sesión. Continúa pendiente
-verificar las mediciones protegidas con la cuenta personal en el emulador.
+La ruta científica publicada queda habilitada y exige sesión. En esa primera
+instalación quedaba pendiente verificar las mediciones protegidas con la cuenta
+personal en el emulador; la corrección posterior documentada arriba completó
+esa comprobación.
 La [prueba autenticada de API](evidencias/jose-sprint3-2026-11-29/datos-reales/authenticated-api.json)
 sí pasó con la cuenta personal de solo consulta: una medición histórica del
 16 de abril de 2024 y una estimación experimental de Panguipulli, validadas con

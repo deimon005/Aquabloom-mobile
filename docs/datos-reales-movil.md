@@ -1,5 +1,10 @@
 # Datos reales en la aplicación móvil
 
+Cierre de la comprobación visual: la [corrección posterior del cambio entre lagos](correccion-cambio-lagos.md)
+se instaló y verificó conservando la sesión personal. Se observaron los resultados
+autenticados de Budi, Neltume y Panguipulli. Las referencias a verificaciones
+pendientes más abajo describen la primera instalación del catálogo real.
+
 Cambio de aplicación: `23b17a0ba6cada387f03afb0d0205e46f9244894`.
 
 ## Origen y navegación
@@ -82,8 +87,9 @@ El APK instalado tiene SHA-256
 `0fa218091ab0e58ac9449abc04bcf18ea31ccf574b446c2920120eb9641d46fd`.
 La [evidencia versionada](evidencias/jose-sprint3-2026-11-29/datos-reales/verification.json)
 registra la comparación de hashes y las comprobaciones visuales. La revisión
-final en pantalla sigue pendiente de que su propietario inicie sesión en el
-emulador. Se creó, con autorización expresa, una cuenta personal de consulta con
+final en pantalla se completó en la corrección posterior del cambio entre lagos,
+conservando la sesión iniciada por el propietario. Se creó, con autorización
+expresa, una cuenta personal de consulta con
 rol `auditor`, sin permisos administrativos ni de escritura del catálogo. El
 registro público permanece deshabilitado.
 
@@ -91,8 +97,9 @@ La [comprobación autenticada de API](evidencias/jose-sprint3-2026-11-29/datos-r
 verificó inicio de sesión, identidad y los contratos reales de la app para una
 medición de Panguipulli del 16 de abril de 2024 y una estimación experimental de
 clorofila a, en µg/L, del modelo `mlp-evaluado-127-v1`. Se revocó y comprobó la
-revocación de la sesión temporal del ensayo. Esto no equivale a iniciar sesión
-en la aplicación instalada ni a disponer de mediciones actuales.
+revocación de la sesión temporal del ensayo. La prueba inicial de API no equivalía
+a iniciar sesión en la aplicación instalada; la comprobación visual posterior
+está documentada por separado. Ninguna de ellas acredita mediciones actuales.
 
 La credencial nueva se generó en el servidor; solo salió por la consola dentro
 de un sobre RSA-OAEP/SHA-256 cifrado para esta entrega, usando la biblioteca

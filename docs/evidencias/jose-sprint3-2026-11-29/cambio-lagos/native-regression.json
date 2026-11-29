@@ -1,0 +1,33 @@
+{
+  "crashBufferResetAfterArchivedFailure": true,
+  "sourceCommit": "8eed15ba76b399689f5e31f908ca686d2be557f1",
+  "userSessionPreserved": true,
+  "lakeChanges": 9,
+  "selectedLakes": 4,
+  "sameProcess": true,
+  "video": "cambio-lagos-8eed15b.mp4",
+  "panguipulliStations": 4,
+  "pidBefore": "8557",
+  "newCrashCount": 0,
+  "initialQueriesShowedLoading": true,
+  "panguipulliMeasurements": 1,
+  "nativeAuthenticatedUiVerified": true,
+  "pidAfter": "8557",
+  "rapidChanges": ["Budi", "Neltume", "Riñihue"],
+  "uiSequence": [
+    "Budi",
+    "Neltume",
+    "Riñihue",
+    "Budi",
+    "Neltume",
+    "Riñihue",
+    "Budi",
+    "Neltume",
+    "Riñihue",
+    "Panguipulli"
+  ],
+  "atHostUtc": "2026-11-29T19:03:34.706034Z",
+  "panguipulliEstimates": 1,
+  "videoDecoded": true,
+  "videoDuration": "00:00:58.81"
+}

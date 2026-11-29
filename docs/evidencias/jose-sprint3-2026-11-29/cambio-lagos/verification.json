@@ -1,0 +1,20 @@
+{
+  "installation": "adb install -r; sin borrar datos",
+  "fieldCatalogInProductBundle": true,
+  "syntheticDemoBuildFlag": false,
+  "qaHarnessAbsent": true,
+  "sourceCommit": "8eed15ba76b399689f5e31f908ca686d2be557f1",
+  "package": "com.aquabloom.mobile",
+  "installedSha256": "9af2051e05c08bf9b80066c8aef46a67044340ddf5e34bf077eb0aa0d6885739",
+  "authenticatedMeasurementsVerified": false,
+  "normalReleaseBuild": true,
+  "nativeLayerAnchorsStableInBundle": true,
+  "serverDeployment": false,
+  "installedAtHostUtc": "2026-11-29T19:00:56.1547772Z",
+  "hashesMatch": true,
+  "sha256": "9af2051e05c08bf9b80066c8aef46a67044340ddf5e34bf077eb0aa0d6885739",
+  "photoCopyAwaitedInProductBundle": true,
+  "identityInvalidationInProductBundle": true,
+  "apk": "AquaBloom-cambio-lagos-8eed15b.apk",
+  "scientificApiBuildFlag": true
+}

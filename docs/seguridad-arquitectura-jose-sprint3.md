@@ -63,8 +63,9 @@ la precisión de un modelo, el funcionamiento de sensores físicos ni la
 vinculación personal de MFA. En el APK inicial la consulta científica remota
 estaba deshabilitada. La actualización de datos reales habilita la ruta publicada
 y conserva su requisito de sesión. La prueba autenticada de API con una cuenta
-personal de rol `auditor` pasó y su sesión temporal se revocó; continúa pendiente
-la comprobación autenticada en pantalla del emulador.
+personal de rol `auditor` pasó y su sesión temporal se revocó. La comprobación
+autenticada en pantalla del emulador se completó después de corregir el cierre
+al cambiar de lago, conservando la sesión personal durante la actualización.
 
 La auditoría de dependencias del 29 de noviembre informa tres avisos existentes:
 dos moderados y uno alto en `decode-uri-component` y `minimatch`. No se modificó
@@ -77,6 +78,12 @@ de datos `ok`, 38 lagos en catálogo y tamaño de página 20. Es una comprobaci�
 de lectura pública; no certifica sesiones reales ni rutas científicas privadas.
 
 ## Referencias
+
+La [corrección del cierre al cambiar de lago](correccion-cambio-lagos.md) mantiene
+el orden de capas nativas con datos GeoJSON vacíos durante las cargas. No modifica
+autenticación, permisos, persistencia ni dependencias. La instalación conserva
+almacenamiento y sesión; el registro de fallo se limita al error nativo y excluye
+respuestas de autenticación y datos de configuración privada.
 
 La actualización posterior de [datos reales](datos-reales-movil.md) documenta la
 separación del catálogo de evaluación, las nuevas claves de caché, los límites de
