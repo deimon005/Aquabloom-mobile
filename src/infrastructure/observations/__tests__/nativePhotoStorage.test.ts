@@ -2,6 +2,7 @@ import { nativePhotoStorage } from '../nativePhotoStorage';
 import { scopeSegment } from '../../../domain/observations/photoStorage';
 
 const mockFiles = new Map<string, number>();
+const mockCopy = jest.fn(async () => undefined);
 jest.mock('expo-file-system', () => {
   const uri = (parts: (string | { uri: string })[]) =>
     parts
@@ -38,7 +39,8 @@ jest.mock('expo-file-system', () => {
     get extension() {
       return this.uri.slice(this.uri.lastIndexOf('.'));
     }
-    copy(target: File) {
+    async copy(target: File) {
+      await mockCopy();
       mockFiles.set(target.uri, this.size!);
     }
     delete() {
@@ -53,8 +55,31 @@ const scope = {
   draftId: '11111111-1111-4111-8111-111111111111',
 };
 beforeEach(() => {
+  mockCopy.mockReset().mockResolvedValue(undefined);
   mockFiles.clear();
   mockFiles.set('file:///cache/photo.jpg', 200);
+});
+it('waits for the asynchronous native copy before confirming durable storage', async () => {
+  let finish!: () => void;
+  mockCopy.mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const pending = nativePhotoStorage.prepare('file:///cache/photo.jpg', scope);
+  expect(mockFiles.size).toBe(1);
+  finish();
+  const result = await pending;
+  expect(mockFiles.get(result.uri)).toBe(200);
+  expect(result.created).toBe(true);
+});
+it('propagates a rejected native copy without confirming a saved photo or deleting the source', async () => {
+  mockCopy.mockRejectedValueOnce(new Error('native copy rejected'));
+  await expect(
+    nativePhotoStorage.prepare('file:///cache/photo.jpg', scope),
+  ).rejects.toThrow('native copy rejected');
+  expect([...mockFiles.keys()]).toEqual(['file:///cache/photo.jpg']);
 });
 it('copies outside cache into an owned path and reuses a durable file without copying twice', async () => {
   const prepared = await nativePhotoStorage.prepare(

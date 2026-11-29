@@ -26,6 +26,10 @@ if ($Phase -ne 'RecoverOffline') {
     }
     $badging[0] | Set-Content (Join-Path $EvidenceDirectory "$Phase-package.txt")
     Invoke-Adb -Arguments @('install', '-r', $Apk) | Set-Content (Join-Path $EvidenceDirectory "$Phase-install.txt")
+    if ($Phase -eq 'Seed') {
+        # This package contains only disposable records created by this test.
+        Invoke-Adb -Arguments @('shell', 'pm', 'clear', $package) | Out-Null
+    }
     Get-FileHash -Algorithm SHA256 -LiteralPath $Apk | Select-Object Hash | ConvertTo-Json | Set-Content (Join-Path $EvidenceDirectory "$Phase-apk-sha256.json")
 }
 try {
@@ -46,7 +50,9 @@ try {
             try { $report = ($raw -join "`n") | ConvertFrom-Json } catch { $report = $null }
         }
     } until (($report -and ($report.checks.name -contains 'Sesión: inicio, restauración SecureStore, renovación rechazada y cierre')) -or [DateTime]::UtcNow -gt $deadline)
-    if (-not $report) { throw 'No se obtuvo el informe nativo.' }
+    if (-not $report -or -not ($report.checks.name -contains 'Sesión: inicio, restauración SecureStore, renovación rechazada y cierre')) {
+        throw 'No se obtuvo el informe nativo completo.'
+    }
     $report | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $EvidenceDirectory "native-$reportName.json")
     Invoke-Adb -Arguments @('shell', 'settings', 'get', 'global', 'airplane_mode_on') | Set-Content (Join-Path $EvidenceDirectory "$Phase-airplane-mode.txt")
     Invoke-Adb -Arguments @('shell', 'getprop', 'ro.build.version.release') | Set-Content (Join-Path $EvidenceDirectory 'android-version.txt')

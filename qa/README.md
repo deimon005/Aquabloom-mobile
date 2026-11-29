@@ -15,6 +15,8 @@ La entrada habitual `expo-router/entry` no importa este directorio.
 2. Compilar `assembleRelease` con los dos scripts de inicialización y
    `JOSE_QA_VERSION=1`. Guardar el APK como `jose-qa-v1.apk`.
 3. Ejecutar `run-android.ps1 -Phase Seed -EvidenceDirectory ... -Apk ...`.
+   Esta fase limpia exclusivamente la aplicación aislada de QA para repetir el
+   ensayo con sus registros desechables. Las fases siguientes conservan datos.
 4. Ejecutar `-Phase RecoverOffline`: detiene el proceso, activa modo avión,
    reabre y compara campos, propiedad, UUID, estado y contenido exacto de fotos.
 5. Compilar con `JOSE_QA_VERSION=2`, conservando el mismo código e identificador.

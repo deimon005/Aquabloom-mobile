@@ -26,6 +26,10 @@ existente. La rama de trabajo conserva esa implementación y sus datos.
 - Los casos de uso continúan independientes de React, Expo y SQLite. La
   composición conecta los adaptadores. La corrección se limita al ciclo de vida
   del caché, con pruebas de comportamiento y concurrencia.
+- La copia de fotografía espera el `Promise` de `File.copy` de Expo SDK 57
+  antes de comprobar el archivo y guardar su referencia en SQLite. El ensayo
+  nativo reprodujo el rechazo del guardado al comprobar el destino antes de
+  terminar la copia; las pruebas ahora incluyen copia demorada y rechazada.
 
 ## Entorno de evidencia
 
@@ -73,5 +77,6 @@ de lectura pública; no certifica sesiones reales ni rutas científicas privadas
 
 - [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/).
 - [SQLite nativo en Expo 57](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/).
+- [Copia asíncrona en Expo FileSystem 57](https://docs.expo.dev/versions/v57.0.0/sdk/filesystem.md).
 - [Procedimiento nativo de QA](../qa/README.md).
 - [Integración y controles existentes de Kubero](kubero-api-mobile.md).
