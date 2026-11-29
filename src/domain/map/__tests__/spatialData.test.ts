@@ -6,6 +6,7 @@ import {
   surfaceRange,
   surfaceFill,
   surfaceColor,
+  measurementSchema,
 } from '../spatialData';
 import { parseLakeEstimates } from '../../scientific/estimates';
 
@@ -29,6 +30,19 @@ const lake: LakeFeature = {
   properties: { id: lakeId, name: 'Lago de prueba' },
   geometry: { type: 'Polygon', coordinates: [boundary, island] },
 };
+
+it('preserves field measurements with a date and no recorded time', () => {
+  const original = lakeVisualizationExample(lake).measurements[0];
+  const measurement = measurementSchema.parse({
+    ...original,
+    measured_at: '2020-02-20',
+    time_precision: 'date',
+  });
+  expect(measurement.measured_at).toBe('2020-02-20');
+  expect(() =>
+    measurementSchema.parse({ ...original, measured_at: '2020-02-31' }),
+  ).toThrow();
+});
 
 it('preserves islands and produces a shore-exterior mask without changing source geometry', () => {
   const before = JSON.stringify(lake);

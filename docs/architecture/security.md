@@ -68,3 +68,17 @@ de actualización.
 - Revisar los parches de Expo y el árbol efectivo antes de distribuir un APK.
   Actualizar el código de la app no demuestra que los controles del backend,
   hosting, copias de seguridad o MFA estén configurados.
+
+## Catálogo real y backprop — 29-11-2026
+
+El backend prepara 14 lagos con contornos reales (13 DGA y Tinquilco OSM),
+39 estaciones y 162 estimaciones históricas del MLP evaluado. La presentación
+del mapa muestra la procedencia que entrega el catálogo, incluida la atribución
+© OpenStreetMap contributors y ODbL para Tinquilco. No se mueven estaciones
+para ajustarlas al borde. El adaptador científico conserva la fecha de terreno
+sin inventar hora y valida que mediciones y estimaciones pertenezcan al lago.
+
+La carga remota aún requiere acceso a Kubero. El indicador científico local
+permanece deshabilitado hasta verificar la publicación de la ruta autenticada.
+El detalle del modelo y la migración está en `D:\Integracion\aqua-git\docs\REAL_DATA_BACKPROP.md`.
+Las tareas Android que requieren validación y que se pausaron siguen pendientes.
