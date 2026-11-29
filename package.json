@@ -63,6 +63,7 @@
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
     "test:e2e": "playwright test",
+    "smoke:gateway": "node scripts/smoke-gateway.mjs",
     "test:offline": "node --test scripts/offline.test.mjs scripts/observation-store.test.mjs",
     "test:capture-config": "node --test scripts/capture-config.test.mjs scripts/android-preview-env.test.mjs",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run test:offline && pnpm run test:capture-config",

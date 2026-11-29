@@ -4,7 +4,10 @@ import { AppButton } from '../../../components/AppButton';
 import { AsyncState } from '../../../components/AsyncState';
 import { isCatalogId } from '../../../domain/catalogId';
 import { useScientificJob } from '../application/useScientific';
-import { scientificSource, demoJobIds } from '../application/scientificSource';
+import {
+  scientificJobSource,
+  demoJobIds,
+} from '../application/scientificSource';
 import { scientificJobStatuses } from '../domain/job';
 import { ScientificNotice } from './ScientificNotice';
 import {
@@ -21,11 +24,11 @@ export function ScientificJobScreen({
   jobId: string;
   demo?: string;
 }) {
-  const source = scientificSource(demo);
+  const source = scientificJobSource(demo);
   const query = useScientificJob(jobId, source);
   return (
     <Screen title="Estado de trabajo científico">
-      <ScientificNotice source={source} />
+      {source === 'demo' ? <ScientificNotice source={source} /> : null}
       {!isCatalogId(jobId) ? (
         <AsyncState
           kind="error"
@@ -34,7 +37,7 @@ export function ScientificJobScreen({
       ) : source === 'disabled' ? (
         <AsyncState
           kind="empty"
-          message="La consulta científica está pendiente de acuerdo con Web/API."
+          message="La consulta remota de trabajos no está configurada."
         />
       ) : query.isError ? (
         <AsyncState

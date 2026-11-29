@@ -13,7 +13,10 @@ export function JobState({ job }: { job: ScientificJob }) {
       >
         Estado: {jobLabels[job.status]}
       </Text>
-      <Text>Actualizado: {scientificDate(job.updated_at)}</Text>
+      <Text>
+        Actualizado:{' '}
+        {job.updated_at ? scientificDate(job.updated_at) : 'No informado'}
+      </Text>
       {typeof job.progress === 'number' ? (
         <View
           accessible

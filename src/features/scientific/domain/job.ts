@@ -6,7 +6,7 @@ export type ScientificJob = {
   /** @enum {string} */
   status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
   /** Format: date-time */
-  updated_at: string;
+  updated_at: string | null;
 };
 
 export type ScientificJobStatus = ScientificJob['status'];

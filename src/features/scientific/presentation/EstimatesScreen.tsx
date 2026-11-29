@@ -7,7 +7,11 @@ import { AppButton } from '../../../components/AppButton';
 import { AsyncState } from '../../../components/AsyncState';
 import { isCatalogId } from '../../../domain/catalogId';
 import { useEstimates } from '../application/useScientific';
-import { demoJobIds, scientificSource } from '../application/scientificSource';
+import {
+  demoJobIds,
+  scientificJobOrganizationId,
+  scientificSource,
+} from '../application/scientificSource';
 import { ScientificNotice } from './ScientificNotice';
 import {
   canRetryScientific,
@@ -110,7 +114,8 @@ export function EstimatesScreen({
           </View>
         ))
       )}
-      {source !== 'disabled' && isCatalogId(lakeId) ? (
+      {(source === 'demo' || scientificJobOrganizationId) &&
+      isCatalogId(lakeId) ? (
         <>
           <Text accessibilityRole="header">Consultar trabajo existente</Text>
           {source === 'demo' ? (

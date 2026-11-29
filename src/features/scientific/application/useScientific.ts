@@ -10,6 +10,7 @@ import { isCatalogId } from '../../../domain/catalogId';
 import {
   loadEstimates,
   loadJob,
+  scientificJobOrganizationId,
   type ScientificSource,
 } from './scientificSource';
 
@@ -66,6 +67,8 @@ export function useEstimates(lakeId: string, source: ScientificSource) {
 }
 export function useScientificJob(jobId: string, source: ScientificSource) {
   const { user } = useCurrentUser();
+  const organization =
+    source === 'proposal' ? scientificJobOrganizationId : undefined;
   return useQuery({
     queryKey: [
       'scientific',
@@ -74,20 +77,20 @@ export function useScientificJob(jobId: string, source: ScientificSource) {
       source,
       'job',
       jobId.toLowerCase(),
+      organization,
     ],
-    enabled: Boolean(user) && isCatalogId(jobId) && source !== 'disabled',
+    enabled:
+      Boolean(user) &&
+      isCatalogId(jobId) &&
+      (source === 'demo' || Boolean(organization)),
+    gcTime: source === 'proposal' ? 0 : undefined,
     networkMode: source === 'demo' ? 'always' : 'online',
     queryFn: ({ signal }) => loadJob(source, jobId, signal),
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     refetchInterval: ({ state }) => {
-      if (
-        source !== 'proposal' ||
-        state.status === 'error' ||
-        state.dataUpdateCount >= 30
-      )
-        return false;
+      if (source !== 'proposal' || state.status === 'error') return false;
       return state.data?.status === 'queued' || state.data?.status === 'running'
         ? 5_000
         : false;

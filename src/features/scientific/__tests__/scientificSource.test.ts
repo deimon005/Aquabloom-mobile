@@ -21,6 +21,7 @@ jest.mock('../data/jobsApi', () => ({
   fetchScientificJob: jest.fn(),
 }));
 const lakeId = '11111111-1111-4111-8111-111111111111';
+const organizationId = '33333333-3333-4333-8333-333333333333';
 beforeEach(() => jest.clearAllMocks());
 it('keeps disabled routes quiet and never silently substitutes demo data', async () => {
   expect(scientificSource(undefined)).toBe('disabled');
@@ -56,10 +57,11 @@ it.each(scientificJobStatuses)(
 it('only calls proposal adapters explicitly and propagates AbortSignal', async () => {
   const controller = new AbortController();
   await loadEstimates('proposal', lakeId, controller.signal);
-  await loadJob('proposal', demoJobIds[0], controller.signal);
+  await loadJob('proposal', demoJobIds[0], controller.signal, organizationId);
   expect(fetchLakeEstimates).toHaveBeenCalledWith(lakeId, controller.signal);
   expect(fetchScientificJob).toHaveBeenCalledWith(
     demoJobIds[0],
+    organizationId,
     controller.signal,
   );
 });

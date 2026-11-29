@@ -1,21 +1,25 @@
 import { api } from '../../../infrastructure/http/api';
 import { catalogId } from '../../../domain/catalogId';
 import type { ScientificJob } from '../domain/job';
-import { parseScientificJob } from './dto/jobDto';
+import { parseGatewayJob } from './dto/jobDto';
 import type { ScientificRequester } from './estimatesApi';
 
-// La ruta pertenece al OpenAPI propuesto y debe confirmarse con Web/API.
 export async function fetchScientificJob(
   jobId: string,
+  organizationId: string,
   signal?: AbortSignal,
   request: ScientificRequester | null = api,
 ): Promise<ScientificJob> {
   const id = catalogId.parse(jobId).toLowerCase();
+  const organization = catalogId.parse(organizationId).toLowerCase();
   if (!request) {
     throw new Error('Configura EXPO_PUBLIC_API_URL para consultar trabajos.');
   }
-  return parseScientificJob(
+  return parseGatewayJob(
     id,
-    await request(`/scientific/jobs/${id}`, { signal }),
+    await request(`/executions/${id}`, {
+      headers: { 'X-Organization-ID': organization },
+      signal,
+    }),
   );
 }

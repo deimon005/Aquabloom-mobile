@@ -29,6 +29,7 @@ jest.mock('../../auth/application/useCurrentUser', () => ({
 jest.mock('../application/scientificSource', () => ({
   loadEstimates: jest.fn(),
   loadJob: jest.fn(),
+  scientificJobOrganizationId: '33333333-3333-4333-8333-333333333333',
 }));
 jest.mock('../../../config/env', () => ({
   env: { apiUrl: 'https://api.example.test' },
@@ -76,6 +77,7 @@ it.each(['demo', 'proposal'] as const)(
       source,
       'job',
       id,
+      source === 'demo' ? undefined : '33333333-3333-4333-8333-333333333333',
     ]);
     expect(options.every((option) => option.enabled)).toBe(true);
     const controller = new AbortController();
@@ -178,7 +180,7 @@ it('uses the authorized snapshot if connectivity drops during a request', async 
   });
 });
 
-it('polls active remote jobs and stops for terminal jobs, errors, and the update limit', async () => {
+it('continues polling active jobs and stops for terminal jobs or errors', async () => {
   await render(<Probe source="proposal" />);
   const interval = query.mock.calls[1][0].refetchInterval;
   for (const status of ['queued', 'running']) {
@@ -194,5 +196,5 @@ it('polls active remote jobs and stops for terminal jobs, errors, and the update
   expect(interval({ state: { status: 'error' } })).toBe(false);
   expect(
     interval({ state: { data: { status: 'running' }, dataUpdateCount: 30 } }),
-  ).toBe(false);
+  ).toBe(5000);
 });
