@@ -62,7 +62,9 @@ Las pruebas sintéticas no acreditan la autorización del Gateway científico re
 la precisión de un modelo, el funcionamiento de sensores físicos ni la
 vinculación personal de MFA. En el APK inicial la consulta científica remota
 estaba deshabilitada. La actualización de datos reales habilita la ruta publicada
-y conserva su requisito de sesión; su comprobación autenticada continúa pendiente.
+y conserva su requisito de sesión. La prueba autenticada de API con una cuenta
+personal de rol `auditor` pasó y su sesión temporal se revocó; continúa pendiente
+la comprobación autenticada en pantalla del emulador.
 
 La auditoría de dependencias del 29 de noviembre informa tres avisos existentes:
 dos moderados y uno alto en `decode-uri-component` y `minimatch`. No se modificó

@@ -3,7 +3,7 @@
   "installation": "adb install -r; sin borrar datos",
   "serverDeployment": false,
   "identityInvalidationInProductBundle": true,
-  "authenticatedMeasurementsVerified": false,
+  "authenticatedMeasurementsVerified": true,
   "scientificApiBuildFlag": true,
   "installedSha256": "0fa218091ab0e58ac9449abc04bcf18ea31ccf574b446c2920120eb9641d46fd",
   "package": "com.aquabloom.mobile",
@@ -24,7 +24,9 @@
     "catalogCount": 14,
     "pilot": "Lago Panguipulli",
     "stationsWithCoordinates": 4,
-    "ownerHasAccountAvailable": false,
+    "ownerHasAccountAvailable": true,
     "protectedResultsRequireSession": true
-  }
+  },
+  "authenticatedApiVerified": true,
+  "nativeAuthenticatedUiVerified": false
 }

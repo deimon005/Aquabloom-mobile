@@ -87,6 +87,10 @@ y cuatro estaciones reales. Los ejemplos quedan deshabilitados en este APK.
 
 La ruta científica publicada queda habilitada y exige sesión. Continúa pendiente
 verificar las mediciones protegidas con la cuenta personal en el emulador.
+La [prueba autenticada de API](evidencias/jose-sprint3-2026-11-29/datos-reales/authenticated-api.json)
+sí pasó con la cuenta personal de solo consulta: una medición histórica del
+16 de abril de 2024 y una estimación experimental de Panguipulli, validadas con
+los contratos de la app; la sesión temporal se revocó al terminar.
 Los ensayos nativos de persistencia descritos más abajo siguen siendo pruebas
 aisladas con respuestas sintéticas y no sustituyen esa comprobación.
 

@@ -82,6 +82,20 @@ El APK instalado tiene SHA-256
 `0fa218091ab0e58ac9449abc04bcf18ea31ccf574b446c2920120eb9641d46fd`.
 La [evidencia versionada](evidencias/jose-sprint3-2026-11-29/datos-reales/verification.json)
 registra la comparación de hashes y las comprobaciones visuales. La revisión
-final de acceso privado sigue pendiente de crear la cuenta personal de consulta
-y de que su propietario inicie sesión en el emulador. El registro público está
-deshabilitado y no se modifica para preparar ese acceso.
+final en pantalla sigue pendiente de que su propietario inicie sesión en el
+emulador. Se creó, con autorización expresa, una cuenta personal de consulta con
+rol `auditor`, sin permisos administrativos ni de escritura del catálogo. El
+registro público permanece deshabilitado.
+
+La [comprobación autenticada de API](evidencias/jose-sprint3-2026-11-29/datos-reales/authenticated-api.json)
+verificó inicio de sesión, identidad y los contratos reales de la app para una
+medición de Panguipulli del 16 de abril de 2024 y una estimación experimental de
+clorofila a, en µg/L, del modelo `mlp-evaluado-127-v1`. Se revocó y comprobó la
+revocación de la sesión temporal del ensayo. Esto no equivale a iniciar sesión
+en la aplicación instalada ni a disponer de mediciones actuales.
+
+La credencial nueva se generó en el servidor; solo salió por la consola dentro
+de un sobre RSA-OAEP/SHA-256 cifrado para esta entrega, usando la biblioteca
+[cryptography](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/rsa/#encryption).
+El archivo de configuración privado local restringe su acceso al propietario y
+SYSTEM. Contraseña, hashes y tokens quedan fuera del repositorio y de la evidencia.
