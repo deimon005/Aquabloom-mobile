@@ -1,0 +1,30 @@
+{
+  "qaHarnessAbsent": true,
+  "installation": "adb install -r; sin borrar datos",
+  "serverDeployment": false,
+  "identityInvalidationInProductBundle": true,
+  "authenticatedMeasurementsVerified": false,
+  "scientificApiBuildFlag": true,
+  "installedSha256": "0fa218091ab0e58ac9449abc04bcf18ea31ccf574b446c2920120eb9641d46fd",
+  "package": "com.aquabloom.mobile",
+  "sourceCommit": "23b17a0ba6cada387f03afb0d0205e46f9244894",
+  "fieldCatalogInProductBundle": true,
+  "installedAtHostUtc": "2026-11-29T18:26:10.9467189Z",
+  "sha256": "0fa218091ab0e58ac9449abc04bcf18ea31ccf574b446c2920120eb9641d46fd",
+  "hashesMatch": true,
+  "syntheticDemoBuildFlag": false,
+  "normalReleaseBuild": true,
+  "photoCopyAwaitedInProductBundle": true,
+  "apk": "AquaBloom-datos-reales-23b17a0.apk",
+  "nativeUi": {
+    "observedAtHostUtc": "2026-11-29T18:28:45.6955675Z",
+    "pilotId": "e8ed7889-d7f1-587a-84d0-ee1710418947",
+    "syntheticExampleControlVisible": false,
+    "dgaProvenanceVisible": true,
+    "catalogCount": 14,
+    "pilot": "Lago Panguipulli",
+    "stationsWithCoordinates": 4,
+    "ownerHasAccountAvailable": false,
+    "protectedResultsRequireSession": true
+  }
+}

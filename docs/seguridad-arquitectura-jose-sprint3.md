@@ -60,8 +60,9 @@ no demuestra compatibilidad con todas las versiones históricas.
 
 Las pruebas sintéticas no acreditan la autorización del Gateway científico real,
 la precisión de un modelo, el funcionamiento de sensores físicos ni la
-vinculación personal de MFA. La configuración de producto conserva deshabilitada
-la consulta científica remota hasta contar con el contrato y el servicio.
+vinculación personal de MFA. En el APK inicial la consulta científica remota
+estaba deshabilitada. La actualización de datos reales habilita la ruta publicada
+y conserva su requisito de sesión; su comprobación autenticada continúa pendiente.
 
 La auditoría de dependencias del 29 de noviembre informa tres avisos existentes:
 dos moderados y uno alto en `decode-uri-component` y `minimatch`. No se modificó
@@ -74,6 +75,12 @@ de datos `ok`, 38 lagos en catálogo y tamaño de página 20. Es una comprobaci�
 de lectura pública; no certifica sesiones reales ni rutas científicas privadas.
 
 ## Referencias
+
+La actualización posterior de [datos reales](datos-reales-movil.md) documenta la
+separación del catálogo de evaluación, las nuevas claves de caché, los límites de
+agregación y la habilitación de la ruta científica autenticada publicada. Los
+ejemplos quedan deshabilitados en el perfil normal y la autorización sigue siendo
+responsabilidad del servidor.
 
 - [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/).
 - [SQLite nativo en Expo 57](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/).

@@ -67,6 +67,33 @@ del emulador puede diferir del anfitrión tras pausarlo durante las compilacione
 
 ## Artefactos y revisión
 
+### Actualización con catálogo real del 29 de noviembre
+
+La versión posterior del producto es `23b17a0ba6cada387f03afb0d0205e46f9244894`.
+El catálogo normal contiene 14 lagos reales y excluye los 24 registros marcados
+de evaluación publicados junto a ellos. Se verificaron visualmente en Android
+el catálogo, la ficha de Panguipulli con procedencia DGA y el mapa con su contorno
+y cuatro estaciones reales. Los ejemplos quedan deshabilitados en este APK.
+
+- APK local: `D:\Integracion\entregas\jose-sprint3-2026-11-29\datos-reales\AquaBloom-datos-reales-23b17a0.apk`.
+- SHA-256 construido e instalado: `0fa218091ab0e58ac9449abc04bcf18ea31ccf574b446c2920120eb9641d46fd`.
+- Instalación normal `com.aquabloom.mobile`, release, sin ejecutable de QA ni borrado de datos.
+- Validación de código: 57 suites/382 pruebas Jest, 32 SQLite, dos permisos,
+  cinco arquitectura, análisis estático y formato aprobados; tres recorridos Playwright.
+- API real: salud y base de datos `ok`, 38 filas publicadas, 14 del catálogo
+  filtrado y cuatro estaciones de Panguipulli; ciencia anónima rechazada con 401.
+- [Verificación de instalación](evidencias/jose-sprint3-2026-11-29/datos-reales/verification.json)
+  y [configuración, procedencia y límites](datos-reales-movil.md).
+
+La ruta científica publicada queda habilitada y exige sesión. Continúa pendiente
+verificar las mediciones protegidas con la cuenta personal en el emulador.
+Los ensayos nativos de persistencia descritos más abajo siguen siendo pruebas
+aisladas con respuestas sintéticas y no sustituyen esa comprobación.
+
+![Catálogo real instalado](evidencias/jose-sprint3-2026-11-29/datos-reales/catalogo-real.png)
+
+![Panguipulli con contorno y estaciones reales](evidencias/jose-sprint3-2026-11-29/datos-reales/mapa-panguipulli-real.png)
+
 ### APK normal con las correcciones instalado en el emulador
 
 Después de los ensayos aislados se compiló la entrada normal `expo-router/entry`
@@ -85,9 +112,10 @@ anterior que se había abierto inicialmente.
 - La API volvió a responder salud/base de datos `ok`, con catálogo de 38 lagos.
 - [Verificación de instalación y hashes](evidencias/jose-sprint3-2026-11-29/producto-corregido/verification.json).
 
-Esta es una instalación local para verificación manual, sin despliegue en el
+Esta instalación anterior fue local para verificación manual, sin despliegue en el
 servidor ni publicación en una tienda. La consulta científica real sigue con
-su configuración previa y deshabilitada hasta completar su integración.
+su configuración previa en ese APK; la actualización de datos reales indicada
+arriba lo sustituye y habilita la ruta autenticada publicada.
 
 ### APK e informes del ensayo aislado
 
