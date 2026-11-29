@@ -1,0 +1,12 @@
+PASS src/presentation/offline/__tests__/offlineFlow.test.tsx (14.345 s)
+  √ renders saved results offline and refreshes immediately on reconnect (2153 ms)
+  √ shows an actionable cache miss instead of leaving an offline query paused (79 ms)
+  √ automatically replaces the dated scientific snapshot when connectivity returns (104 ms)
+  √ opens saved lake details and their stations without a network request (82 ms)
+  √ partitions requests and cancels pending work without erasing restored snapshots (3 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        16.522 s
+Ran all test suites matching /src\\presentation\\offline\\__tests__\\offlineFlow.test.tsx/i.

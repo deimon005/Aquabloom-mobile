@@ -1,0 +1,35 @@
+$ expo export --platform android --max-workers 2
+Using src/app as the root directory for Expo Router.
+Starting Metro Bundler
+
+| (node:26408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:26408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+Android Bundled 74142ms node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\entry.js (1705 modules)
+
+› Assets (30):
+node_modules\.pnpm\@expo-google-fonts+material-symbols@0.4.47\node_modules\@expo-google-fonts\material-symbols\400Regular\MaterialSymbols_400Regular.ttf (967KB)
+node_modules\.pnpm\@maplibre+maplibre-react-na_5ac83e7beec52b9ddc44c853f6a97f2a\node_modules\@maplibre\maplibre-react-native\lib\module\assets\heading.png (3 variations | 450B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\arrow_down.png (9.5KB)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\arrow_right.xml (307B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\checkmark.xml (312B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\error.png (469B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\file.png (138B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\forward.png (188B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\pkg.png (364B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\react-navigation\elements\back-icon-mask.png (653B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\react-navigation\elements\back-icon.png (4 variations | 152B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\react-navigation\elements\clear-icon.png (4 variations | 425B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\react-navigation\elements\close-icon.png (4 variations | 235B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\react-navigation\elements\search-icon.png (4 variations | 599B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\sitemap.png (465B)
+node_modules\.pnpm\expo-router@57.0.32_2343838b711bbfa9ab8f0df8bc3b27be\node_modules\expo-router\assets\unmatched.png (4.8KB)
+
+› android bundles (1):
+_expo/static/js/android/entry-e9850231a727149e09663e395236663d.hbc (5MB)
+
+› Files (1):
+metadata.json (2.1KB)
+
+Exported: dist

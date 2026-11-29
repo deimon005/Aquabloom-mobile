@@ -1,0 +1,93 @@
+# José Jimenez · Sprint 3 · evidencia del 29 de noviembre de 2026
+
+Las 16 tareas tienen implementación y comprobaciones registradas, listas para
+revisión. Se corrigieron el borrado de caché al restaurar la identidad y el
+guardado de fotografía antes de terminar su copia asíncrona. También se reforzó
+la retirada de resultados rechazados frente a respuestas tardías y errores de disco.
+
+Código final comprobado: `72ca4a596e08b9223c3afa28d1afe59254017336`.
+Base de integración preservada: `e0d43f4c158339402aad9f98301874ecfa474323`.
+La rama `fix/jose-sprint3-evidence` propone estos cambios sobre
+`integrate/kubero-api`; no se publicaron en producción.
+
+## Resultados
+
+| Comprobación                                         | Evidencia                                                                 | Resultado                                                                      |
+| ---------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Formato, ESLint y TypeScript; suite completa         | [Registro](evidencias/jose-sprint3-2026-11-29/check-final.log)            | 55 suites y 374 pruebas Jest; 32 SQLite; 2 permisos; 5 arquitectura, aprobadas |
+| Reconexión científica adicional con QueryClient real | [Registro](evidencias/jose-sprint3-2026-11-29/scientific-reconnect.log)   | 5 casos de la suite focalizada aprobados, incluido el caso nuevo               |
+| Navegador                                            | [Registro](evidencias/jose-sprint3-2026-11-29/e2e.log)                    | 3 recorridos aprobados                                                         |
+| Guardado nativo en modo avión                        | [Informe](evidencias/jose-sprint3-2026-11-29/native-seed.json)            | 6/6 comprobaciones                                                             |
+| Actualización con `adb install -r`, sin borrar datos | [Informe](evidencias/jose-sprint3-2026-11-29/native-apk-upgrade.json)     | 8/8 comprobaciones                                                             |
+| Nueva reapertura del candidato en modo avión         | [Informe](evidencias/jose-sprint3-2026-11-29/native-restart-offline.json) | 8/8 comprobaciones                                                             |
+| Entrada normal de producto                           | [Informe](evidencias/jose-sprint3-2026-11-29/production-entry-check.json) | Exportación Android aprobada; código del ejecutable QA ausente                 |
+| Firma del APK QA v2                                  | [Registro](evidencias/jose-sprint3-2026-11-29/apk-signature.txt)          | Verificada                                                                     |
+| Revisión de secretos conocidos y archivos prohibidos | [Informe](evidencias/jose-sprint3-2026-11-29/secret-scan.json)            | Sin coincidencias en fuentes seguidas y recursos de APK                        |
+
+El [manifiesto](evidencias/jose-sprint3-2026-11-29/manifest.json) contiene los
+SHA-256, tamaños, versiones de herramientas y fechas de recolección. El reloj
+del emulador puede diferir del anfitrión tras pausarlo durante las compilaciones;
+`collectedAtHostUtc` identifica la recolección real de los informes finales.
+
+## Matriz por tarea
+
+| Tarea                                                 | Comprobación realizada                                                                         | Alcance                                                                                                |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [AQU-313](https://linear.app/aquabloom/issue/AQU-313) | Inicio, restauración de SecureStore tras reinicio/actualización, renovación rechazada y cierre | Adaptador real en Android, respuestas de autenticación sintéticas                                      |
+| [AQU-314](https://linear.app/aquabloom/issue/AQU-314) | Retirada de pantalla al vencer sesión y conservación de `returnTo`; retorno tras autenticar    | Componentes React Native y navegación web con cuenta de prueba; rechazo de renovación nativo           |
+| [AQU-315](https://linear.app/aquabloom/issue/AQU-315) | Dos guardados conservan un UUID y una fila                                                     | SQLite nativo                                                                                          |
+| [AQU-316](https://linear.app/aquabloom/issue/AQU-316) | Varios borradores recuperados con campos y propiedad correctos                                 | Reinicio y actualización Android                                                                       |
+| [AQU-325](https://linear.app/aquabloom/issue/AQU-325) | Guardado en modo avión; reinicio conserva campos, foto, ubicación sintética y estado           | Archivos y SQLite nativos; adquisición de foto/GPS sintética                                           |
+| [AQU-326](https://linear.app/aquabloom/issue/AQU-326) | Retirar foto de prueba, recuperar campos y reemplazar sin cambiar UUID                         | Android y componente de vista previa                                                                   |
+| [AQU-327](https://linear.app/aquabloom/issue/AQU-327) | Otra cuenta no obtiene borradores; ocultación de notas/fotos y recuperación al volver          | Almacén nativo e interfaz React Native                                                                 |
+| [AQU-328](https://linear.app/aquabloom/issue/AQU-328) | Editar mantiene UUID; eliminar retira solo fila/fotos elegidas                                 | Android; confirmación/cancelación en interfaz                                                          |
+| [AQU-337](https://linear.app/aquabloom/issue/AQU-337) | Refresco de lago al reconectar conserva edición, foto, fecha, UUID y estado                    | Componente React Native con respuestas de catálogo simuladas                                           |
+| [AQU-338](https://linear.app/aquabloom/issue/AQU-338) | Caché por API/cuenta/lago persiste al restaurar identidad y reiniciar                          | SQLite nativo; resultados científicos sintéticos                                                       |
+| [AQU-339](https://linear.app/aquabloom/issue/AQU-339) | Fecha visible offline y sustitución automática al reconectar                                   | QueryClient real e interfaz; persistencia nativa con transporte simulado                               |
+| [AQU-340](https://linear.app/aquabloom/issue/AQU-340) | 401/403 eliminan resultados; no reaparecen offline ni por respuestas tardías                   | Android, SQLite real de escritorio e interfaz con errores simulados                                    |
+| [AQU-349](https://linear.app/aquabloom/issue/AQU-349) | Regresión de guardado, recuperación, edición, eliminación y foto faltante                      | Candidato Android QA v2                                                                                |
+| [AQU-350](https://linear.app/aquabloom/issue/AQU-350) | Instalar v2 sobre v1 conserva campos, fotos exactas y propiedad                                | Par de APK QA identificado por SHA-256; no toda versión histórica                                      |
+| [AQU-351](https://linear.app/aquabloom/issue/AQU-351) | Repetición del aislamiento y regreso del propietario                                           | Candidato Android y prueba de interfaz                                                                 |
+| [AQU-352](https://linear.app/aquabloom/issue/AQU-352) | Pasos, resultados, capturas, defectos y APK identificados                                      | Esta matriz y recursos de la tarjeta; referencia [AQU-288](https://linear.app/aquabloom/issue/AQU-288) |
+
+## Defectos y repetición
+
+1. Restaurar la identidad ejecutaba un borrado global de caché. Ahora invalida
+   consultas pendientes conservando los espacios de nombres propios. El cierre
+   explícito de sesión continúa purgando el caché.
+2. El primer ensayo Android reprodujo el rechazo del guardado de foto porque
+   `File.copy` de SDK 57 devuelve un `Promise` y no se esperaba. Se conserva el
+   [informe inicial](evidencias/jose-sprint3-2026-11-29/native-initial-photo-failure.json)
+   y su [captura](evidencias/jose-sprint3-2026-11-29/native-initial-photo-failure.png).
+   La corrección espera la copia y comprueba el destino antes de guardar SQLite.
+   Las fases finales de guardado, actualización y reinicio pasaron.
+3. Se corrigió un falso negativo del ejecutable QA: comparaba objetos mediante
+   JSON dependiente del orden de claves. La comparación ahora normaliza ese
+   orden y sigue comprobando todos los valores y bytes de las fotografías.
+
+## Artefactos y revisión
+
+Emulador Android 17/API 37, x86_64, con almacenamiento temporal de pruebas.
+Paquete aislado: `com.aquabloom.mobile.joseqa`. Los dos APK son de QA, depurables
+y con datos sintéticos; no son una publicación del producto. Están disponibles
+en `D:\Integracion\entregas\jose-sprint3-2026-11-29` como
+`jose-qa-v1.apk` y `jose-qa-v2.apk`. Linear rechazó su adjunto por el límite de
+10 MB del plan gratuito; los informes y capturas sí pueden adjuntarse.
+
+La plantilla del repositorio indica «cerrar solo después de revisión y aceptación»
+y pide revisión de otro integrante. Por eso las tareas verificadas pasan a
+**In Review**, conservando pendiente esa aceptación. Véase la
+[plantilla](../.github/pull_request_template.md).
+
+Las cuentas, sesiones, coordenadas, fotografías y respuestas científicas son
+sintéticas. Las pruebas no certifican cámara/GPS físicos, permisos científicos
+del Gateway real ni activación personal de MFA. La API pública de Kubero sí
+respondió salud/base de datos `ok` y catálogo de 38 lagos en esta ejecución.
+Persisten tres avisos de dependencias documentados en el
+[registro de seguridad y arquitectura](seguridad-arquitectura-jose-sprint3.md).
+
+Procedimiento reproducible: [qa/README.md](../qa/README.md).
+
+![Actualización Android aprobada](evidencias/jose-sprint3-2026-11-29/native-apk-upgrade.png)
+
+![Controles finales de caché y sesión](evidencias/jose-sprint3-2026-11-29/native-final-bottom.png)

@@ -1,0 +1,2 @@
+$ node scripts/verify-deployed-api.mjs
+{"base":"https://api-aquabloom.inf.uct.cl/api/v1","health":"ok","database":"ok","lakeCount":38,"pageSize":20}

@@ -1,0 +1,48 @@
+{
+  "node": "24.3.0",
+  "native": [
+    {
+      "checks": 8,
+      "file": "native-apk-upgrade.json",
+      "passed": 8
+    },
+    {
+      "checks": 8,
+      "file": "native-restart-offline.json",
+      "passed": 8
+    },
+    {
+      "checks": 6,
+      "file": "native-seed.json",
+      "passed": 6
+    }
+  ],
+  "platform": "Android 17 / API 37 / emulator x86_64",
+  "collectedAtHostUtc": "2026-11-29T17:24:30.8254160Z",
+  "sourceCommit": "72ca4a596e08b9223c3afa28d1afe59254017336",
+  "syntheticData": true,
+  "package": "com.aquabloom.mobile.joseqa",
+  "apks": [
+    {
+      "bytes": 96109191,
+      "sha256": "44bfd9b3b1b9244323386c29acc714f598171da0f2fc66e6e8ce25f49319dd1a",
+      "file": "jose-qa-v1.apk"
+    },
+    {
+      "bytes": 98147036,
+      "sha256": "3ffd143db6bedfaff39a71182ebfb4e9e27dd496b46b0b48b1472ad441ccdc20",
+      "file": "jose-qa-v2.apk"
+    }
+  ],
+  "pnpm": "11.25.0",
+  "qaV1SourceCommit": "774cc44",
+  "check": {
+    "additionalReconnectCase": 1,
+    "web": 3,
+    "sqlite": 32,
+    "permissions": 2,
+    "jest": 374,
+    "architecture": 5
+  },
+  "realNativeModules": ["SQLite", "FileSystem", "SecureStore"]
+}

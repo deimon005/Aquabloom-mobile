@@ -1,0 +1,34 @@
+{
+  "phase": "seed",
+  "at": "2026-11-29T17:02:07.012Z",
+  "synthetic": true,
+  "checks": [
+    {
+      "name": "Guardar dos veces conserva UUID y no duplica",
+      "issues": ["AQU-315"],
+      "passed": false,
+      "detail": "No se pudo conservar la fotografía."
+    },
+    {
+      "name": "Guardar varios borradores con fotografía durable",
+      "issues": ["AQU-316", "AQU-325"],
+      "passed": false,
+      "detail": "No se pudo conservar la fotografía."
+    },
+    {
+      "name": "Caché científico persiste al restaurar identidad y aísla cuenta/lago",
+      "issues": ["AQU-338"],
+      "passed": true
+    },
+    {
+      "name": "Fecha de caché y actualización al reconectar",
+      "issues": ["AQU-339"],
+      "passed": true
+    },
+    {
+      "name": "401/403 ocultan el resultado y lo retiran del caché nativo",
+      "issues": ["AQU-340"],
+      "passed": true
+    }
+  ]
+}
