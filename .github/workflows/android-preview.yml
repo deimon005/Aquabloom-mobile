@@ -75,11 +75,9 @@ jobs:
           test -n "$EXPO_TOKEN" || { echo '::error::EXPO_TOKEN is required to read this EAS build.'; exit 1; }
           metadata="$(mktemp)"
           trap 'rm -f "$metadata" "$metadata.stderr"' EXIT
-          if ! pnpm dlx eas-cli@24.8.0 build:view "$EAS_BUILD_ID" --json > "$metadata" 2> "$metadata.stderr"; then
-            echo '::error::Could not retrieve the EAS build metadata.'
-            exit 1
-          fi
-          METADATA_FILE="$metadata" python3 <<'PY'
+          metadata_status=0
+          npx --yes eas-cli@24.8.0 build:view "$EAS_BUILD_ID" --json > "$metadata" 2> "$metadata.stderr" || metadata_status=$?
+          METADATA_FILE="$metadata" METADATA_EXIT_CODE="$metadata_status" python3 <<'PY'
           import hashlib
           import json
           import os
@@ -89,7 +87,35 @@ jobs:
           from pathlib import Path
           from urllib.parse import urlparse
 
-          build = json.loads(Path(os.environ['METADATA_FILE']).read_text())
+          evidence = Path('android-verification')
+          evidence.mkdir(exist_ok=True)
+
+          def fail(category, exit_code=0):
+              diagnostic = {'stage': 'EAS build:view', 'cliVersion': '24.8.0', 'launcher': 'npx', 'category': category, 'exitCode': exit_code}
+              (evidence / 'metadata-error.json').write_text(json.dumps(diagnostic, indent=2) + '\n')
+              raise SystemExit(f'EAS metadata verification failed: {category} (CLI exit {exit_code}). Raw output is withheld.') from None
+
+          metadata_path = Path(os.environ['METADATA_FILE'])
+          exit_code = int(os.environ['METADATA_EXIT_CODE'])
+          if exit_code:
+              output = metadata_path.read_text(errors='replace') + Path(str(metadata_path) + '.stderr').read_text(errors='replace')
+              categories = (
+                  ('package-installation', r'ERR_PNPM_|npm ERR!|npm error|EINTEGRITY|TAR_BAD_ARCHIVE|unable to determine executable'),
+                  ('project-config', r'Failed to resolve plugin|Cannot find module|Cannot find package|MODULE_NOT_FOUND|ERR_MODULE_NOT_FOUND|Invalid app config|Run this command inside a project'),
+                  ('authentication', r'not logged in|invalid (?:access )?token|authentication (?:failed|required)|unauthorized|UNAUTHENTICATED'),
+                  ('authorization', r'forbidden|not authorized|do not have access|permission denied|insufficient permissions'),
+                  ('network', r'ENOTFOUND|EAI_AGAIN|ETIMEDOUT|ECONNRESET|ECONNREFUSED|CERT_HAS_EXPIRED|unable to verify.*certificate'),
+                  ('cli-usage', r'Unexpected argument|Nonexistent flag|command .* not found|does not satisfy the CLI version'),
+                  ('eas-api', r'GraphQL request failed|CombinedError|Build not found|could not find.*build'),
+              )
+              category = next((name for name, pattern in categories if re.search(pattern, output, re.IGNORECASE)), 'unclassified')
+              fail(category, exit_code)
+          try:
+              build = json.loads(metadata_path.read_text())
+          except (OSError, ValueError):
+              fail('invalid-json')
+          if not isinstance(build, dict):
+              fail('invalid-json-object')
           config = json.loads(Path('app.json').read_text())['expo']
           checks = {
               'build ID': str(build.get('id', '')).lower() == os.environ['EAS_BUILD_ID'].lower(),
@@ -103,11 +129,12 @@ jobs:
           }
           for name, valid in checks.items():
               if not valid:
-                  raise SystemExit(f'EAS verification failed: {name}.')
-          archive_url = build.get('artifacts', {}).get('applicationArchiveUrl') or ''
+                  fail('mismatch-' + name.replace(' ', '-'))
+          artifacts = build.get('artifacts') or {}
+          archive_url = artifacts.get('applicationArchiveUrl') or artifacts.get('buildUrl') or ''
           parsed = urlparse(archive_url)
           if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or not parsed.path.lower().endswith('.apk'):
-              raise SystemExit('EAS did not return an HTTPS APK artifact.')
+              fail('missing-https-apk-artifact')
           apk = Path(os.environ['RUNNER_TEMP']) / 'aquabloom.apk'
           try:
               with urllib.request.urlopen(archive_url, timeout=60) as source, apk.open('wb') as target:
@@ -123,9 +150,7 @@ jobs:
                       raise ValueError('Not an x86_64-compatible APK')
           except Exception:
               # Signed artifact URLs and raw EAS metadata must never enter logs/artifacts.
-              raise SystemExit('Could not download or validate the x86_64 APK.') from None
-          evidence = Path('android-verification')
-          evidence.mkdir(exist_ok=True)
+              fail('apk-download-or-archive-validation')
           public = {key: build[key] for key in ('id', 'status', 'platform', 'buildProfile', 'distribution', 'appIdentifier', 'appVersion', 'appBuildVersion', 'gitCommitHash')}
           public['artifactType'] = 'apk'
           public['sha256'] = hashlib.file_digest(apk.open('rb'), 'sha256').hexdigest()
@@ -195,7 +220,11 @@ jobs:
           with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as summary:
               summary.write('## Android APK verification\n\n')
               if not evidence.exists():
-                  summary.write('Failed before downloading a verified APK. No artifact URL or credentials are published.\n')
+                  diagnostic = Path('android-verification/metadata-error.json')
+                  if diagnostic.exists():
+                      failure = json.loads(diagnostic.read_text())
+                      summary.write(f"Metadata failure: **{failure['category']}**, CLI exit **{failure['exitCode']}**.\n\n")
+                  summary.write('Failed before downloading a verified APK. No artifact URL, raw CLI output or credentials are published.\n')
               else:
                   build = json.loads(evidence.read_text())
                   for key in ('id', 'gitCommitHash', 'appVersion', 'appBuildVersion', 'artifactType', 'sha256'):
