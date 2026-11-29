@@ -50,6 +50,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "eas-build-pre-install": "node scripts/check-android-preview-env.mjs",
     "start": "expo start --dev-client",
     "android": "expo start --dev-client --android",
     "ios": "expo run:ios",
@@ -63,7 +64,7 @@
     "test:watch": "jest --watch",
     "test:e2e": "playwright test",
     "test:offline": "node --test scripts/offline.test.mjs scripts/observation-store.test.mjs",
-    "test:capture-config": "node --test scripts/capture-config.test.mjs",
+    "test:capture-config": "node --test scripts/capture-config.test.mjs scripts/android-preview-env.test.mjs",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run test:offline && pnpm run test:capture-config",
     "export:android": "expo export --platform android --max-workers 2",
     "doctor": "pnpm dlx expo-doctor",

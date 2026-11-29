@@ -104,6 +104,12 @@ guardar secretos. Las URL base no aceptan credenciales, query strings ni
 fragmentos. Supabase debe configurarse con ambos valores o dejarse completamente
 vacío. Reinicia Metro después de editar `.env.local`.
 
+Para el APK Android de integración, configura las tres variables en el entorno
+`preview` de EAS. El build exige HTTPS y una clave publicable o `anon` heredada.
+Si un valor falta o es incompatible, la compilación se detiene antes de instalar
+dependencias e indica qué variable revisar. El perfil `android-qa` usa su propio
+paquete y datos sintéticos.
+
 En un teléfono físico, `localhost` apunta al teléfono. Usa HTTPS o la IP LAN del
 equipo que ejecuta FastAPI. En web, el backend también debe permitir el origen de
 Expo mediante CORS.
