@@ -83,7 +83,20 @@ test('login, return to private profile, catalog and lake detail', async ({
   await expect(
     page.getByText('demian@example.test', { exact: true }),
   ).toBeVisible();
-  await page.getByRole('tab', { name: 'Catálogo' }).click();
+  // The tab content must be the label alone, without the navigator's fallback glyph.
+  for (const label of ['Inicio', 'Catálogo', 'Mapa', 'Perfil']) {
+    const tab = page.getByRole('tab', { name: label, exact: true });
+    await expect(tab).toBeVisible();
+    await expect(tab).toHaveText(label);
+    await expect(tab).toHaveAttribute(
+      'aria-selected',
+      label === 'Perfil' ? 'true' : 'false',
+    );
+  }
+  await page.getByRole('tab', { name: 'Catálogo', exact: true }).click();
+  await expect(
+    page.getByRole('tab', { name: 'Catálogo', exact: true }),
+  ).toHaveAttribute('aria-selected', 'true');
   await page
     .getByRole('button', {
       name: `Ver detalle de ${lake.name}, ${lake.region}`,

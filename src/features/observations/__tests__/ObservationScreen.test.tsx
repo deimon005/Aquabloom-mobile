@@ -79,6 +79,12 @@ it('recovers saved fields without catalog connectivity and reports a missing pho
   } as ReturnType<typeof useLakeDetail>);
   await render(<ObservationScreen lakeId={lakeId} />);
   expect(await screen.findByDisplayValue('Nota recuperada')).toBeTruthy();
+  expect(
+    screen.getByLabelText(
+      'Lago seleccionado: Nombre no disponible sin conexión',
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText(lakeId)).toBeNull();
   await fireEvent(
     screen.getByLabelText('Vista previa de la fotografía de terreno'),
     'error',
@@ -170,6 +176,7 @@ it('keeps the same UUID across saves and associates it with the actual owner and
   expect(second.id).toBe(first.id);
   expect(second).toMatchObject({
     ownerId: 'franco',
+    lakeName: 'Panguipulli',
     values: { lakeId, note: 'Segunda nota' },
     status: 'pending_send',
   });
@@ -313,5 +320,53 @@ it('does not commit a prepared photograph after its editing session has ended', 
   expect(photoPersistence.removeCreated).toHaveBeenCalledWith(
     'file:///documents/new.jpg',
     expect.objectContaining({ ownerId: 'franco', draftId: lakeId }),
+  );
+});
+
+it('uses the stored lake name on a cold offline launch and refreshes it on the next save', async () => {
+  const online = jest.mocked(useLakeDetail).getMockImplementation()!(lakeId);
+  jest.mocked(observationStore.latest).mockResolvedValue({
+    ...recovered,
+    lakeName: 'Panguipulli guardado',
+    values: { ...recovered.values, photoUri: null },
+  });
+  jest.mocked(useLakeDetail).mockReturnValue({
+    ...online,
+    data: undefined,
+    isError: true,
+    error: new Error('offline'),
+  } as ReturnType<typeof useLakeDetail>);
+
+  const view = await render(<ObservationScreen lakeId={lakeId} />);
+  await screen.findByLabelText('Lago seleccionado: Panguipulli guardado');
+
+  await fireEvent.changeText(
+    screen.getByLabelText('Nota de terreno'),
+    'Edición sin red',
+  );
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Guardar borrador local' }),
+  );
+  expect(observationStore.save).toHaveBeenLastCalledWith(
+    expect.objectContaining({ lakeName: 'Panguipulli guardado' }),
+  );
+
+  jest.mocked(useLakeDetail).mockReturnValue(online);
+  await view.rerender(<ObservationScreen lakeId={lakeId} />);
+  await screen.findByLabelText('Lago seleccionado: Panguipulli');
+
+  await fireEvent.changeText(
+    screen.getByLabelText('Nota de terreno'),
+    'Edición con red',
+  );
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Guardar borrador local' }),
+  );
+  expect(observationStore.save).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      id: recovered.id,
+      lakeName: 'Panguipulli',
+      values: expect.objectContaining({ lakeId, note: 'Edición con red' }),
+    }),
   );
 });

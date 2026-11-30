@@ -65,13 +65,14 @@ function ObservationEditor({ lakeId }: { lakeId: string }) {
   } | null>(null);
   const id = useRef<string | null>(null);
   const context = JSON.stringify([apiScope, user?.id, lakeId]);
-  const liveLakeName = lake.data?.name;
+  const liveLakeName = lake.data?.name.trim() || null;
   // This editor is keyed by account, API and lake. Retain the last verified
   // name so a transient refetch cannot unmount an active form.
   if (liveLakeName && liveLakeName !== knownLakeName) {
     setKnownLakeName(liveLakeName);
   }
-  const lakeName = liveLakeName ?? knownLakeName;
+  const catalogLakeName = liveLakeName ?? knownLakeName;
+  const lakeName = catalogLakeName ?? local?.initial?.lakeName;
   const canKeepEditor = Boolean(
     lakeName || local?.initial || recoveredContext === context,
   );
@@ -110,6 +111,7 @@ function ObservationEditor({ lakeId }: { lakeId: string }) {
       id: id.current,
       ownerId: user.id,
       apiScope,
+      lakeName,
       values,
       savedAt: new Date().toISOString(),
       status: 'pending_send',
@@ -231,7 +233,7 @@ function ObservationEditor({ lakeId }: { lakeId: string }) {
           {lake.isOffline ? <OfflineNotice savedAt={lake.savedAt} /> : null}
           {!lake.data || lake.isError ? (
             <Text accessibilityLiveRegion="polite">
-              {lakeName
+              {catalogLakeName
                 ? 'El catálogo del lago no está disponible. Puedes continuar editando tu borrador.'
                 : 'Recuperado del dispositivo. El catálogo del lago no está disponible; puedes editar tu borrador.'}
             </Text>
@@ -274,7 +276,7 @@ function ObservationEditor({ lakeId }: { lakeId: string }) {
           <ObservationForm
             key={`${context}:${editor}`}
             lakeId={lakeId}
-            lakeName={lakeName ?? lakeId}
+            lakeName={lakeName ?? 'Nombre no disponible sin conexión'}
             lakeFeature={lake.data ? lakeFeature(lake.data) : null}
             initial={local.initial}
             durability={observationStore.durability}
