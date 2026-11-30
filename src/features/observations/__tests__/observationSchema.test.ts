@@ -1,6 +1,7 @@
 import {
   completeObservationSchema,
   observationDraftSchema,
+  storedObservationSchema,
   parseObservationDate,
   formatObservationDate,
 } from '../domain/observationSchema';
@@ -84,4 +85,21 @@ it.each([
   expect(observationDraftSchema.safeParse({ ...draft, photoUri }).success).toBe(
     false,
   );
+});
+
+it('keeps the catalog name as optional metadata without changing old drafts', () => {
+  const record = {
+    version: 1,
+    id: '22222222-2222-4222-8222-222222222222',
+    ownerId: 'franco',
+    apiScope: 'preview',
+    values: draft,
+    savedAt: draft.observedAt,
+    status: 'pending_send',
+  };
+  expect(storedObservationSchema.parse(record).lakeName).toBeUndefined();
+  expect(
+    storedObservationSchema.parse({ ...record, lakeName: ' Panguipulli ' })
+      .lakeName,
+  ).toBe('Panguipulli');
 });

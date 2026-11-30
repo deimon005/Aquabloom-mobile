@@ -33,6 +33,7 @@ export const storedObservationSchema = z.object({
   id: catalogId,
   ownerId: z.string().min(1),
   apiScope: z.string(),
+  lakeName: z.string().trim().min(1).optional(),
   values: observationDraftSchema,
   savedAt: utcDate,
   status: z.literal('pending_send'),

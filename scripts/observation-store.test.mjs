@@ -72,7 +72,7 @@ function fixture(t) {
 }
 test('recovers the same pending draft after closing and reopening SQLite', async (t) => {
   const f = fixture(t);
-  const input = record();
+  const input = record({ lakeName: 'Panguipulli' });
   await f.store.save(input);
   assert.deepEqual(
     await f.reopen().latest(input.apiScope, input.ownerId, input.values.lakeId),
