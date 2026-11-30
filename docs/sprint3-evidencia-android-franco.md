@@ -53,10 +53,10 @@ recorrido y se repitió el paso de foco entre campos en el APK
 - **Media, comprobado.** A escala 1.5, la instrucción de cámara, el estado
   del borrador y los avisos de ciencia pueden ocupar varias líneas. Los
   controles siguen accesibles al desplazar la pantalla.
-- **Media, mejora pendiente.** En una apertura en frío sin conexión el
+- **Media, corregido en el cierre del 29 de noviembre.** En una apertura en frío sin conexión el
   encabezado del lago puede mostrar su identificador cuando no tiene un
   nombre accesible desde el catálogo. El borrador sigue siendo editable.
-- **Baja, mejora pendiente.** Las pestañas muestran un glifo de reemplazo
+- **Baja, corregido en el cierre del 29 de noviembre.** Las pestañas muestran un glifo de reemplazo
   en el emulador. Sus etiquetas Inicio, Catálogo, Mapa y Perfil son legibles.
 
 ### Comprobación adicional al 200 %
@@ -65,3 +65,24 @@ En el APK `57d30fb`, con la red desactivada y la fuente del sistema al
 200 %, el aviso de desconexión, el título y la guía de recuperación se
 mostraron en varias líneas. TalkBack enfocó **Ver borradores guardados**
 y presentó la etiqueta completa. [Foco y salida de voz al 200 %](./evidencia-android-franco/qa-200-talkback-borradores.png).
+
+## Cierre de recuperación y navegación del 29 de noviembre
+
+Se actualizó AquaBloom QA en el mismo emulador Android 16 x86_64. El APK
+corresponde a `fd5988d` y el SHA-256 instalado coincide con el artefacto
+de Expo. [APK de QA](https://expo.dev/accounts/deimon005/projects/aquabloom-mobile/builds/18d884a7-4896-4691-bf69-61d24bb9bdb8).
+
+- **Borrador anterior.** Con Wi-Fi y datos apagados y sin una ficha vigente
+  en caché, la app recuperó el registro local y mostró **Nombre no disponible
+  sin conexión**. [Borrador sin nombre guardado](./evidencia-android-franco/cierre-borrador-anterior.png).
+- **Borrador con nombre guardado.** Se guardó un nuevo borrador con el catálogo
+  disponible. Tras cerrar la sesión para limpiar la caché, volver a iniciarla,
+  apagar la red y detener el proceso, el formulario recuperó **Panguipulli
+  (prueba QA)** desde el registro local. Ambos borradores siguieron disponibles.
+  [Nombre recuperado](./evidencia-android-franco/cierre-nombre-recuperado.png).
+- **Navegación.** Con fuente al 200 %, el árbol accesible de Android presentó
+  Inicio, Catálogo, Mapa y Perfil como cuatro controles. Al pulsar Catálogo,
+  su estado seleccionado pasó a verdadero. [Pestañas al 200 %](./evidencia-android-franco/cierre-pestanas-200.png).
+
+Se verificó con el catálogo sintético. El catálogo del servidor de preview
+continuó devolviendo HTTP 500.
