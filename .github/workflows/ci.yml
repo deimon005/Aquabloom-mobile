@@ -23,6 +23,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run api:setup
-      - run: pnpm run check
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run qa
+      - name: Upload web QA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-qa
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
       - run: pnpm exec expo install --check
       - run: pnpm run export:android
