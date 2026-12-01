@@ -45,6 +45,7 @@ const stages = [
       'exec',
       'jest',
       '--runInBand',
+      '--testTimeout=15000',
       '--json',
       '--outputFile',
       resolve(output, 'unit.json'),

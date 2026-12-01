@@ -79,6 +79,13 @@ de lectura pública; no certifica sesiones reales ni rutas científicas privadas
 
 ## Referencias
 
+La [entrega de pruebas replicables de José](pruebas-replicables-jose.md) ejecuta
+pruebas controladas sin cargar archivos `.env`. Cada ejecución conserva reportes
+separados para evitar resultados antiguos mezclados. Los videos y trazas E2E
+usan exclusivamente fixtures, sin sesiones personales. CI tiene permisos de
+lectura del repositorio y retención de reportes de 14 días; las acciones se fijan
+por SHA. Esta actualización no modifica el código de producto ni sus dependencias.
+
 El propietario solicitó el cierre de las 16 tareas de Linear y se verificaron en
 **Done**. La entrega de GitHub en borrador contiene el APK normal, evidencia,
 video y hashes. El SHA-256 y el tamaño informados por GitHub coinciden con cada

@@ -45,6 +45,13 @@ guarda los registros. `summary.json` contiene el commit, versiones y resultados;
 detallan los recorridos. `e2e-artifacts/` contiene capturas, videos y trazas de
 las interacciones reales del navegador.
 
+En este perfil cada caso Jest tiene un límite finito de 15 segundos para admitir
+la inicialización del renderizador en una copia nueva o una máquina con carga.
+No se omiten casos ni aserciones. La primera ejecución local agotó el límite
+predeterminado de cinco segundos en la recuperación de un borrador; su repetición
+aislada aprobó los diez casos del archivo. El paquete conserva ese primer
+resultado y la repetición final por separado.
+
 Para abrir un reporte o una traza:
 
 ```sh

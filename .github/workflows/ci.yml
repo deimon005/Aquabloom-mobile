@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [integrate/kubero-api]
+    types: [opened, synchronize, reopened, ready_for_review]
 permissions:
   contents: read
 concurrency:
