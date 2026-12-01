@@ -13,6 +13,9 @@ jest.mock('expo-router', () => ({
   Link: jest.requireActual('react-native').Text,
   router: { push: jest.fn() },
 }));
+// Native component initialization can exceed five seconds on a cold Jest start.
+jest.setTimeout(20_000);
+
 const request = api as jest.Mock;
 async function mount(element: ReactElement) {
   const client = new QueryClient({
@@ -44,8 +47,8 @@ it('loads lake details and navigates to a station through the common route', asy
 
 it('opens a station deep link by querying its parent lake', async () => {
   await mount(<StationScreen lakeId={lakeId} stationId={stationId} />);
-  expect(await screen.findByText('Estación norte')).toBeTruthy();
-  expect(screen.getByText('Código: N-01')).toBeTruthy();
+  expect(await screen.findByText('Código: N-01')).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Estación norte' })).toBeTruthy();
   expect(request).toHaveBeenCalledWith(
     '/lakes/' + lakeId + '/stations',
     expect.anything(),

@@ -34,6 +34,7 @@
     "zod": "^4.5.4"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
     "@testing-library/react-native": "^14.0.1",
     "@types/geojson": "^7946.0.16",
@@ -61,6 +62,11 @@
     "format:check": "prettier --check .",
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
+    "test:coverage": "jest --runInBand --coverage",
+    "test:contracts": "node scripts/generate-api.mjs --check contracts/openapi.json && node scripts/generate-api.mjs --check contracts/scientific.proposal.openapi.json src/types/scientific.proposal.generated.ts",
+    "test:smoke": "node --test qa/preview-smoke.test.mjs",
+    "qa": "pnpm run check && pnpm run test:contracts && pnpm run test:smoke && pnpm run test:e2e",
+    "qa:preview": "node qa/preview-smoke.mjs",
     "test:e2e": "playwright test",
     "test:offline": "node --test scripts/offline.test.mjs scripts/observation-store.test.mjs",
     "test:capture-config": "node --test scripts/capture-config.test.mjs",
