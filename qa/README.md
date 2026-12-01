@@ -11,6 +11,23 @@ La entrada habitual `expo-router/entry` no importa este directorio.
 
 ## Procedimiento
 
+En una copia dedicada del repositorio, instalar primero las dependencias con
+`corepack pnpm install --frozen-lockfile`. Se necesitan JDK 21, Android SDK con
+Build Tools 36.0.0 y un emulador. Definir `JAVA_HOME` y `ANDROID_HOME` según la
+instalación local. Los APK de QA se generan desde la misma revisión del código.
+
+Si todavía no existe la carpeta nativa generada, prepararla desde la raíz:
+
+```powershell
+$env:EXPO_NO_DOTENV = '1'
+corepack pnpm exec expo prebuild --platform android --no-install
+./scripts/setup-windows-ninja.ps1
+```
+
+El script de Ninja corresponde a Windows y verifica el SHA-256 antes de ejecutar
+la herramienta descargada. No usar `--clean` ni borrar carpetas de una copia con
+cambios nativos propios. Para este procedimiento se recomienda una copia dedicada.
+
 1. Iniciar un emulador de pruebas. No usar datos de terreno ni cuentas reales.
 2. Compilar `assembleRelease` con los dos scripts de inicialización y
    `JOSE_QA_VERSION=1`. Guardar el APK como `jose-qa-v1.apk`.
@@ -26,9 +43,18 @@ La entrada habitual `expo-router/entry` no importa este directorio.
 La compilación en Windows usa JDK 21 y el ajuste de rutas ya existente:
 
 ```powershell
+$env:JOSE_QA_VERSION = '1'
 cd android
-.\gradlew.bat assembleRelease --init-script ..\scripts\android-windows.init.gradle --init-script ..\qa\android.init.gradle --no-daemon --max-workers=2 '-PreactNativeArchitectures=arm64-v8a,x86_64'
+.\gradlew.bat :app:assembleRelease --init-script ..\scripts\android-windows.init.gradle --init-script ..\qa\android.init.gradle --no-daemon --max-workers=2 '-PreactNativeArchitectures=arm64-v8a,x86_64'
+cd ..
+Copy-Item ./android/app/build/outputs/apk/release/app-release.apk ./jose-qa-v1.apk
 ```
+
+Repetir la compilación con `$env:JOSE_QA_VERSION = '2'` y copiar el resultado
+como `jose-qa-v2.apk`. Ejecutar las fases y conservar el código sin modificaciones
+entre las dos compilaciones. La guía de
+[pruebas replicables de José](../docs/pruebas-replicables-jose.md) reúne también
+los comandos unitarios, de integración y E2E.
 
 Se guardan informes JSON por fase, capturas, versión Android, modo avión,
 identidad del paquete, hashes SHA-256 y resultado de instalación. Los informes
