@@ -261,6 +261,11 @@ versiones credenciales, archivos de firma ni tokens de EAS.
 - **Falla la generación OpenAPI**: ejecuta `pnpm run api:setup` y confirma que el
   contrato sea JSON OpenAPI válido antes de regenerar.
 
+## Pruebas y evidencia
+
+La [guía de QA](qa/README.md) reúne los comandos, la matriz de cobertura,
+los reportes y los recorridos de Android y preview.
+
 ## Flujo de contribución
 
 1. Sincroniza `main` y crea una rama enfocada.
