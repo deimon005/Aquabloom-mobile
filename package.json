@@ -62,7 +62,7 @@
     "format:check": "prettier --check .",
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
-    "test:coverage": "pnpm run test -- --coverage",
+    "test:coverage": "jest --runInBand --coverage",
     "test:contracts": "node scripts/generate-api.mjs --check contracts/openapi.json && node scripts/generate-api.mjs --check contracts/scientific.proposal.openapi.json src/types/scientific.proposal.generated.ts",
     "test:smoke": "node --test qa/preview-smoke.test.mjs",
     "qa": "pnpm run check && pnpm run test:contracts && pnpm run test:smoke && pnpm run test:e2e",
