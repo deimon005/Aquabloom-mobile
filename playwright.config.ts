@@ -4,6 +4,7 @@ export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
   workers: 1,
+  reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL: 'http://localhost:8091', trace: 'retain-on-failure' },
   webServer: {
     command: 'pnpm exec expo start --web --port 8091 --max-workers 2',

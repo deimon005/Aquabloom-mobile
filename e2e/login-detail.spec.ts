@@ -47,11 +47,19 @@ test('login, return to private profile, catalog and lake detail', async ({
           },
         },
       });
-    } else
+    } else if (route.request().url().includes('/logout?scope=local')) {
+      expect(route.request().method()).toBe('POST');
+      expect(route.request().headers().authorization).toBe(
+        'Bearer e2e-fixture-token',
+      );
+      authenticated = false;
+      await route.fulfill({ status: 204 });
+    } else {
       await route.fulfill({
         status: 404,
         json: { error: 'Unexpected fixture request' },
       });
+    }
   });
   await page.route('https://api.aquabloom.invalid/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -109,4 +117,20 @@ test('login, return to private profile, catalog and lake detail', async ({
   await expect(
     page.getByText(lake.description, { exact: true }).filter({ visible: true }),
   ).toBeVisible();
+
+  await page.getByRole('link', { name: 'Volver al catálogo' }).click();
+  await page.getByRole('tab', { name: 'Perfil', exact: true }).click();
+  await page.getByRole('button', { name: /Cerrar sesión/i }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Iniciar sesión' }).last(),
+  ).toBeVisible();
+  expect(authenticated).toBe(false);
+  await expect(
+    page.getByText('demian@example.test', { exact: true }),
+  ).toHaveCount(0);
+  await page.goto(`/lakes/${lake.id}/observations`);
+  await expect(page).toHaveURL(/\/login\?returnTo=/);
+  await expect(page.getByLabel('Nota de terreno', { exact: true })).toHaveCount(
+    0,
+  );
 });
