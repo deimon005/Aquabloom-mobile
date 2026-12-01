@@ -34,5 +34,5 @@ jobs:
             playwright-report/
             test-results/
           if-no-files-found: ignore
-      - run: pnpm exec expo install --check
       - run: pnpm run export:android
+      - run: pnpm exec expo install --check
