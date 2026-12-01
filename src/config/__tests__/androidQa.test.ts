@@ -18,7 +18,8 @@ function enabledFor(flag: string | undefined, applicationPackage?: string) {
 
     let enabled = false;
     jest.isolateModules(() => {
-      const qa: typeof import('../androidQa') = require('../androidQa');
+      const qa =
+        jest.requireActual<typeof import('../androidQa')>('../androidQa');
       enabled = qa.androidQa;
     });
     return enabled;
