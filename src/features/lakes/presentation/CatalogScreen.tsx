@@ -77,7 +77,10 @@ export function CatalogScreen() {
   const showPagination = totalPages > 1 || currentPage > 1;
 
   return (
-    <Screen title="Catálogo de lagos">
+    <Screen
+      title="Catálogo de lagos"
+      subtitle="Explora los lagos y sus estaciones de monitoreo."
+    >
       <View
         accessibilityRole="search"
         style={[styles.filters, layout.isCompact && styles.compactFilters]}
@@ -239,10 +242,11 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.border,
     borderRadius: tokens.radius,
     backgroundColor: tokens.colors.surface,
+    ...tokens.shadow,
   },
   compactFilters: { padding: tokens.spacing.sm },
   sectionTitle: {
-    color: tokens.colors.text,
+    color: tokens.colors.heading,
     fontSize: 18,
     fontWeight: '700',
   },
@@ -251,7 +255,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: tokens.spacing.md,
     borderWidth: 1,
     borderColor: tokens.colors.border,
-    borderRadius: tokens.radius,
+    borderRadius: tokens.radiusSmall,
     backgroundColor: tokens.colors.background,
     color: tokens.colors.text,
   },

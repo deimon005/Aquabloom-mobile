@@ -1,3 +1,4 @@
+import { tokens } from '../theme/tokens';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AppProviders } from '../providers/AppProviders';
@@ -5,8 +6,16 @@ import { AppProviders } from '../providers/AppProviders';
 export default function RootLayout() {
   return (
     <AppProviders>
-      <StatusBar style="dark" />
-      <Stack>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: tokens.colors.navy },
+          headerTintColor: '#FFFFFF',
+          headerTitleStyle: { fontWeight: '700', fontSize: 17 },
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: tokens.colors.background },
+        }}
+      >
         <Stack.Screen
           name="lakes/[id]/estimates/index"
           options={{ title: 'Estimaciones del lago' }}

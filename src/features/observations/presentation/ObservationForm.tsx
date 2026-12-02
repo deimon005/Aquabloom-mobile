@@ -485,19 +485,27 @@ export function ObservationForm({
 }
 
 const styles = StyleSheet.create({
-  form: { gap: tokens.spacing.md },
+  form: {
+    gap: tokens.spacing.md,
+    padding: tokens.spacing.md,
+    backgroundColor: tokens.colors.surface,
+    borderRadius: tokens.radius,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+    ...tokens.shadow,
+  },
   field: { gap: tokens.spacing.sm },
   heading: { color: tokens.colors.text, fontSize: 20, fontWeight: '700' },
   label: { color: tokens.colors.text, fontWeight: '600', fontSize: 16 },
   lake: { color: tokens.colors.primary, fontSize: 18, fontWeight: '700' },
-  muted: { color: tokens.colors.muted },
+  muted: { color: tokens.colors.muted, lineHeight: 22 },
   input: {
     minHeight: 48,
     padding: tokens.spacing.md,
     borderWidth: 1,
     borderColor: tokens.colors.border,
     borderRadius: tokens.radius,
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#FBFDFD',
     color: tokens.colors.text,
     fontSize: 16,
   },

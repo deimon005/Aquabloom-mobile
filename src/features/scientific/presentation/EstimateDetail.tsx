@@ -83,7 +83,15 @@ export function EstimateDetail({ estimate }: { estimate: EstimatePoint }) {
 }
 
 const styles = StyleSheet.create({
-  section: { gap: tokens.spacing.md },
-  heading: { color: tokens.colors.text, fontSize: 18, fontWeight: '700' },
+  section: {
+    gap: tokens.spacing.md,
+    padding: tokens.spacing.md,
+    borderRadius: tokens.radius,
+    backgroundColor: tokens.colors.surface,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+    ...tokens.shadow,
+  },
+  heading: { color: tokens.colors.heading, fontSize: 18, fontWeight: '700' },
   field: { color: tokens.colors.text, fontSize: 16 },
 });

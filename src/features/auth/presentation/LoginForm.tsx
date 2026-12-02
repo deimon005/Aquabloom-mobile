@@ -200,15 +200,23 @@ export function LoginForm({ onSubmit, onAuthenticated }: LoginFormProps) {
 }
 
 const styles = StyleSheet.create({
-  form: { gap: tokens.spacing.lg },
-  field: { gap: tokens.spacing.sm },
-  label: { color: tokens.colors.text, fontSize: 16, fontWeight: '600' },
-  input: {
-    minHeight: 48,
+  form: {
+    gap: tokens.spacing.lg,
+    padding: 20,
+    borderRadius: tokens.radius,
     borderWidth: 1,
     borderColor: tokens.colors.border,
-    borderRadius: tokens.radius,
     backgroundColor: tokens.colors.surface,
+    ...tokens.shadow,
+  },
+  field: { gap: tokens.spacing.sm },
+  label: { color: tokens.colors.heading, fontSize: 14, fontWeight: '600' },
+  input: {
+    minHeight: 52,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderStrong,
+    borderRadius: tokens.radiusSmall,
+    backgroundColor: '#FBFDFD',
     color: tokens.colors.text,
     paddingHorizontal: tokens.spacing.md,
     fontSize: 16,

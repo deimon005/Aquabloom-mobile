@@ -1,4 +1,5 @@
-import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppButton } from '../../../components/AppButton';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import type { EstimatePoint } from '../../scientific/domain/estimate';
 import { tokens } from '../../../theme/tokens';
@@ -52,7 +53,9 @@ export function EstimateInfoSheet({
         >
           Ver detalle de estimación
         </Link>
-        <Button title="Cerrar estimación" onPress={onClose} />
+        <AppButton variant="secondary" onPress={onClose}>
+          Cerrar estimación
+        </AppButton>
       </ScrollView>
     </View>
   );
@@ -63,10 +66,13 @@ const styles = StyleSheet.create({
     maxHeight: '35%',
     padding: 16,
     borderTopWidth: 1,
+    borderTopLeftRadius: tokens.radius,
+    borderTopRightRadius: tokens.radius,
+    ...tokens.shadow,
     borderColor: tokens.colors.border,
     backgroundColor: tokens.colors.surface,
   },
-  title: { fontSize: 20, fontWeight: '700', color: tokens.colors.text },
+  title: { fontSize: 20, fontWeight: '700', color: tokens.colors.heading },
   link: { color: tokens.colors.primary, paddingVertical: 12 },
   note: { color: tokens.colors.muted },
 });

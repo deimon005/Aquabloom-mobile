@@ -18,6 +18,7 @@ it.each([
   ['text', 'surface'],
   ['primary', 'surface'],
   ['error', 'background'],
+  ['heading', 'primarySoft'],
 ] as const)(
   'keeps normal enabled text %s on %s at a contrast ratio of at least 4.5',
   (foreground, background) => {
