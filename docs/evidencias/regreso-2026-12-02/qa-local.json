@@ -1,0 +1,34 @@
+[
+  {
+    "name": "format",
+    "exitCode": 0
+  },
+  {
+    "name": "lint",
+    "exitCode": 0
+  },
+  {
+    "name": "types",
+    "exitCode": 0
+  },
+  {
+    "name": "unit",
+    "exitCode": 0
+  },
+  {
+    "name": "sqlite",
+    "exitCode": 0
+  },
+  {
+    "name": "permissions",
+    "exitCode": 0
+  },
+  {
+    "name": "contracts",
+    "exitCode": 0
+  },
+  {
+    "name": "smoke",
+    "exitCode": 0
+  }
+]

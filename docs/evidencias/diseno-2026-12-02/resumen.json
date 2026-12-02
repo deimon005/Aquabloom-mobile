@@ -2,15 +2,15 @@
   "base": "6e9cccfc1caf84c54f5a6b8f9b4ea6f0a96d9bd9",
   "productScope": "UI only; Gateway and backend behavior identical to main",
   "unit": {
-    "suites": 54,
-    "passed": 393,
+    "suites": 55,
+    "passed": 395,
     "failed": 0,
     "success": true
   },
   "e2e": {
-    "startTime": "2026-12-02T20:59:46.256Z",
-    "duration": 43925.494,
-    "expected": 9,
+    "startTime": "2026-12-02T21:27:01.827Z",
+    "duration": 91855.026,
+    "expected": 11,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
@@ -23,5 +23,6 @@
     "workflow": "UI review",
     "exactHeadStatus": "See PR #9 for the current CI run"
   },
-  "nativeProfile": "12 warm cycles, same PID, no fatal crashes; see ../perfil-2026-12-02/"
+  "nativeProfile": "12 warm cycles, same PID, no fatal crashes; see ../perfil-2026-12-02/",
+  "loginBackArrow": "Verified two native UI cycles plus E2E direct login, Profile and public lake; see ../regreso-2026-12-02/"
 }

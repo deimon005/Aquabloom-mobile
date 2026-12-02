@@ -26,6 +26,10 @@ etiquetas accesibles y el estado de reintento. Los iconos decorativos no añaden
 controles al lector de pantalla. Los avisos científicos conservan su contenido.
 No se añaden servicios, permisos, credenciales ni operaciones privadas.
 
+La [flecha de regreso de inicio de sesión](regreso-inicio-sesion.md) permite
+salir al inicio si no existe una pantalla anterior. Solo cambia la cabecera y
+no modifica la protección de Perfil ni el destino después de autenticar.
+
 La configuración efectiva de la API sigue siendo la de `main`:
 `https://api-aquabloom-sur.inf.uct.cl/api/v1`. La verificación de alcance compara
 los archivos de aplicación, dominio, infraestructura, datos, configuración y
