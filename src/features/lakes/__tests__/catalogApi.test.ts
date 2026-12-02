@@ -79,12 +79,6 @@ it('rejects malformed responses and stations belonging to another lake', async (
   ).rejects.toThrow('otro lago');
 });
 
-it('rejects evaluation detail loaded directly or from an old cached link', () => {
-  expect(() =>
-    parseLakeDetail(lakeId, { ...lake, name: 'Demo APK - Laguna Norte' }),
-  ).toThrow('demostración o evaluación');
-});
-
 it('rejects invalid identifiers before making requests', async () => {
   const request = jest.fn();
   await expect(

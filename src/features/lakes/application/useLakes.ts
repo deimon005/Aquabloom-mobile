@@ -8,13 +8,11 @@ import { fetchLakes, parseLakeList } from '../data/lakesApi';
 import type { LakeFilters } from '../domain/types';
 import { cachedCatalog } from '../../offline/data/catalogCache';
 import { catalogRetryDelay, shouldRetryCatalog } from './catalogRecovery';
-import { listFieldLakes } from './listFieldLakes';
-import { isEvaluationLake } from '../domain/fieldCatalog';
 
 export const lakeKeys = {
   all: ['lakes'] as const,
   list: (filters: LakeFilters = {}) =>
-    [...lakeKeys.all, 'field-list-v2', normalizeLakeFilters(filters)] as const,
+    [...lakeKeys.all, 'list', normalizeLakeFilters(filters)] as const,
 };
 
 export type LakesQueryKey = ReturnType<typeof lakeKeys.list>;
@@ -35,14 +33,8 @@ export function lakesQueryOptions(
     queryFn: ({ signal }: QueryFunctionContext<LakesQueryKey>) =>
       cachedCatalog(
         queryKey,
-        () => listFieldLakes(loader, normalizedFilters, signal),
-        (value) => {
-          const list = parseLakeList(value);
-          if (list.items.some(isEvaluationLake)) {
-            throw new Error('La caché contiene registros de evaluación.');
-          }
-          return list;
-        },
+        () => loader(normalizedFilters, signal),
+        parseLakeList,
         signal,
       ),
     placeholderData: keepPreviousData,

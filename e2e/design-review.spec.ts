@@ -76,10 +76,19 @@ test('recorre el diseño restaurado y conserva la navegación del Gateway', asyn
   await capture('01-inicio');
 
   await page.getByRole('tab', { name: 'Catálogo', exact: true }).click();
-  await expect(page.getByText('1 lago', { exact: true })).toBeVisible();
+  await expect(page.getByText('3 lagos', { exact: true })).toBeVisible();
   await expect(
-    page.getByRole('button', { name: /Ver detalle de (Demo APK|EVAL -)/ }),
-  ).toHaveCount(0);
+    page.getByRole('button', {
+      name: 'Ver detalle de Demo APK - Laguna Norte, Los Ríos',
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', {
+      name: 'Ver detalle de EVAL - Lago de prueba, Los Ríos',
+      exact: true,
+    }),
+  ).toBeVisible();
   await page
     .getByRole('button', {
       name: 'Ver detalle de Lago Panguipulli, Los Ríos',
