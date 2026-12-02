@@ -20,7 +20,7 @@ describe('useLakes', () => {
   it('incluye los filtros normalizados en la queryKey', () => {
     expect(lakeKeys.list({ search: '  Ranco ', page: 2 })).toEqual([
       'lakes',
-      'list',
+      'field-list-v2',
       {
         search: 'Ranco',
         region: undefined,

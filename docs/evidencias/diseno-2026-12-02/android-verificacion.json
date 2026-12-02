@@ -1,0 +1,18 @@
+{
+  "size": 92142968,
+  "update": "adb install -r, without clearing data or uninstalling",
+  "limits": "Visual inspection of public screens; no new protected scientific-session or sensor validation",
+  "version": "1.0.0",
+  "pid": "8746",
+  "installedHashMatches": true,
+  "sha256": "68744fb848ae527f0698c1e7d544c3cf4654ce04a279be679cb77a539cbadd7c",
+  "package": "com.aquabloom.mobile",
+  "abis": ["arm64-v8a", "x86_64"],
+  "observed": [
+    "Home: original navy/teal header, orbit shapes, rounded cards, live API available",
+    "Catalog: 14 field lakes, no evaluation records, restored cards/icons/tabs",
+    "Lago Budi: real DGA description, five stations, restored cards and action styles"
+  ],
+  "checkedAtUtc": "2026-12-02T14:11:44.6443033Z",
+  "emulator": "Medium_Phone_API_37.0 / emulator-5580"
+}

@@ -16,6 +16,21 @@ actual por funcionalidades; no introduce la arquitectura ni los adaptadores
 de la otra rama. Aplica las mismas superficies a estaciones, observaciones y
 resultados científicos.
 
+La verificación nativa detectó además que el Gateway de `main` volvía a listar
+registros `Demo APK` y `EVAL`. Se conserva la corrección de catálogo de la entrega
+anterior: un caso de uso independiente reúne una instantánea acotada y consistente,
+excluye únicamente marcadores explícitos de demostración/evaluación y calcula
+después las páginas y el total. Se limita a 1.000 registros y 50 páginas, conserva
+filtros y cancelación, y rechaza duplicados, páginas incompletas o totales cambiantes.
+Los fallos de autorización no se convierten en listas vacías. La consulta pública
+del 2/12 encontró 40 registros, de los cuales 26 tenían esos marcadores y 14 no.
+
+La caché de listados usa `field-list-v2` para evitar restaurar los ejemplos
+anteriores; los enlaces directos y la lectura de detalles almacenados también
+rechazan registros marcados como evaluación. No se elimina ningún registro del
+servidor ni se modifica una cuenta. Las pruebas incluyen exclusión, paginación,
+límites, cancelación y un E2E con filas reales y de demostración mezcladas.
+
 ## Controles conservados
 
 - La integración del Gateway, autenticación, segundo factor, cierre de sesión,
@@ -38,6 +53,20 @@ atrasados en `main`. Se alinearon con SDK 57.0.34 y se actualizó el bloqueo y l
 regla compartida de Metro Runtime a 57.0.19. No se cambia la versión mayor de
 Expo ni de React Native. Las instrucciones de referencia consultadas son las
 [de SDK 57](https://docs.expo.dev/versions/v57.0.0/).
+
+La auditoría del 2/12 detectó 39 avisos: dos críticos, 17 altos, 13 moderados y
+siete bajos. La comparación del bloqueo confirma que las versiones afectadas
+de los 39 avisos también están en `main` (`6e9cccf`); la restauración visual no
+los resuelve. Los críticos corresponden a herramientas de ejecución de comandos
+(`shell-quote` y `cross-spawn`); requieren entrada no confiable para la ejecución
+de procesos según sus avisos. Zod 4.6.4 también mantiene un aviso alto de consumo
+de memoria. Se registran como mantenimiento pendiente y deben revisarse antes
+de una distribución de producción. No se ha realizado un análisis completo de
+alcanzabilidad del resto de dependencias.
+
+Referencias: [shell-quote](https://github.com/advisories/GHSA-pqg4-j6r4-53mv),
+[cross-spawn](https://github.com/advisories/GHSA-ghv9-86vm-4v8m),
+[Zod](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5).
 
 Para repetir las comprobaciones, con Node 24.3.0 y pnpm 11.5.0:
 
@@ -97,3 +126,16 @@ recuperar la presentación anterior en código, revertir esta corrección median
 otra PR; no restaurar archivos de autenticación o persistencia de otra rama.
 La revisión y fusión humanas se mantienen pendientes hasta que el equipo las
 apruebe. No se presenta una captura de prueba como una consulta real al servidor.
+
+Verificación final local: 55 suites y 407 pruebas unitarias, ocho E2E sin
+omisiones ni resultados inestables, 29 casos SQLite, dos de permisos y tres de
+smoke aprobados. La compilación Android universal terminó correctamente. Se
+actualizó el emulador sin borrar datos y se revisaron inicio, catálogo de 14
+lagos y ficha real de Budi. Las capturas `android-*` corresponden al APK instalado;
+las otras cinco capturas usan servicios simulados para repetir la revisión.
+
+APK de evaluación: `AquaBloom-diseno-restaurado-2026-12-02.apk`, 92.142.968 bytes,
+SHA-256 `68744fb848ae527f0698c1e7d544c3cf4654ce04a279be679cb77a539cbadd7c`.
+La copia instalada coincide por hash. No se repitió el acceso a mediciones
+protegidas ni la validación de sensores; esta inspección nativa certifica
+solamente las pantallas públicas observadas.

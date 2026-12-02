@@ -26,7 +26,24 @@ test('recorre el diseño restaurado y conserva la navegación del Gateway', asyn
     const path = new URL(route.request().url()).pathname;
     const json =
       path === '/api/v1/lakes'
-        ? { items: [lake], page: 1, page_size: 20, total: 1 }
+        ? {
+            items: [
+              {
+                ...lake,
+                id: '22222222-2222-4222-8222-222222222222',
+                name: 'Demo APK - Laguna Norte',
+              },
+              {
+                ...lake,
+                id: '33333333-3333-4333-8333-333333333333',
+                name: 'EVAL - Lago de prueba',
+              },
+              lake,
+            ],
+            page: 1,
+            page_size: 20,
+            total: 3,
+          }
         : path === `/api/v1/lakes/${lake.id}`
           ? lake
           : path.endsWith('/stations')
@@ -59,6 +76,10 @@ test('recorre el diseño restaurado y conserva la navegación del Gateway', asyn
   await capture('01-inicio');
 
   await page.getByRole('tab', { name: 'Catálogo', exact: true }).click();
+  await expect(page.getByText('1 lago', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /Ver detalle de (Demo APK|EVAL -)/ }),
+  ).toHaveCount(0);
   await page
     .getByRole('button', {
       name: 'Ver detalle de Lago Panguipulli, Los Ríos',

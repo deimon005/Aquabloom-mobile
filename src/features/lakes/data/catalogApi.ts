@@ -3,6 +3,7 @@ import { lakeDetailSchema, stationsSchema } from './dto/catalogSchemas';
 import { catalogId } from '../../../domain/catalogId';
 import { serializeStationFilters } from '../application/lakeFilters';
 import type { StationFilters } from '../domain/types';
+import { isEvaluationLake } from '../domain/fieldCatalog';
 
 export type CatalogRequester = (
   path: string,
@@ -22,6 +23,11 @@ export async function fetchLakeDetail(
 
 export function parseLakeDetail(id: string, value: unknown) {
   const lake = lakeDetailSchema.parse(value);
+  if (isEvaluationLake(lake)) {
+    throw new Error(
+      'Este registro corresponde a una demostración o evaluación.',
+    );
+  }
   if (lake.id.toLowerCase() !== id.toLowerCase()) {
     throw new Error('La respuesta corresponde a otro lago.');
   }

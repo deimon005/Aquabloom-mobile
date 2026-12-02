@@ -51,14 +51,6 @@ export function LakeDetailScreen({ id }: { id: string }) {
             </Text>
           </View>
           <AppButton
-            accessibilityHint="Abre el contorno del lago, sus puntos de medición y las predicciones espaciales disponibles"
-            onPress={() =>
-              router.push({ pathname: '/map', params: { lakeId: id } })
-            }
-          >
-            Ver mapa del lago
-          </AppButton>
-          <AppButton
             accessibilityHint="Consulta resultados, trazabilidad y límites científicos; la demostración se identifica por separado"
             onPress={() =>
               router.push({ pathname: '/lakes/[id]/estimates', params: { id } })
