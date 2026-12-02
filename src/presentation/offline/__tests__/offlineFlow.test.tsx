@@ -10,6 +10,10 @@ import { api } from '../../../composition/api';
 import { CatalogScreen } from '../../lakes/CatalogScreen';
 import { LakeDetailScreen } from '../../lakes/LakeDetailScreen';
 import { lake, lakeId, station } from '../../lakes/__tests__/fixtures';
+import { EstimatesScreen } from '../../scientific/EstimatesScreen';
+import { createScientificQueries } from '../../../application/scientific/scientificQueries';
+import { AppServicesProvider } from '../../shared/services/AppServicesProvider';
+import type { AppServices } from '../../../application/shared/AppServices';
 import {
   catalogCache,
   cachedCatalog,
@@ -17,6 +21,9 @@ import {
 } from '../../../composition/catalogCache';
 
 jest.mock('../../../composition/api', () => ({ api: jest.fn() }));
+jest.mock('../../auth/useCurrentUser', () => ({
+  useCurrentUser: () => ({ user: { id: 'account-a' } }),
+}));
 jest.mock('expo-router', () => ({
   Link: jest.requireActual('react-native').Text,
   router: { push: jest.fn() },
@@ -79,6 +86,59 @@ it('shows an actionable cache miss instead of leaving an offline query paused', 
   expect(request).not.toHaveBeenCalled();
 });
 
+it('automatically replaces the dated scientific snapshot when connectivity returns', async () => {
+  const estimate = {
+    id: lakeId,
+    lake_id: lakeId,
+    point_id: 'QA-point',
+    value: 12,
+    unit: 'mg/m3',
+    variable: 'chlorophyll-a',
+    observed_at: '2026-11-29T15:00:00Z',
+    status: 'experimental',
+    warnings: [],
+  };
+  jest
+    .spyOn(catalogCache, 'read')
+    .mockResolvedValue({ data: { items: [estimate] }, savedAt: Date.now() });
+  const loadEstimates = jest.fn(async () => ({
+    items: [{ ...estimate, value: 24 }],
+  }));
+  const scientificQueries = createScientificQueries(
+    { loadEstimates, loadJob: jest.fn() },
+    catalogCache,
+    'https://qa.example.test',
+    () => onlineManager.isOnline(),
+  );
+  // This screen only consumes these two service groups; storage is covered by
+  // the real-SQLite and native suites, while this test exercises QueryClient.
+  const services = {
+    config: {
+      apiUrl: 'https://qa.example.test',
+      scientificApiEnabled: true,
+      environmentValid: true,
+    },
+    scientificQueries,
+  } as AppServices;
+  await mount(
+    <AppServicesProvider services={services}>
+      <EstimatesScreen lakeId={lakeId} />
+    </AppServicesProvider>,
+  );
+  expect(await screen.findByText('Valor: 12 mg/m3')).toBeTruthy();
+  expect(
+    screen.getByText(/Sin conexión. Mostrando datos guardados/),
+  ).toBeTruthy();
+  expect(loadEstimates).not.toHaveBeenCalled();
+  await act(async () => {
+    onlineManager.setOnline(true);
+  });
+  expect(await screen.findByText('Valor: 24 mg/m3')).toBeTruthy();
+  expect(
+    screen.queryByText(/Sin conexión. Mostrando datos guardados/),
+  ).toBeNull();
+});
+
 it('opens saved lake details and their stations without a network request', async () => {
   jest.spyOn(catalogCache, 'read').mockImplementation(async (_scope, key) => ({
     data: JSON.parse(key)[1] === 'stations' ? [station] : lake,
@@ -97,8 +157,9 @@ it('opens saved lake details and their stations without a network request', asyn
   expect(request).not.toHaveBeenCalled();
 });
 
-it('partitions requests by identity and clears once per identity transition', async () => {
+it('partitions requests and cancels pending work without erasing restored snapshots', async () => {
   const clear = jest.spyOn(catalogCache, 'clear').mockResolvedValue(undefined);
+  const invalidate = jest.spyOn(catalogCache, 'invalidatePending');
   const read = jest
     .spyOn(catalogCache, 'read')
     .mockResolvedValue({ data: list, savedAt: Date.now() });
@@ -112,10 +173,11 @@ it('partitions requests by identity and clears once per identity transition', as
   expect(accountScope).not.toBe(guestScope);
   expect(JSON.parse(accountScope)[2]).toBe('account-a');
   setCatalogIdentity('account-a');
-  expect(clear).toHaveBeenCalledTimes(1);
+  expect(invalidate).toHaveBeenCalledTimes(1);
   setCatalogIdentity('account-b');
   await cachedCatalog(['test'], load, parse);
   expect(JSON.parse(read.mock.calls[2][0])[2]).toBe('account-b');
-  expect(clear).toHaveBeenCalledTimes(2);
+  expect(invalidate).toHaveBeenCalledTimes(2);
+  expect(clear).not.toHaveBeenCalled();
   expect(load).not.toHaveBeenCalled();
 });

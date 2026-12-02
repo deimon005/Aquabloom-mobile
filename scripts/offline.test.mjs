@@ -150,6 +150,36 @@ test('a late network response after logout cannot repopulate SQLite', async (t) 
   await assert.rejects(pending, { name: 'AbortError' });
   assert.equal(await cache.read('api/user/public', 'detail/1'), null);
 });
+
+test('restoring identity preserves SQLite snapshots and rejects work from the previous identity', async (t) => {
+  const f = fixture(t);
+  await query(f.cache);
+  const cache = f.reopen();
+  const previousVersion = cache.version();
+  let resolve;
+  const pending = query(cache, {
+    load: () =>
+      new Promise((done) => {
+        resolve = done;
+      }),
+  });
+  cache.invalidatePending();
+  resolve({ name: 'late response' });
+  await assert.rejects(pending, { name: 'AbortError' });
+  await cache.write(
+    'api/user/public',
+    'detail/1',
+    { name: 'stale write' },
+    previousVersion,
+  );
+  assert.deepEqual((await query(cache, { offline: true })).data, value);
+  await assert.rejects(
+    query(cache, { scope: 'api/other/public', offline: true }),
+    OfflineCacheMissError,
+  );
+  cache.invalidatePending();
+  assert.deepEqual((await query(cache, { offline: true })).data, value);
+});
 test('falls back only for transport failure and reports the stored timestamp', async (t) => {
   const { cache } = fixture(t, { now: () => 1234 });
   await query(cache);
@@ -222,6 +252,56 @@ test('failed cache cleanup disables reads until cleanup succeeds', async (t) => 
   fail = false;
   await cache.clear();
   assert.equal(await cache.read('api/user/public', 'detail/1'), null);
+});
+
+test('a failed authorization eviction disables offline reads instead of exposing the rejected snapshot', async (t) => {
+  const f = fixture(t);
+  let fail = false;
+  const cache = createCatalogCache(async () => ({
+    ...f.adapter,
+    async runAsync(sql, ...params) {
+      if (fail && sql.includes('WHERE scope = ?'))
+        throw new Error('disk error');
+      return f.adapter.runAsync(sql, ...params);
+    },
+  }));
+  await query(cache);
+  fail = true;
+  await assert.rejects(
+    query(cache, {
+      load: async () => {
+        throw { status: 403 };
+      },
+    }),
+    (error) => error.status === 403,
+  );
+  await assert.rejects(query(cache, { offline: true }), OfflineCacheMissError);
+  fail = false;
+  await cache.clear();
+  assert.equal(await cache.read('api/user/public', 'detail/1'), null);
+});
+
+test('authorization rejection prevents an earlier allowed response from restoring the snapshot', async (t) => {
+  const { cache } = fixture(t);
+  await query(cache);
+  let resolve;
+  const pending = query(cache, {
+    load: () =>
+      new Promise((done) => {
+        resolve = done;
+      }),
+  });
+  await assert.rejects(
+    query(cache, {
+      load: async () => {
+        throw { status: 401 };
+      },
+    }),
+    (error) => error.status === 401,
+  );
+  resolve(value);
+  await assert.rejects(pending, { name: 'AbortError' });
+  await assert.rejects(query(cache, { offline: true }), OfflineCacheMissError);
 });
 test('respects cancellation and does not replace valid data with canceled results', async (t) => {
   const { cache } = fixture(t);

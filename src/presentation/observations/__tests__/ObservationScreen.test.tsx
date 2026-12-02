@@ -89,6 +89,55 @@ it('recovers saved fields without catalog connectivity and reports a missing pho
     screen.getByRole('button', { name: 'Reemplazar fotografía' }),
   ).toBeTruthy();
 });
+
+it('preserves unsaved fields, photo and UUID when lake data refreshes after reconnection', async () => {
+  jest.mocked(observationStore.latest).mockResolvedValue(recovered);
+  jest.mocked(photoPersistence.prepare).mockResolvedValue({
+    uri: recovered.values.photoUri!,
+    created: false,
+  });
+  jest.mocked(useLakeDetail).mockReturnValue({
+    data: undefined,
+    isError: true,
+    isPending: false,
+  } as ReturnType<typeof useLakeDetail>);
+  const view = await render(<ObservationScreen lakeId={lakeId} />);
+  await screen.findByDisplayValue('Nota recuperada');
+  const date = screen.getByLabelText('Fecha y hora de la observación').props
+    .value;
+  await fireEvent.changeText(
+    screen.getByLabelText('Nota de terreno'),
+    'Edición durante desconexión',
+  );
+  jest.mocked(useLakeDetail).mockReturnValue({
+    data: { name: 'Panguipulli actualizado' },
+    isError: false,
+    isPending: false,
+  } as ReturnType<typeof useLakeDetail>);
+  await view.rerender(<ObservationScreen lakeId={lakeId} />);
+  expect(screen.getByDisplayValue('Edición durante desconexión')).toBeTruthy();
+  expect(
+    screen.getByLabelText('Fecha y hora de la observación').props.value,
+  ).toBe(date);
+  expect(
+    screen.getByLabelText('Vista previa de la fotografía de terreno').props
+      .source.uri,
+  ).toBe(recovered.values.photoUri);
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Guardar borrador local' }),
+  );
+  await screen.findByText('Guardado local · Pendiente de envío');
+  expect(
+    jest.mocked(observationStore.save).mock.calls.at(-1)![0],
+  ).toMatchObject({
+    id: recovered.id,
+    status: 'pending_send',
+    values: {
+      note: 'Edición durante desconexión',
+      photoUri: recovered.values.photoUri,
+    },
+  });
+});
 it('lists own saved drafts, selects one and starts a separate UUID for a new draft', async () => {
   jest.mocked(observationStore.list).mockResolvedValue([recovered]);
   await render(<ObservationScreen lakeId={lakeId} />);

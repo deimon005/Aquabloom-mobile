@@ -1,0 +1,35 @@
+{
+  "archivedNativeEvidenceDate": "2026-11-29",
+  "apkSourceCommit": "8eed15ba76b399689f5e31f908ca686d2be557f1",
+  "privateCredentialsRequired": false,
+  "productSourceTree": "a7d43afa998176a39e52f3c544f529a44fc4fe91",
+  "independentReview": "pending",
+  "e2e": {
+    "startTime": "2026-12-01T02:11:40.088Z",
+    "duration": 43111.181000000004,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "traces": 5,
+  "sourceCommit": "d35d438c18fe358d1b29980a1fc9c023c40df264",
+  "livePublicApiVerified": true,
+  "node": "v24.3.0",
+  "allPassed": true,
+  "additionalChecks": {
+    "architecture": 5,
+    "sqlite": 32,
+    "permissions": 2
+  },
+  "productSourceUnchanged": true,
+  "apkSha256": "9af2051e05c08bf9b80066c8aef46a67044340ddf5e34bf077eb0aa0d6885739",
+  "packageManager": "pnpm/11.5.0 npm/? node/v24.3.0 win32 x64",
+  "videos": 5,
+  "verifiedAtUtc": "2026-12-01T02:12:23.47Z",
+  "unit": {
+    "suites": 57,
+    "passed": 383,
+    "failed": 0
+  }
+}

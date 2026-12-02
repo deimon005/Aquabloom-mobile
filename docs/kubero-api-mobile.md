@@ -1,5 +1,10 @@
 # Integración móvil con la API de Kubero UCT
 
+La [actualización del 29 de noviembre](datos-reales-movil.md) habilita la ruta
+científica autenticada publicada, filtra los registros de evaluación y desactiva
+los ejemplos en la configuración normal. La configuración siguiente corresponde
+a la entrega inicial y se conserva como antecedente.
+
 Configuración pública de esta entrega (27 de noviembre de 2026):
 
 ```dotenv

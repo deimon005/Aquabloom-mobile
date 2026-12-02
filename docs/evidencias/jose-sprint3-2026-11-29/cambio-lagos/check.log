@@ -1,0 +1,146 @@
+$ pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run test:offline && pnpm run test:capture-config && pnpm run test:architecture
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+$ eslint .
+$ tsc --noEmit && tsc --noEmit -p tsconfig.e2e.json
+$ jest --runInBand
+PASS src/presentation/health/__tests__/HealthScreen.test.tsx (14.521 s)
+PASS src/presentation/offline/__tests__/offlineFlow.test.tsx
+PASS src/presentation/map/__tests__/LakeMap.test.tsx (6.016 s)
+PASS src/composition/__tests__/AppProviders.test.ts
+PASS src/presentation/observations/__tests__/ObservationScreen.test.tsx
+PASS src/presentation/scientific/__tests__/scientificScreens.test.tsx
+PASS src/presentation/map/__tests__/MapScreen.test.tsx
+PASS src/presentation/auth/__tests__/auth.integration.test.tsx
+PASS src/presentation/lakes/__tests__/detailFlow.test.tsx
+PASS src/presentation/auth/__tests__/ProfileScreen.test.tsx
+PASS src/presentation/auth/__tests__/MfaScreen.test.tsx
+PASS src/presentation/observations/__tests__/captureFlow.test.tsx
+PASS src/presentation/auth/__tests__/RegisterScreen.test.tsx
+PASS src/presentation/auth/__tests__/AuthProvider.test.tsx
+PASS src/presentation/observations/__tests__/ObservationForm.test.tsx
+PASS src/presentation/auth/__tests__/RequireSession.test.tsx
+PASS src/presentation/lakes/__tests__/CatalogScreen.test.tsx
+PASS src/presentation/scientific/__tests__/useScientific.test.tsx
+PASS src/presentation/shared/services/__tests__/AppServicesProvider.test.tsx
+PASS src/infrastructure/lakes/__tests__/catalogApi.test.ts
+PASS src/presentation/auth/__tests__/LoginForm.test.tsx
+PASS src/infrastructure/auth/__tests__/localAuthClient.test.ts
+PASS src/presentation/shared/components/__tests__/AsyncState.test.tsx
+PASS src/presentation/lakes/__tests__/useLakes.test.ts
+PASS src/presentation/connectivity/__tests__/ConnectivityProvider.test.tsx
+PASS src/infrastructure/auth/__tests__/aquabloomAuthClient.test.ts
+PASS src/domain/map/__tests__/spatialData.test.ts
+PASS src/composition/__tests__/scientificSource.test.ts
+PASS src/presentation/connectivity/__tests__/ConnectivityBanner.test.tsx
+PASS src/application/auth/__tests__/signOut.test.ts
+PASS src/composition/__tests__/localAuthComposition.test.ts
+PASS src/infrastructure/observations/__tests__/captureServices.test.ts
+PASS src/presentation/shared/components/__tests__/AppButton.test.tsx
+PASS src/infrastructure/auth/__tests__/supabase.test.ts
+PASS src/domain/scientific/__tests__/source.test.ts
+PASS src/infrastructure/shared/config/__tests__/env.test.ts
+PASS src/infrastructure/auth/__tests__/sessionStorage.test.ts
+PASS src/domain/map/__tests__/geometry.test.ts
+PASS src/infrastructure/lakes/__tests__/lakesApi.test.ts
+PASS src/domain/observations/__tests__/observationSchema.test.ts
+PASS src/infrastructure/scientific/__tests__/estimatesApi.test.ts
+PASS src/infrastructure/scientific/__tests__/jobsApi.test.ts
+PASS src/application/observations/__tests__/cameraCapture.test.ts
+PASS src/application/auth/__tests__/signUp.test.ts
+PASS src/application/auth/__tests__/signIn.test.ts
+PASS src/application/auth/__tests__/sessionLifecycle.test.ts
+PASS src/infrastructure/observations/__tests__/nativePhotoStorage.test.ts
+PASS src/application/lakes/__tests__/listFieldLakes.test.ts
+PASS src/infrastructure/shared/__tests__/http.test.ts
+PASS src/domain/lakes/__tests__/lakeFilters.test.ts
+PASS src/presentation/shared/theme/__tests__/contrast.test.ts
+PASS src/domain/connectivity/__tests__/connectivity.test.ts
+PASS src/presentation/auth/__tests__/authErrorMessage.test.ts
+PASS src/application/observations/__tests__/deleteObservation.test.ts
+PASS src/presentation/scientific/__tests__/scientificPresentation.test.ts
+PASS src/application/observations/__tests__/saveObservation.test.ts
+PASS src/presentation/shared/theme/__tests__/responsive.test.ts
+
+Test Suites: 57 passed, 57 total
+Tests:       383 passed, 383 total
+Snapshots:   0 total
+Time:        126.82 s, estimated 138 s
+Ran all test suites.
+$ node --test scripts/offline.test.mjs scripts/observation-store.test.mjs
+(node:20004) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/Integracion/aquabloom-mobile/src/infrastructure/observations/draftStore.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\Integracion\aquabloom-mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20004) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+✔ recovers the same pending draft after closing and reopening SQLite (38.777ms)
+✔ migrates a v1 draft transactionally, preserves payload and existing catalog cache (55.639ms)
+✔ failed migration rolls back columns and version without destroying the old draft (27.9388ms)
+✔ lists all own drafts after restart and deletes only the selected owner/API/UUID (52.5713ms)
+✔ offline capture with a real photo survives SQLite restart and deletes only its managed directory (70.153ms)
+✔ session adapter supports multiple scoped drafts and selected deletion (0.6598ms)
+✔ persists complete capture fields and the durable photo reference after reopening SQLite (22.1464ms)
+✔ a failed photo preparation preserves the preceding SQLite draft and its photograph (21.3907ms)
+✔ updates a UUID without duplicating it and binds the note safely (29.5872ms)
+✔ isolates user, API environment and lake while preserving other owners records (31.6498ms)
+✔ does not overwrite or silently discard malformed stored content (27.8943ms)
+✔ rejects a payload that claims another owner despite the scoped row (28.796ms)
+✔ retries opening storage after failure and does not downgrade a newer schema (32.1534ms)
+✔ browser adapter declares session storage and isolates identities (0.8027ms)
+(node:30600) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/Integracion/aquabloom-mobile/src/infrastructure/offline/cache.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\Integracion\aquabloom-mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30600) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+✔ migrates and persists real SQLite data across closing and reopening (46.205ms)
+✔ separates users, API environments and query filters (28.041ms)
+✔ expires data at the TTL boundary and removes it from disk (28.2523ms)
+✔ bounds stored entries and safely binds SQL parameters (29.5483ms)
+✔ clear invalidates stale writes and deletes all account scopes (29.7207ms)
+✔ a late network response after logout cannot repopulate SQLite (26.1598ms)
+✔ restoring identity preserves SQLite snapshots and rejects work from the previous identity (33.0701ms)
+✔ falls back only for transport failure and reports the stored timestamp (25.5145ms)
+✔ does not hide 401, 403, 404, 500 or validation errors with cached content (35.6208ms)
+✔ discards corrupt JSON and schema-invalid cached data (33.9095ms)
+✔ successful online reads survive unavailable persistence (1.0209ms)
+✔ failed cache cleanup disables reads until cleanup succeeds (29.4756ms)
+✔ a failed authorization eviction disables offline reads instead of exposing the rejected snapshot (27.8197ms)
+✔ authorization rejection prevents an earlier allowed response from restoring the snapshot (27.6387ms)
+✔ respects cancellation and does not replace valid data with canceled results (23.9264ms)
+✔ updates persisted content after connectivity returns (27.92ms)
+✔ refuses newer database schemas without changing their version (12.9381ms)
+✔ rejects cache entries saved in the future after a clock change (27.4198ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 858.1183
+$ node --test scripts/capture-config.test.mjs
+✔ generated Android config includes camera/foreground location and blocks audio/gallery/background access (1.8817ms)
+✔ generated iOS config explains camera/foreground location without microphone or photo-library permission (0.5213ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3512.4695
+$ node --test scripts/architecture.test.mjs
+✔ rejects SDKs and adapters in inner layers, including type-only dependencies (1.5009ms)
+✔ rejects outward adapter dependencies and direct presentation access to adapters (0.5025ms)
+✔ examines imports, exports, import types, dynamic imports and requires (11.3314ms)
+✔ the production source respects the architecture boundaries (336.5655ms)
+✔ only the root route can import the composition root (0.6476ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 962.6854

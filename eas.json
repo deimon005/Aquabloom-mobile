@@ -7,7 +7,8 @@
       "env": {
         "EXPO_PUBLIC_AUTH_PROVIDER": "aquabloom",
         "EXPO_PUBLIC_API_URL": "https://api-aquabloom.inf.uct.cl/api/v1",
-        "EXPO_PUBLIC_SCIENTIFIC_API_ENABLED": "false"
+        "EXPO_PUBLIC_SCIENTIFIC_API_ENABLED": "true",
+        "EXPO_PUBLIC_DEMO_ENABLED": "false"
       }
     },
     "development": {

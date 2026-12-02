@@ -1,0 +1,49 @@
+{
+  "phase": "apk-upgrade",
+  "at": "2026-11-29T17:17:28.685Z",
+  "synthetic": true,
+  "checks": [
+    {
+      "name": "Recuperación exacta de campos, foto, ubicación, UUID y estado",
+      "issues": ["AQU-316", "AQU-325", "AQU-350"],
+      "passed": true
+    },
+    {
+      "name": "Aislamiento por cuenta, lago y entorno, con recuperación del propietario",
+      "issues": ["AQU-327", "AQU-351"],
+      "passed": true
+    },
+    {
+      "name": "Edición y eliminación selectivas con fotos reales en disco",
+      "issues": ["AQU-328", "AQU-349"],
+      "passed": true
+    },
+    {
+      "name": "Foto faltante permite reemplazo y conserva campos y UUID",
+      "issues": ["AQU-326", "AQU-349"],
+      "passed": true
+    },
+    {
+      "name": "Caché científico persiste al restaurar identidad y aísla cuenta/lago",
+      "issues": ["AQU-338"],
+      "passed": true
+    },
+    {
+      "name": "Fecha de caché y actualización al reconectar",
+      "issues": ["AQU-339"],
+      "passed": true
+    },
+    {
+      "name": "401/403 ocultan el resultado y lo retiran del caché nativo",
+      "issues": ["AQU-340"],
+      "passed": true
+    },
+    {
+      "name": "Sesión: inicio, restauración SecureStore, renovación rechazada y cierre",
+      "issues": ["AQU-313", "AQU-314"],
+      "passed": true
+    }
+  ],
+  "execution": "RecoverOffline",
+  "collectedAtHostUtc": "2026-11-29T17:23:42.9330052Z"
+}

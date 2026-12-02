@@ -1,0 +1,15 @@
+$ playwright test
+[WebServer] (node:8124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:12580) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\login-detail.spec.ts:23:5 › login from guest profile, authenticated profile, catalog and lake detail (36.5s)
+  ok 2 e2e\observations.spec.ts:17:5 › lake to authenticated observation, validation, local save and recovery (6.8s)
+  ok 3 e2e\scientific.spec.ts:5:5 › scientific demo is explicit, traceable, keyboard navigable and never requests scientific APIs (3.9s)
+
+  3 passed (1.1m)

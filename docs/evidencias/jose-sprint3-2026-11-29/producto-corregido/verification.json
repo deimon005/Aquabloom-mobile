@@ -1,0 +1,15 @@
+{
+  "apk": "AquaBloom-corregida-8d3786f.apk",
+  "identityInvalidationInProductBundle": true,
+  "serverDeployment": false,
+  "qaHarnessAbsent": true,
+  "normalReleaseBuild": true,
+  "sha256": "4c7f172bb80276c0a39978bceb77145574d64a47476ee4ab51ee692708a1e8bc",
+  "installedAtHostUtc": "2026-11-29T18:00:33.5674974Z",
+  "hashesMatch": true,
+  "package": "com.aquabloom.mobile",
+  "sourceCommit": "8d3786fdfec859e4ed1912f872e060fb2799e816",
+  "installedSha256": "4c7f172bb80276c0a39978bceb77145574d64a47476ee4ab51ee692708a1e8bc",
+  "photoCopyAwaitedInProductBundle": true,
+  "installation": "adb install -r; sin borrar datos"
+}

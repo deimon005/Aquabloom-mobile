@@ -23,6 +23,7 @@ export type AppServices = {
     apiUrl?: string;
     environmentValid: boolean;
     scientificApiEnabled: boolean;
+    demoEnabled?: boolean;
   };
   auth: {
     client: AuthClient | null;

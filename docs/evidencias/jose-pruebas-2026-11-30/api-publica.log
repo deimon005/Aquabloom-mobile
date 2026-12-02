@@ -1,0 +1,2 @@
+$ node scripts/verify-deployed-api.mjs
+{"base":"https://api-aquabloom.inf.uct.cl/api/v1","health":"ok","database":"ok","lakeCount":14,"publishedLakeCount":38,"excludedEvaluationCount":24,"pilot":"Lago Panguipulli","pilotStations":4,"scientificAnonymousAccess":"rejected-401","pageSize":20}

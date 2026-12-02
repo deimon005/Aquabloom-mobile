@@ -52,6 +52,7 @@
   },
   "scripts": {
     "verify:api": "node scripts/verify-deployed-api.mjs",
+    "verify:jose": "node scripts/verify-jose-delivery.mjs",
     "start": "expo start --dev-client",
     "android": "expo start --dev-client --android",
     "ios": "expo run:ios",

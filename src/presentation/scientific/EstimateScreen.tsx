@@ -20,7 +20,11 @@ export function EstimateScreen({
   demo?: string;
 }) {
   const { config } = useAppServices();
-  const source = scientificSource(demo, config.scientificApiEnabled);
+  const source = scientificSource(
+    demo,
+    config.scientificApiEnabled,
+    config.demoEnabled,
+  );
   const query = useEstimates(isCatalogId(estimateId) ? lakeId : '', source);
   const estimate = query.data?.items.find(
     (item) => item.id.toLowerCase() === estimateId.toLowerCase(),

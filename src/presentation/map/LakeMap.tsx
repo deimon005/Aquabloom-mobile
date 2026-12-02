@@ -13,6 +13,8 @@ import { tokens } from '../shared/theme/tokens';
 import { lakeExteriorMask, surfaceFill } from '../../domain/map/spatialData';
 import { PredictionLegend } from './PredictionLegend';
 
+const emptyFeatures = { type: 'FeatureCollection' as const, features: [] };
+
 export function LakeMap({
   feature = null,
   stations,
@@ -117,201 +119,169 @@ export function LakeMap({
           padding={{ top: 40, bottom: 40, left: 40, right: 40 }}
           duration={500}
         />
-        {feature && (
-          <>
-            <GeoJSONSource
-              id="selected-lake"
-              data={feature}
-              onPress={(event) => {
-                event.stopPropagation();
-                onSelect?.({ kind: 'lake', id: feature.properties.id });
-              }}
-            >
-              <Layer
-                id="lake-fill"
-                type="fill"
-                paint={{
-                  'fill-color': displayedSurface ? '#DEE7E7' : '#A9D4DC',
-                  'fill-opacity': 1,
-                }}
-              />
-            </GeoJSONSource>
-          </>
-        )}
-        {displayedSurface && (
-          <GeoJSONSource
-            id="prediction-surface"
-            data={displayedSurface.cells}
-            onPress={(event) => {
-              event.stopPropagation();
-              const id = event.nativeEvent.features[0]?.properties?.id;
-              if (
-                typeof id === 'string' &&
-                displayedSurface.cells.features.some(
-                  (cell) => cell.properties.id === id,
-                )
-              )
-                onSelect?.({ kind: 'prediction-cell', id });
+        {/* Keep the native layer graph mounted while lake queries load.
+            MapLibre Android 11.3.10 crashes when a mounted afterId is cleared. */}
+        <GeoJSONSource
+          id="selected-lake"
+          data={feature ?? emptyFeatures}
+          onPress={(event) => {
+            event.stopPropagation();
+            if (feature)
+              onSelect?.({ kind: 'lake', id: feature.properties.id });
+          }}
+        >
+          <Layer
+            id="lake-fill"
+            type="fill"
+            paint={{
+              'fill-color': displayedSurface ? '#DEE7E7' : '#A9D4DC',
+              'fill-opacity': 1,
             }}
-          >
-            <Layer
-              id="prediction-colors"
-              afterId="lake-fill"
-              type="fill"
-              paint={{
-                'fill-color': surfaceFill(displayedSurface),
-                'fill-opacity': 1,
-                'fill-antialias': false,
-              }}
-            />
-          </GeoJSONSource>
-        )}
-        {mask && (
-          <GeoJSONSource id="prediction-shore-mask" data={mask}>
-            <Layer
-              id="prediction-mask"
-              afterId="prediction-colors"
-              type="fill"
-              paint={{ 'fill-color': '#EAF1EF', 'fill-opacity': 1 }}
-            />
-          </GeoJSONSource>
-        )}
-        {feature && (
-          <GeoJSONSource id="lake-boundary" data={feature}>
-            <Layer
-              id="lake-outline-white"
-              afterId={displayedSurface ? 'prediction-mask' : 'lake-fill'}
-              type="line"
-              paint={{ 'line-color': '#FFFFFF', 'line-width': 5 }}
-            />
-            <Layer
-              id="lake-outline"
-              afterId="lake-outline-white"
-              type="line"
-              paint={{ 'line-color': '#7FAAB7', 'line-width': 1.5 }}
-            />
-          </GeoJSONSource>
-        )}
-        {stations && (
-          <GeoJSONSource
-            id="stations"
-            data={stations}
-            onPress={(event) => {
-              event.stopPropagation();
-              const id = event.nativeEvent.features[0]?.properties?.id;
-              if (
-                typeof id === 'string' &&
-                stations.features.some((item) => item.properties.id === id)
+          />
+        </GeoJSONSource>
+        <GeoJSONSource
+          id="prediction-surface"
+          data={displayedSurface?.cells ?? emptyFeatures}
+          onPress={(event) => {
+            event.stopPropagation();
+            const id = event.nativeEvent.features[0]?.properties?.id;
+            if (
+              typeof id === 'string' &&
+              displayedSurface?.cells.features.some(
+                (cell) => cell.properties.id === id,
               )
-                onSelect?.({ kind: 'station', id });
+            )
+              onSelect?.({ kind: 'prediction-cell', id });
+          }}
+        >
+          <Layer
+            id="prediction-colors"
+            afterId="lake-fill"
+            type="fill"
+            paint={{
+              'fill-color': displayedSurface
+                ? surfaceFill(displayedSurface)
+                : '#DEE7E7',
+              'fill-opacity': 1,
+              'fill-antialias': false,
             }}
-          >
-            <Layer
-              id="station-markers"
-              afterId={feature ? 'lake-outline' : undefined}
-              type="circle"
-              paint={{
-                'circle-radius': 7,
-                'circle-color': '#FFFFFF',
-                'circle-stroke-width': 3,
-                'circle-stroke-color': tokens.colors.primary,
-              }}
-            />
-          </GeoJSONSource>
-        )}
-        {estimates && (
-          <GeoJSONSource
-            id="estimates"
-            data={estimates}
-            onPress={(event) => {
-              event.stopPropagation();
-              const id = event.nativeEvent.features[0]?.properties?.id;
-              if (
-                typeof id === 'string' &&
-                estimates.features.some((item) => item.properties.id === id)
+          />
+        </GeoJSONSource>
+        <GeoJSONSource id="prediction-shore-mask" data={mask ?? emptyFeatures}>
+          <Layer
+            id="prediction-mask"
+            afterId="prediction-colors"
+            type="fill"
+            paint={{ 'fill-color': '#EAF1EF', 'fill-opacity': 1 }}
+          />
+        </GeoJSONSource>
+        <GeoJSONSource id="lake-boundary" data={feature ?? emptyFeatures}>
+          <Layer
+            id="lake-outline-white"
+            afterId="prediction-mask"
+            type="line"
+            paint={{ 'line-color': '#FFFFFF', 'line-width': 5 }}
+          />
+          <Layer
+            id="lake-outline"
+            afterId="lake-outline-white"
+            type="line"
+            paint={{ 'line-color': '#7FAAB7', 'line-width': 1.5 }}
+          />
+        </GeoJSONSource>
+        <GeoJSONSource
+          id="stations"
+          data={stations ?? emptyFeatures}
+          onPress={(event) => {
+            event.stopPropagation();
+            const id = event.nativeEvent.features[0]?.properties?.id;
+            if (
+              typeof id === 'string' &&
+              stations?.features.some((item) => item.properties.id === id)
+            )
+              onSelect?.({ kind: 'station', id });
+          }}
+        >
+          <Layer
+            id="station-markers"
+            afterId="lake-outline"
+            type="circle"
+            paint={{
+              'circle-radius': 7,
+              'circle-color': '#FFFFFF',
+              'circle-stroke-width': 3,
+              'circle-stroke-color': tokens.colors.primary,
+            }}
+          />
+        </GeoJSONSource>
+        <GeoJSONSource
+          id="estimates"
+          data={estimates ?? emptyFeatures}
+          onPress={(event) => {
+            event.stopPropagation();
+            const id = event.nativeEvent.features[0]?.properties?.id;
+            if (
+              typeof id === 'string' &&
+              estimates?.features.some((item) => item.properties.id === id)
+            )
+              onSelect?.({ kind: 'estimate', id });
+          }}
+        >
+          <Layer
+            id="estimate-markers"
+            afterId="station-markers"
+            type="circle"
+            paint={{
+              'circle-radius': 8,
+              'circle-color': '#6A42B8',
+              'circle-stroke-width': 2,
+              'circle-stroke-color': '#FFFFFF',
+            }}
+          />
+        </GeoJSONSource>
+        <GeoJSONSource
+          id="measurements"
+          data={measuredPoints}
+          onPress={(event) => {
+            event.stopPropagation();
+            const id = event.nativeEvent.features[0]?.properties?.id;
+            if (
+              typeof id === 'string' &&
+              measuredPoints.features.some(
+                (point) => point.properties.id === id,
               )
-                onSelect?.({ kind: 'estimate', id });
+            )
+              onSelect?.({ kind: 'measurement', id });
+          }}
+        >
+          <Layer
+            id="measurement-markers"
+            afterId="estimate-markers"
+            type="circle"
+            paint={{
+              'circle-radius': 7,
+              'circle-color': '#FFFFFF',
+              'circle-stroke-color': '#087984',
+              'circle-stroke-width': 3,
             }}
-          >
-            <Layer
-              id="estimate-markers"
-              afterId={
-                stations
-                  ? 'station-markers'
-                  : feature
-                    ? 'lake-outline'
-                    : undefined
-              }
-              type="circle"
-              paint={{
-                'circle-radius': 8,
-                'circle-color': '#6A42B8',
-                'circle-stroke-width': 2,
-                'circle-stroke-color': '#FFFFFF',
-              }}
-            />
-          </GeoJSONSource>
-        )}
-        {!!measuredPoints.features.length && (
-          <GeoJSONSource
-            id="measurements"
-            data={measuredPoints}
-            onPress={(event) => {
-              event.stopPropagation();
-              const id = event.nativeEvent.features[0]?.properties?.id;
-              if (
-                typeof id === 'string' &&
-                measuredPoints.features.some(
-                  (point) => point.properties.id === id,
-                )
-              )
-                onSelect?.({ kind: 'measurement', id });
+          />
+        </GeoJSONSource>
+        <GeoJSONSource
+          id="captured-location"
+          data={capturedPoint ?? emptyFeatures}
+        >
+          <Layer
+            id="captured-location-marker"
+            afterId="measurement-markers"
+            type="circle"
+            paint={{
+              'circle-radius': 9,
+              'circle-color': '#2656C7',
+              'circle-stroke-width': 3,
+              'circle-stroke-color': '#FFFFFF',
             }}
-          >
-            <Layer
-              id="measurement-markers"
-              afterId={
-                estimates
-                  ? 'estimate-markers'
-                  : stations
-                    ? 'station-markers'
-                    : 'lake-outline'
-              }
-              type="circle"
-              paint={{
-                'circle-radius': 7,
-                'circle-color': '#FFFFFF',
-                'circle-stroke-color': '#087984',
-                'circle-stroke-width': 3,
-              }}
-            />
-          </GeoJSONSource>
-        )}
-        {capturedPoint && (
-          <GeoJSONSource id="captured-location" data={capturedPoint}>
-            <Layer
-              id="captured-location-marker"
-              afterId={
-                measuredPoints.features.length
-                  ? 'measurement-markers'
-                  : estimates
-                    ? 'estimate-markers'
-                    : stations
-                      ? 'station-markers'
-                      : feature
-                        ? 'lake-outline'
-                        : undefined
-              }
-              type="circle"
-              paint={{
-                'circle-radius': 9,
-                'circle-color': '#2656C7',
-                'circle-stroke-width': 3,
-                'circle-stroke-color': '#FFFFFF',
-              }}
-            />
-          </GeoJSONSource>
-        )}
+          />
+        </GeoJSONSource>
       </Map>
       {displayedSurface && (
         <PredictionLegend surface={displayedSurface} example={example} />

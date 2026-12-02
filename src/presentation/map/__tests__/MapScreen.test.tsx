@@ -8,18 +8,23 @@ import { useLakeDetail } from '../../lakes/useLakeDetail';
 import { useStations } from '../../lakes/useStations';
 import { useEstimates } from '../../scientific/useScientific';
 import { lake, station } from '../../lakes/__tests__/fixtures';
+import { useCurrentUser } from '../../auth/useCurrentUser';
+import { AppServicesProvider } from '../../shared/services/AppServicesProvider';
+import type { AppServices } from '../../../application/shared/AppServices';
 
 jest.mock('../LakeMap', () => ({ LakeMap: jest.fn(() => null) }));
 jest.mock('../../lakes/useLakes');
 jest.mock('../../lakes/useLakeDetail');
 jest.mock('../../lakes/useStations');
 jest.mock('../../scientific/useScientific');
+jest.mock('../../auth/useCurrentUser', () => ({ useCurrentUser: jest.fn() }));
 jest.mock('../../../domain/scientific/source', () => ({
   scientificSource: () => 'proposal',
 }));
 jest.mock('expo-router', () => ({
   Link: jest.requireActual('react-native').Text,
   useLocalSearchParams: jest.fn(() => ({})),
+  router: { push: jest.fn() },
 }));
 const validLake = {
   ...lake,
@@ -37,6 +42,10 @@ const validLake = {
 };
 const latestMap = () => jest.mocked(LakeMap).mock.calls.at(-1)![0];
 beforeEach(() => {
+  jest.mocked(useCurrentUser).mockReturnValue({
+    user: { id: 'test-user' },
+    status: 'ready',
+  } as ReturnType<typeof useCurrentUser>);
   jest.mocked(useLocalSearchParams).mockReturnValue({});
   jest.mocked(useEstimates).mockReturnValue({
     data: { items: [] },
@@ -68,6 +77,35 @@ it('opens the lake requested from its detail screen', async () => {
   await render(<MapScreen />);
   expect(useLakeDetail).toHaveBeenLastCalledWith(lake.id);
   expect(latestMap().feature?.properties.id).toBe(lake.id);
+});
+
+it('requires a session for server results and hides synthetic examples in the normal build', async () => {
+  jest
+    .mocked(useCurrentUser)
+    .mockReturnValue({ user: null, status: 'ready' } as ReturnType<
+      typeof useCurrentUser
+    >);
+  jest.mocked(useLocalSearchParams).mockReturnValue({ lakeId: lake.id });
+  const services = {
+    config: {
+      apiUrl: 'https://api.example.test',
+      scientificApiEnabled: true,
+      demoEnabled: false,
+      environmentValid: true,
+    },
+  } as AppServices;
+  await render(
+    <AppServicesProvider services={services}>
+      <MapScreen />
+    </AppServicesProvider>,
+  );
+  expect(
+    screen.getByText(/Inicia sesión para consultar las mediciones históricas/),
+  ).toBeTruthy();
+  expect(screen.queryByText('Cargando estimaciones…')).toBeNull();
+  expect(screen.queryByText('Ver ejemplo de visualización')).toBeNull();
+  expect(latestMap().example).toBe(false);
+  expect(latestMap().estimates?.features).toEqual([]);
 });
 it('passes coordinate-bearing estimates as map points separate from stations', async () => {
   jest.mocked(useEstimates).mockReturnValue({

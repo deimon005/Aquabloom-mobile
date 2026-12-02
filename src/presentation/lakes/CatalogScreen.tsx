@@ -60,7 +60,7 @@ export function CatalogScreen() {
   return (
     <Screen
       title="Catálogo de lagos"
-      subtitle="Explora los lagos del sur y sus estaciones de monitoreo."
+      subtitle="Explora el catálogo real de lagos y sus estaciones de monitoreo."
     >
       <View
         accessibilityRole="search"

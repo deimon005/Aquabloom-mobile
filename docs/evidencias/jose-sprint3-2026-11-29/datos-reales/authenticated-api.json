@@ -1,0 +1,23 @@
+{
+  "atHostUtc": "2026-11-29T18:43:38.314Z",
+  "sourceCommit": "23b17a0ba6cada387f03afb0d0205e46f9244894",
+  "personalAccountCreated": true,
+  "role": "auditor",
+  "loginVerified": true,
+  "currentUserVerified": true,
+  "pilot": "Lago Panguipulli",
+  "measurements": 1,
+  "estimates": 1,
+  "scope": "historical_dataset_points",
+  "measurementDates": {
+    "first": "2024-04-16",
+    "last": "2024-04-16"
+  },
+  "variables": ["chlorophyll-a"],
+  "units": ["µg/L"],
+  "modelVersions": ["mlp-evaluado-127-v1"],
+  "appContractsValidated": true,
+  "generatedLakeSurface": false,
+  "nativeAuthenticatedUiVerified": false,
+  "verificationSessionRevoked": true
+}

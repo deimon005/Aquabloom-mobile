@@ -1,0 +1,121 @@
+{
+  "verifiedAtUtc": "2026-11-29T21:03:40.347Z",
+  "project": "Sprint 3 - Mobile",
+  "instruction": "Cierre por indicación expresa de José tras la entrega verificada.",
+  "independentTechnicalReview": "pending",
+  "pullRequestMerged": false,
+  "issues": [
+    {
+      "title": "[M3-40] Cerrar la evidencia de captura offline",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:03:07.057Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-352/m3-40-cerrar-la-evidencia-de-captura-offline",
+      "id": "AQU-352"
+    },
+    {
+      "title": "[M3-39] Repetir la prueba de aislamiento en el candidato",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:03:05.416Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-351/m3-39-repetir-la-prueba-de-aislamiento-en-el-candidato",
+      "id": "AQU-351"
+    },
+    {
+      "title": "[M3-38] Verificar recuperación al actualizar el APK",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:03:03.850Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-350/m3-38-verificar-recuperacion-al-actualizar-el-apk",
+      "id": "AQU-350"
+    },
+    {
+      "title": "[M3-37] Ejecutar la regresión de almacenamiento local",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:03:02.217Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-349/m3-37-ejecutar-la-regresion-de-almacenamiento-local",
+      "id": "AQU-349"
+    },
+    {
+      "title": "[M3-28] Verificar descarte de datos ante un rechazo",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:03:00.777Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-340/m3-28-verificar-descarte-de-datos-ante-un-rechazo",
+      "id": "AQU-340"
+    },
+    {
+      "title": "[M3-27] Verificar recarga científica al reconectar",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:02:59.282Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-339/m3-27-verificar-recarga-cientifica-al-reconectar",
+      "id": "AQU-339"
+    },
+    {
+      "title": "[M3-26] Verificar el caché científico por cuenta y lago",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:02:57.771Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-338/m3-26-verificar-el-cache-cientifico-por-cuenta-y-lago",
+      "id": "AQU-338"
+    },
+    {
+      "title": "[M3-25] Probar reconexión durante la edición de un borrador",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:02:56.306Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-337/m3-25-probar-reconexion-durante-la-edicion-de-un-borrador",
+      "id": "AQU-337"
+    },
+    {
+      "title": "[M3-16] Verificar edición y eliminación selectivas",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:02:54.884Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-328/m3-16-verificar-edicion-y-eliminacion-selectivas",
+      "id": "AQU-328"
+    },
+    {
+      "title": "[M3-15] Verificar aislamiento de borradores y fotos",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:02:53.424Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-327/m3-15-verificar-aislamiento-de-borradores-y-fotos",
+      "id": "AQU-327"
+    },
+    {
+      "title": "[M3-14] Recuperar un borrador con foto faltante",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:02:51.858Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-326/m3-14-recuperar-un-borrador-con-foto-faltante",
+      "id": "AQU-326"
+    },
+    {
+      "title": "[M3-13] Probar persistencia de una captura en modo avión",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:02:50.211Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-325/m3-13-probar-persistencia-de-una-captura-en-modo-avion",
+      "id": "AQU-325"
+    },
+    {
+      "title": "[M3-04] Verificar recuperación de varios borradores",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:02:48.789Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-316/m3-04-verificar-recuperacion-de-varios-borradores",
+      "id": "AQU-316"
+    },
+    {
+      "title": "[M3-03] Verificar guardado por UUID",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:02:47.343Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-315/m3-03-verificar-guardado-por-uuid",
+      "id": "AQU-315"
+    },
+    {
+      "title": "[M3-02] Recuperar el destino tras vencer la sesión",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:02:45.928Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-314/m3-02-recuperar-el-destino-tras-vencer-la-sesion",
+      "id": "AQU-314"
+    },
+    {
+      "title": "[M3-01] Revisar el ciclo de sesión móvil",
+      "status": "Done",
+      "completedAt": "2026-11-29T21:02:44.396Z",
+      "url": "https://linear.app/aquabloom/issue/AQU-313/m3-01-revisar-el-ciclo-de-sesion-movil",
+      "id": "AQU-313"
+    }
+  ]
+}
