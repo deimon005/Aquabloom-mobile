@@ -27,11 +27,16 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run api:setup
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run format:check
       - run: pnpm run lint
       - run: pnpm run typecheck
       - run: pnpm exec jest --runInBand --testTimeout=15000 --json --outputFile=ui-unit-report.json
+      - run: pnpm run test:offline
+      - run: pnpm run test:capture-config
+      - run: pnpm run test:contracts
+      - run: pnpm run test:smoke
       - run: pnpm run test:e2e
       - name: Guardar evidencia de pruebas
         if: always()

@@ -1,0 +1,58 @@
+{
+  "checkedAtUtc": "2026-12-02T21:04:35.886Z",
+  "device": "emulator-5580",
+  "cycles": 12,
+  "results": [
+    {
+      "cycle": 1,
+      "pid": "23884"
+    },
+    {
+      "cycle": 2,
+      "pid": "23884"
+    },
+    {
+      "cycle": 3,
+      "pid": "23884"
+    },
+    {
+      "cycle": 4,
+      "pid": "23884"
+    },
+    {
+      "cycle": 5,
+      "pid": "23884"
+    },
+    {
+      "cycle": 6,
+      "pid": "23884"
+    },
+    {
+      "cycle": 7,
+      "pid": "23884"
+    },
+    {
+      "cycle": 8,
+      "pid": "23884"
+    },
+    {
+      "cycle": 9,
+      "pid": "23884"
+    },
+    {
+      "cycle": 10,
+      "pid": "23884"
+    },
+    {
+      "cycle": 11,
+      "pid": "23884"
+    },
+    {
+      "cycle": 12,
+      "pid": "23884"
+    }
+  ],
+  "sameProcess": true,
+  "fatalCrashes": 0,
+  "scope": "Android warm navigation Home/Profile; no credential entry, server writes or data clearing. This checks native process stability, not authenticated profile content."
+}

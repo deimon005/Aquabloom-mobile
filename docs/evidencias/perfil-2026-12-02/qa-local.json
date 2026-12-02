@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "exitCode": 0,
+      "check": "format"
+    },
+    {
+      "exitCode": 0,
+      "check": "lint"
+    },
+    {
+      "exitCode": 0,
+      "check": "types"
+    },
+    {
+      "exitCode": 0,
+      "check": "unit"
+    },
+    {
+      "exitCode": 0,
+      "check": "sqlite"
+    },
+    {
+      "exitCode": 0,
+      "check": "permissions"
+    },
+    {
+      "exitCode": 0,
+      "check": "api-setup"
+    },
+    {
+      "exitCode": 0,
+      "check": "contracts"
+    },
+    {
+      "exitCode": 0,
+      "check": "smoke"
+    }
+  ],
+  "at": "2026-12-02T21:05:32.7589030Z"
+}

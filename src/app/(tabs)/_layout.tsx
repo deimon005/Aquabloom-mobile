@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { tokens } from '../../theme/tokens';
 import { BrandHeader } from '../../components/BrandHeader';
 import { AppIcon, type IconName } from '../../components/AppIcon';
+import { Text, View } from 'react-native';
 
 export default function TabLayout() {
   return (
@@ -25,22 +26,30 @@ export default function TabLayout() {
           paddingTop: 4,
           paddingBottom: 8,
         },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '700', marginTop: 3 },
-        tabBarIcon: ({ color }) => (
-          <AppIcon
-            size={20}
-            color={color}
-            name={
-              (
-                {
-                  index: 'grid',
-                  catalog: 'lake',
-                  map: 'map',
-                  profile: 'user',
-                } as Record<string, IconName>
-              )[route.name] ?? 'grid'
-            }
-          />
+        // The default icon slot renders two opacity layers that Fabric
+        // reparents on focus. Keep one stable icon with the label instead.
+        tabBarIcon: () => null,
+        tabBarIconStyle: { display: 'none' },
+        tabBarLabel: ({ color, children }) => (
+          <View collapsable={false} style={{ alignItems: 'center', gap: 3 }}>
+            <AppIcon
+              size={20}
+              color={color}
+              name={
+                (
+                  {
+                    index: 'grid',
+                    catalog: 'lake',
+                    map: 'map',
+                    profile: 'user',
+                  } as Record<string, IconName>
+                )[route.name] ?? 'grid'
+              }
+            />
+            <Text style={{ color, fontSize: 11, fontWeight: '700' }}>
+              {children}
+            </Text>
+          </View>
         ),
       })}
     >
