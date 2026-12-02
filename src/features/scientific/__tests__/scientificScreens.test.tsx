@@ -5,6 +5,7 @@ import { EstimateScreen } from '../presentation/EstimateScreen';
 import { ScientificJobScreen } from '../presentation/ScientificJobScreen';
 import { JobState } from '../presentation/JobState';
 import { useEstimates, useScientificJob } from '../application/useScientific';
+import * as scientificSourceModule from '../application/scientificSource';
 import {
   demoJobIds,
   loadEstimates,
@@ -13,21 +14,29 @@ import {
 import { scientificJobStatuses } from '../domain/job';
 import { ApiError } from '../../../infrastructure/http/http';
 import type { EstimatePoint } from '../domain/estimate';
+
 jest.mock('../application/useScientific');
 jest.mock('expo-router', () => ({
   Link: jest.requireActual('react-native').Text,
   router: { push: jest.fn(), replace: jest.fn() },
 }));
+
 const estimates = useEstimates as jest.Mock;
 const jobs = useScientificJob as jest.Mock;
 const lakeId = '11111111-1111-4111-8111-111111111111';
 let estimate: EstimatePoint;
 const refetch = jest.fn();
+
 beforeEach(async () => {
   jest.clearAllMocks();
+  jest.restoreAllMocks();
   estimate = (await loadEstimates('demo', lakeId)).items[0];
   estimates.mockReturnValue({
-    data: { items: [estimate] },
+    data: {
+      items: [estimate],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    },
     isPending: false,
     isError: false,
     refetch,
@@ -44,7 +53,11 @@ beforeEach(async () => {
     refetch,
   });
 });
+
 it('requires explicit opt-in to demo and shows no synthetic result in disabled mode', async () => {
+  jest
+    .spyOn(scientificSourceModule, 'scientificSource')
+    .mockReturnValue('disabled');
   await render(<EstimatesScreen lakeId={lakeId} />);
   expect(screen.queryByText('Punto o estación: P-DEMO-01')).toBeNull();
   await fireEvent.press(
@@ -55,9 +68,64 @@ it('requires explicit opt-in to demo and shows no synthetic result in disabled m
     params: { id: lakeId, demo: '1' },
   });
 });
+
+it('supports live estimates with include_satellite opt-in and shows unpublished job status without live job requests', async () => {
+  estimates.mockReturnValue({
+    data: {
+      items: [
+        {
+          ...estimate,
+          source: 'satellite_acquisition',
+          processing_version: 'proc-2.1',
+        },
+      ],
+      model_status: 'experimental',
+      scope: 'historical_and_satellite_points',
+    },
+    refetch,
+  });
+  await render(<EstimatesScreen lakeId={lakeId} />);
+  expect(estimates).toHaveBeenLastCalledWith(lakeId, 'live', {
+    includeSatellite: false,
+  });
+  expect(screen.getByText('Estado del modelo: experimental')).toBeTruthy();
+  expect(
+    screen.getByText(
+      'Alcance informado: Puntos históricos y adquisición satelital',
+    ),
+  ).toBeTruthy();
+  expect(screen.getByText('Fuente: Adquisición satelital')).toBeTruthy();
+  expect(
+    screen.getByText(
+      /API publicada no incluye una ruta para consultar trabajos/,
+    ),
+  ).toBeTruthy();
+  expect(
+    screen.queryByLabelText('Identificador UUID del trabajo científico'),
+  ).toBeNull();
+
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Incluir estimaciones satelitales' }),
+  );
+  expect(estimates).toHaveBeenLastCalledWith(lakeId, 'live', {
+    includeSatellite: true,
+  });
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Ver estimación P-DEMO-01' }),
+  );
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/lakes/[id]/estimates/[estimateId]',
+    params: { id: lakeId, estimateId: demoEstimateId, include_satellite: '1' },
+  });
+});
+
 it('lists date, point, zero-safe value/unit and status then routes to the same scoped detail', async () => {
   estimates.mockReturnValue({
-    data: { items: [{ ...estimate, value: 0 }] },
+    data: {
+      items: [{ ...estimate, value: 0 }],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    },
     refetch,
   });
   await render(<EstimatesScreen lakeId={lakeId} demo="1" />);
@@ -76,6 +144,7 @@ it('lists date, point, zero-safe value/unit and status then routes to the same s
     params: { id: lakeId, estimateId: demoEstimateId, demo: '1' },
   });
 });
+
 it('shows loading instead of an empty-state claim while estimates are pending', async () => {
   estimates.mockReturnValue({ isPending: true });
   await render(<EstimatesScreen lakeId={lakeId} demo="1" />);
@@ -84,16 +153,28 @@ it('shows loading instead of an empty-state claim while estimates are pending', 
     screen.queryByText('No hay estimaciones disponibles para este lago.'),
   ).toBeNull();
 });
+
 it('shows a genuine empty result', async () => {
-  estimates.mockReturnValue({ data: { items: [] } });
+  estimates.mockReturnValue({
+    data: {
+      items: [],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    },
+  });
   await render(<EstimatesScreen lakeId={lakeId} demo="1" />);
   expect(
     screen.getByText('No hay estimaciones disponibles para este lago.'),
   ).toBeTruthy();
 });
+
 it('hides stale results on failure, reports permission safely and omits retry', async () => {
   estimates.mockReturnValue({
-    data: { items: [estimate] },
+    data: {
+      items: [estimate],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    },
     isError: true,
     error: new ApiError(403, 'private SQL'),
     refetch,
@@ -109,6 +190,7 @@ it('hides stale results on failure, reports permission safely and omits retry', 
   expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
   expect(refetch).not.toHaveBeenCalled();
 });
+
 it('separates a temporary failure from an empty list and allows retry', async () => {
   estimates.mockReturnValue({
     isError: true,
@@ -121,6 +203,7 @@ it('separates a temporary failure from an empty list and allows retry', async ()
   await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
   expect(refetch).toHaveBeenCalledTimes(1);
 });
+
 it('renders lineage, missing versions, uncertainty warning and no-toxicity qualification', async () => {
   await render(
     <EstimateScreen lakeId={lakeId} estimateId={demoEstimateId} demo="1" />,
@@ -132,12 +215,50 @@ it('renders lineage, missing versions, uncertainty warning and no-toxicity quali
   expect(screen.getByText('Versión de modelo: 0.0-demo')).toBeTruthy();
   expect(screen.getByText('Dataset: No informado')).toBeTruthy();
   expect(screen.getByText('Versión de dataset: No informado')).toBeTruthy();
+  expect(screen.getByText('Fuente de adquisición: No informada')).toBeTruthy();
+  expect(
+    screen.getByText('Versión de procesamiento: No informado'),
+  ).toBeTruthy();
   expect(
     screen.getByText(/Incertidumbre calibrada: no informada/),
   ).toBeTruthy();
   expect(screen.getByText(/Clorofila-a no equivale a toxicidad/)).toBeTruthy();
   expect(screen.getByText(estimate.warnings[0])).toBeTruthy();
 });
+
+it('renders satellite provenance and preserves include_satellite on back link', async () => {
+  estimates.mockReturnValue({
+    data: {
+      items: [
+        {
+          ...estimate,
+          source: 'satellite_acquisition',
+          processing_version: 'proc-2.1',
+        },
+      ],
+      model_status: 'experimental',
+      scope: 'historical_and_satellite_points',
+    },
+  });
+  await render(
+    <EstimateScreen
+      lakeId={lakeId}
+      estimateId={demoEstimateId}
+      includeSatellite
+    />,
+  );
+  expect(estimates).toHaveBeenLastCalledWith(lakeId, 'live', {
+    includeSatellite: true,
+  });
+  expect(
+    screen.getByText('Fuente de adquisición: Adquisición satelital'),
+  ).toBeTruthy();
+  expect(screen.getByText('Versión de procesamiento: proc-2.1')).toBeTruthy();
+  expect(
+    screen.getByText('Volver a estimaciones del lago').props.href.params,
+  ).toEqual({ id: lakeId, include_satellite: '1' });
+});
+
 it('does not infer missing origin or imply that missing warnings validate a result', async () => {
   estimates.mockReturnValue({
     data: {
@@ -150,6 +271,8 @@ it('does not infer missing origin or imply that missing warnings validate a resu
           warnings: ['  '],
         },
       ],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
     },
   });
   await render(
@@ -163,6 +286,7 @@ it('does not infer missing origin or imply that missing warnings validate a resu
     screen.getByText(/Esto no acredita validación científica/),
   ).toBeTruthy();
 });
+
 it('rejects a result missing from the selected lake and preserves the demo return route', async () => {
   await render(
     <EstimateScreen lakeId={lakeId} estimateId={demoJobIds[0]} demo="1" />,
@@ -176,6 +300,25 @@ it('rejects a result missing from the selected lake and preserves the demo retur
     screen.getByText('Volver a estimaciones del lago').props.href.params,
   ).toEqual({ id: lakeId, demo: '1' });
 });
+
+it('shows accurate unpublished status on ScientificJobScreen in live mode without requesting remote jobs', async () => {
+  jobs.mockReturnValue({ isPending: true });
+  await render(<ScientificJobScreen jobId={demoJobIds[1]} />);
+  expect(
+    screen.getByText(
+      /La API publicada no incluye una ruta para consultar trabajos/,
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText('Cargando trabajo…')).toBeNull();
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Ver trabajo de demostración' }),
+  );
+  expect(router.replace).toHaveBeenCalledWith({
+    pathname: '/scientific/jobs/[jobId]',
+    params: { jobId: demoJobIds[1], demo: '1' },
+  });
+});
+
 it.each(scientificJobStatuses)(
   'renders job status %s without leaking error_message or guessing progress',
   async (status) => {
@@ -195,6 +338,7 @@ it.each(scientificJobStatuses)(
     expect(screen.getByText('Progreso no informado por la API.')).toBeTruthy();
   },
 );
+
 it.each([0, 30, 100])(
   'only renders accessible progress when API supplies %s',
   async (progress) => {
@@ -214,6 +358,7 @@ it.each([0, 30, 100])(
     expect(screen.getByText(`Progreso informado: ${progress}%`)).toBeTruthy();
   },
 );
+
 it('refreshes an existing job and permits explicit synthetic status examples', async () => {
   await render(<ScientificJobScreen jobId={demoJobIds[1]} demo="1" />);
   await fireEvent.press(
@@ -228,6 +373,7 @@ it('refreshes an existing job and permits explicit synthetic status examples', a
     params: { jobId: demoJobIds[4], demo: '1' },
   });
 });
+
 it('supports job pending/error states and never renders a stale job after an authorization error', async () => {
   jobs.mockReturnValue({ isPending: true });
   const view = await render(
@@ -245,6 +391,7 @@ it('supports job pending/error states and never renders a stale job after an aut
   ).toBeTruthy();
   expect(screen.queryByText('Estado: En ejecución')).toBeNull();
 });
+
 it('rejects malformed detail/job links before rendering data', async () => {
   const view = await render(
     <EstimateScreen lakeId={lakeId} estimateId="../bad" demo="1" />,
@@ -261,7 +408,14 @@ it('rejects malformed detail/job links before rendering data', async () => {
 
 it('labels cached estimates and includes the snapshot date', async () => {
   const savedAt = Date.UTC(2026, 10, 3, 12);
-  estimates.mockReturnValue({ data: { items: [estimate] }, savedAt });
+  estimates.mockReturnValue({
+    data: {
+      items: [estimate],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    },
+    savedAt,
+  });
   await render(<EstimatesScreen lakeId={lakeId} demo="1" />);
   expect(
     screen.getByText(

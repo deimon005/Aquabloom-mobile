@@ -1,3 +1,6 @@
+export type EstimateScope =
+  'historical_dataset_points' | 'historical_and_satellite_points';
+
 export type EstimatePoint = {
   dataset_id?: string | null;
   dataset_version?: string | null;
@@ -12,7 +15,9 @@ export type EstimatePoint = {
   /** Format: date-time */
   observed_at: string;
   point_id: string;
+  processing_version?: string | null;
   scene_id?: string | null;
+  source?: 'satellite_acquisition' | null;
   status: string;
   unit: string;
   value: number;
@@ -20,4 +25,8 @@ export type EstimatePoint = {
   warnings: string[];
 };
 
-export type EstimateListResponse = { items: EstimatePoint[] };
+export type EstimateListResponse = {
+  items: EstimatePoint[];
+  model_status: 'experimental';
+  scope: EstimateScope;
+};

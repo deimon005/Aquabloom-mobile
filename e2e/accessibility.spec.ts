@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { gatewayRoutes } from './gatewayFixture';
 
 test.use({ viewport: { width: 360, height: 800 } });
 
@@ -12,7 +13,7 @@ for (const target of targets) {
   test(`detects automated WCAG A/AA violations in ${target.name}`, async ({
     page,
   }, testInfo) => {
-    await page.route('https://api.aquabloom.invalid/**', (route) =>
+    await page.route(gatewayRoutes.data, (route) =>
       route.fulfill({ json: { items: [], page: 1, page_size: 20, total: 0 } }),
     );
     await page.goto(target.path);

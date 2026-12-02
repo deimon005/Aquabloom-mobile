@@ -4,6 +4,7 @@ import { LakeMap } from '../presentation/LakeMap';
 import { useLakes } from '../../lakes/application/useLakes';
 import { useLakeDetail } from '../../lakes/application/useLakeDetail';
 import { useStations } from '../../lakes/application/useStations';
+import { useCurrentUser } from '../../auth/application/useCurrentUser';
 import { useEstimates } from '../../scientific/application/useScientific';
 import { lake, station } from '../../lakes/__tests__/fixtures';
 
@@ -11,9 +12,10 @@ jest.mock('../presentation/LakeMap', () => ({ LakeMap: jest.fn(() => null) }));
 jest.mock('../../lakes/application/useLakes');
 jest.mock('../../lakes/application/useLakeDetail');
 jest.mock('../../lakes/application/useStations');
+jest.mock('../../auth/application/useCurrentUser');
 jest.mock('../../scientific/application/useScientific');
 jest.mock('../../scientific/application/scientificSource', () => ({
-  scientificSource: () => 'proposal',
+  scientificSource: () => 'live',
 }));
 jest.mock('expo-router', () => ({
   Link: jest.requireActual('react-native').Text,
@@ -34,8 +36,15 @@ const validLake = {
 };
 const latestMap = () => jest.mocked(LakeMap).mock.calls.at(-1)![0];
 beforeEach(() => {
+  jest.mocked(useCurrentUser).mockReturnValue({
+    user: { id: 'franco' },
+  } as unknown as ReturnType<typeof useCurrentUser>);
   jest.mocked(useEstimates).mockReturnValue({
-    data: { items: [] },
+    data: {
+      items: [],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    },
     isPending: false,
     isError: false,
   } as unknown as ReturnType<typeof useEstimates>);
@@ -59,7 +68,7 @@ beforeEach(() => {
       }) as unknown as ReturnType<typeof useLakeDetail>,
   );
 });
-it('passes coordinate-bearing estimates as map points separate from stations', async () => {
+it('passes coordinate-bearing estimates as map points separate from stations and supports satellite opt-in', async () => {
   jest.mocked(useEstimates).mockReturnValue({
     data: {
       items: [
@@ -74,9 +83,13 @@ it('passes coordinate-bearing estimates as map points separate from stations', a
           variable: 'chlorophyll-a',
           observed_at: '2026-10-14T12:30:00Z',
           status: 'experimental',
+          source: 'satellite_acquisition',
+          processing_version: 'proc-1.0',
           warnings: [],
         },
       ],
+      model_status: 'experimental',
+      scope: 'historical_and_satellite_points',
     },
     isPending: false,
     isError: false,
@@ -85,6 +98,13 @@ it('passes coordinate-bearing estimates as map points separate from stations', a
   await fireEvent.press(
     screen.getByLabelText(`Mostrar ${lake.name} en el mapa`),
   );
+  expect(useEstimates).toHaveBeenLastCalledWith(lake.id, 'live', {
+    includeSatellite: false,
+  });
+  await fireEvent.press(screen.getByText('Incluir estimaciones satelitales'));
+  expect(useEstimates).toHaveBeenLastCalledWith(lake.id, 'live', {
+    includeSatellite: true,
+  });
   expect(latestMap().estimates?.features[0].properties.id).toBe(
     '22222222-2222-4222-8222-222222222222',
   );
@@ -102,12 +122,46 @@ it('passes coordinate-bearing estimates as map points separate from stations', a
     }),
   );
   expect(screen.getByText('Estimación P-01')).toBeTruthy();
+  expect(screen.getByText('Fuente: Adquisición satelital')).toBeTruthy();
+  expect(screen.getByText('Versión de procesamiento: proc-1.0')).toBeTruthy();
+  expect(
+    screen.getByLabelText('Ver detalle de estimación P-01').props.href,
+  ).toEqual({
+    pathname: '/lakes/[id]/estimates/[estimateId]',
+    params: {
+      id: lake.id,
+      estimateId: '22222222-2222-4222-8222-222222222222',
+      include_satellite: '1',
+    },
+  });
   expect(
     screen.getByText('Identificador: 22222222-2222-4222-8222-222222222222'),
   ).toBeTruthy();
   expect(screen.getByText(/4.2 mg\/m³/)).toBeTruthy();
   await fireEvent.press(screen.getByText('Cerrar estimación'));
   expect(screen.queryByText('Estimación P-01')).toBeNull();
+});
+
+it('shows a session-required notice and hides the satellite toggle for anonymous map users', async () => {
+  jest.mocked(useCurrentUser).mockReturnValue({
+    user: null,
+  } as unknown as ReturnType<typeof useCurrentUser>);
+  jest.mocked(useEstimates).mockReturnValue({
+    data: undefined,
+    isPending: true,
+    isError: false,
+  } as unknown as ReturnType<typeof useEstimates>);
+  await render(<MapScreen />);
+  await fireEvent.press(
+    screen.getByLabelText(`Mostrar ${lake.name} en el mapa`),
+  );
+  expect(
+    screen.getByText(
+      'Inicia sesión para consultar las estimaciones de este lago.',
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText('Cargando estimaciones…')).toBeNull();
+  expect(screen.queryByText('Incluir estimaciones satelitales')).toBeNull();
 });
 it('loads a selected lake, passes its polygon to the map and supports pagination', async () => {
   await render(<MapScreen />);

@@ -2,13 +2,13 @@ import { androidQa } from '../../config/androidQa';
 import { androidQaFetch } from './androidQaFetch';
 import { env } from '../../config/env';
 import { createHttpClient } from './http';
-import { supabase } from '../auth/supabase';
+import { authClient } from '../auth/authClient';
 
 export const api = env.apiUrl
   ? createHttpClient(
       env.apiUrl,
       async () => {
-        const result = await supabase?.auth.getSession();
+        const result = await authClient?.auth.getSession();
         return result?.data.session?.access_token ?? null;
       },
       androidQa ? androidQaFetch : undefined,

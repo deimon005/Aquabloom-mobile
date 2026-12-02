@@ -34,8 +34,25 @@ export function ScientificJobScreen({
       ) : source === 'disabled' ? (
         <AsyncState
           kind="empty"
-          message="La consulta científica está pendiente de acuerdo con Web/API."
+          message="La consulta científica remota está deshabilitada en esta configuración."
         />
+      ) : source !== 'demo' ? (
+        <>
+          <AsyncState
+            kind="empty"
+            message="La API publicada no incluye una ruta para consultar trabajos científicos. No se realizan solicitudes remotas."
+          />
+          <AppButton
+            onPress={() =>
+              router.replace({
+                pathname: '/scientific/jobs/[jobId]',
+                params: { jobId: demoJobIds[1], demo: '1' },
+              })
+            }
+          >
+            Ver trabajo de demostración
+          </AppButton>
+        </>
       ) : query.isError ? (
         <AsyncState
           kind="error"

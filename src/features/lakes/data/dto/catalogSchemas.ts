@@ -8,18 +8,34 @@ export const lakeSchema = z.object({
   region: z.string().min(1),
   status: z.string(),
   description: z.string().nullable().optional(),
+  stations_count: z.number().int().min(0).optional(),
 }) satisfies z.ZodType<components['schemas']['Lake']>;
+
 export const lakeListSchema = z.object({
   items: z.array(lakeSchema),
   page: z.number().int().min(1),
   page_size: z.number().int().min(1),
   total: z.number().int().min(0),
 }) satisfies z.ZodType<components['schemas']['LakeListResponse']>;
+
 export const lakeDetailSchema = lakeSchema.extend({
-  geom: z.record(z.string(), z.unknown()),
+  geom: z
+    .record(z.string(), z.unknown())
+    .nullable()
+    .transform((geom) => geom ?? {}),
   created_at: z.string(),
   updated_at: z.string(),
 }) satisfies z.ZodType<components['schemas']['LakeDetail']>;
+
+// Preserve legacy persisted stations whose point may be null or unvalidated;
+// map rendering validates GeoJSON Point coordinates per marker.
+type LegacyCompatibleStation = Omit<
+  components['schemas']['Station'],
+  'point'
+> & {
+  point?: unknown;
+};
+
 export const stationSchema = z.object({
   id: catalogId,
   lake_id: catalogId,
@@ -30,5 +46,6 @@ export const stationSchema = z.object({
   status: z.string(),
   created_at: z.string(),
   updated_at: z.string(),
-}) satisfies z.ZodType<components['schemas']['Station']>;
+}) satisfies z.ZodType<LegacyCompatibleStation>;
+
 export const stationsSchema = z.array(stationSchema);

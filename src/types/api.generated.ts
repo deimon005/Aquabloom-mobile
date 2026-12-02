@@ -9,7 +9,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Listar lagos */
+        /**
+         * Listar lagos
+         * @description Recupera el catálogo de lagos con soporte para filtros combinados y paginación.
+         */
         get: operations["listLakes"];
         put?: never;
         post?: never;
@@ -26,6 +29,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Obtener detalle de lago */
         get: operations["getLakeDetail"];
         put?: never;
         post?: never;
@@ -42,6 +46,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Listar estaciones de un lago */
         get: operations["listLakeStations"];
         put?: never;
         post?: never;
@@ -55,12 +60,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        GeoJsonPoint: {
+            /** @description Coordenadas en formato [longitud, latitud] */
+            coordinates: number[] | [
+                number,
+                number
+            ];
+            /** @constant */
+            type?: "Point";
+        };
         Lake: {
             description?: string | null;
             /** Format: uuid */
             id: string;
             name: string;
             region: string;
+            stations_count?: number;
             status: string;
         };
         LakeDetail: {
@@ -74,6 +89,7 @@ export interface components {
             id: string;
             name: string;
             region: string;
+            stations_count?: number;
             status: string;
             /** Format: date-time */
             updated_at: string;
@@ -94,7 +110,7 @@ export interface components {
             /** Format: uuid */
             lake_id: string;
             name: string;
-            point: unknown;
+            point: components["schemas"]["GeoJsonPoint"];
             status: string;
             /** Format: date-time */
             updated_at: string;
@@ -111,11 +127,16 @@ export interface operations {
     listLakes: {
         parameters: {
             query?: {
+                /** @description Límite máximo de ítems por página */
                 limit?: number;
+                /** @description Número de página actual */
                 page?: number;
-                region?: string;
-                status?: string;
-                text?: string;
+                /** @description Filtro exacto por región */
+                region?: string | null;
+                /** @description Filtro exacto por estado */
+                status?: string | null;
+                /** @description Filtro de búsqueda por nombre */
+                text?: string | null;
             };
             header?: never;
             path?: never;
@@ -132,8 +153,43 @@ export interface operations {
                     "application/json": components["schemas"]["LakeListResponse"];
                 };
             };
+            /** @description No autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Permiso insuficiente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflicto */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Filtros inválidos */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Servicio no disponible */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -161,8 +217,29 @@ export interface operations {
                     "application/json": components["schemas"]["LakeDetail"];
                 };
             };
+            /** @description No autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Permiso insuficiente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Lago inexistente */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflicto */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -187,7 +264,8 @@ export interface operations {
     listLakeStations: {
         parameters: {
             query?: {
-                status?: string;
+                /** @description Filtrar por estado */
+                status_filter?: string | null;
             };
             header?: never;
             path: {
@@ -206,8 +284,29 @@ export interface operations {
                     "application/json": components["schemas"]["Station"][];
                 };
             };
+            /** @description No autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Permiso insuficiente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Lago inexistente */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflicto */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

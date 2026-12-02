@@ -12,7 +12,9 @@ import {
 } from '../application/AuthProvider';
 import { authFixture, sessionFor } from './authFixture';
 
-jest.mock('../../../infrastructure/auth/supabase', () => ({ supabase: null }));
+jest.mock('../../../infrastructure/auth/authClient', () => ({
+  authClient: null,
+}));
 
 function CurrentUser() {
   const { user, status } = useCurrentUser();

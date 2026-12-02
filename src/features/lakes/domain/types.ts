@@ -4,6 +4,7 @@ export type Lake = {
   id: string;
   name: string;
   region: string;
+  stations_count?: number;
   status: string;
 };
 
@@ -18,6 +19,7 @@ export type LakeDetail = {
   id: string;
   name: string;
   region: string;
+  stations_count?: number;
   status: string;
   /** Format: date-time */
   updated_at: string;
@@ -50,6 +52,7 @@ export type Station = {
 export type LakeFilters = {
   search?: string;
   region?: string;
+  status?: string;
   page?: number;
   page_size?: number;
 };
@@ -57,6 +60,12 @@ export type LakeFilters = {
 export type NormalizedLakeFilters = {
   search?: string;
   region?: string;
+  status?: string;
   page: number;
   page_size: number;
+};
+
+// UI name; serialized to the backend's status_filter query parameter.
+export type StationFilters = {
+  status?: string;
 };

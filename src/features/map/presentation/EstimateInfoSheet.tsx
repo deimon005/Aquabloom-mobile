@@ -1,12 +1,15 @@
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
 import type { EstimatePoint } from '../../scientific/domain/estimate';
 import { tokens } from '../../../theme/tokens';
 
 export function EstimateInfoSheet({
   estimate,
+  includeSatellite = false,
   onClose,
 }: {
   estimate: EstimatePoint;
+  includeSatellite?: boolean;
   onClose: () => void;
 }) {
   return (
@@ -20,6 +23,14 @@ export function EstimateInfoSheet({
         </Text>
         <Text>Fecha: {estimate.observed_at}</Text>
         <Text>Estado: {estimate.status}</Text>
+        {estimate.source === 'satellite_acquisition' ? (
+          <Text>Fuente: Adquisición satelital</Text>
+        ) : null}
+        {estimate.processing_version?.trim() ? (
+          <Text>
+            Versión de procesamiento: {estimate.processing_version.trim()}
+          </Text>
+        ) : null}
         <Text>Identificador: {estimate.id}</Text>
         {estimate.warnings.map((warning, index) => (
           <Text key={`${index}-${warning}`}>Advertencia: {warning}</Text>
@@ -27,6 +38,20 @@ export function EstimateInfoSheet({
         <Text style={styles.note}>
           Resultado científico por punto; no representa una superficie continua.
         </Text>
+        <Link
+          href={{
+            pathname: '/lakes/[id]/estimates/[estimateId]',
+            params: {
+              id: estimate.lake_id,
+              estimateId: estimate.id,
+              ...(includeSatellite ? { include_satellite: '1' } : {}),
+            },
+          }}
+          accessibilityLabel={`Ver detalle de estimación ${estimate.point_id}`}
+          style={styles.link}
+        >
+          Ver detalle de estimación
+        </Link>
         <Button title="Cerrar estimación" onPress={onClose} />
       </ScrollView>
     </View>
@@ -42,5 +67,6 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.surface,
   },
   title: { fontSize: 20, fontWeight: '700', color: tokens.colors.text },
+  link: { color: tokens.colors.primary, paddingVertical: 12 },
   note: { color: tokens.colors.muted },
 });

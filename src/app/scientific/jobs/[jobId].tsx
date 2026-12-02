@@ -4,12 +4,12 @@ import { ScientificJobScreen } from '../../../features/scientific/presentation/S
 export default function JobRoute() {
   const params = useLocalSearchParams<{ jobId: string; demo?: string }>();
   const jobId = typeof params.jobId === 'string' ? params.jobId : '';
+  const demo = params.demo === '1' ? '1' : undefined;
   return (
-    <RequireSession returnTo={`/scientific/jobs/${jobId}`}>
-      <ScientificJobScreen
-        jobId={jobId}
-        demo={typeof params.demo === 'string' ? params.demo : undefined}
-      />
+    <RequireSession
+      returnTo={`/scientific/jobs/${jobId}${demo ? '?demo=1' : ''}`}
+    >
+      <ScientificJobScreen jobId={jobId} demo={demo} />
     </RequireSession>
   );
 }

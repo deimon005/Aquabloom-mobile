@@ -4,9 +4,9 @@
 `pnpm run test:e2e` levanta Expo en el puerto 8091 y ejecuta un Chromium aislado.
 
 El recorrido real de la aplicación comprueba acceso privado, redirección al
-login, envío del formulario, sesión mediante el SDK Supabase, regreso al perfil,
+login, envío del formulario, segundo factor, regreso al perfil,
 navegación por el catálogo y apertura del detalle con el token HTTP correspondiente.
-Las respuestas de Supabase/API se simulan en el límite de red con datos de prueba;
+Las respuestas del Gateway se simulan en el límite de red con datos de prueba;
 no usa cuentas reales, claves privadas ni un bypass de autenticación en la app.
 Se ignoran los .env locales durante la ejecución. Fallos conservan trazas locales
 en test-results, excluido de Git.

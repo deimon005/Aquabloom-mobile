@@ -1,17 +1,20 @@
-import { fetchLakeEstimates } from '../data/estimatesApi';
+import {
+  fetchLakeEstimates,
+  type EstimateRequestOptions,
+} from '../data/estimatesApi';
 import { parseLakeEstimates } from '../data/dto/estimateDto';
 import type { EstimatePoint } from '../domain/estimate';
-import { fetchScientificJob } from '../data/jobsApi';
 import { parseScientificJob } from '../data/dto/jobDto';
 import { scientificJobStatuses } from '../domain/job';
 import { catalogId } from '../../../domain/catalogId';
+import { androidQa } from '../../../config/androidQa';
 
-export type ScientificSource = 'disabled' | 'proposal' | 'demo';
-// Enable only after the proposed routes/permissions have been agreed with Web/API.
+export type ScientificSource = 'disabled' | 'live' | 'demo';
+// Live estimates are on by default via explicit 'false' opt-out, except in Android QA.
 export const scientificApiEnabled =
-  process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED === 'true';
+  !androidQa && process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED !== 'false';
 export function scientificSource(demo: unknown): ScientificSource {
-  return demo === '1' ? 'demo' : scientificApiEnabled ? 'proposal' : 'disabled';
+  return demo === '1' ? 'demo' : scientificApiEnabled ? 'live' : 'disabled';
 }
 export const demoEstimateId = '22222222-2222-4222-8222-222222222222';
 export const demoJobIds = scientificJobStatuses.map(
@@ -41,13 +44,22 @@ export async function loadEstimates(
   source: ScientificSource,
   lakeId: string,
   signal?: AbortSignal,
+  options: EstimateRequestOptions = {},
 ) {
   const id = catalogId.parse(lakeId).toLowerCase();
   if (signal?.aborted) throw new Error('Consulta cancelada.');
   if (source === 'demo')
-    return parseLakeEstimates(id, { items: [demoEstimate(id)] });
-  if (source === 'proposal') return fetchLakeEstimates(id, signal);
-  throw new Error('Contrato científico pendiente de acuerdo.');
+    return parseLakeEstimates(id, {
+      items: [demoEstimate(id)],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    });
+  if (source === 'live') {
+    return options.includeSatellite
+      ? fetchLakeEstimates(id, signal, undefined, { includeSatellite: true })
+      : fetchLakeEstimates(id, signal);
+  }
+  throw new Error('Consulta científica deshabilitada.');
 }
 export async function loadJob(
   source: ScientificSource,
@@ -66,6 +78,10 @@ export async function loadJob(
       ...(index === 1 ? { progress: 30 } : {}),
     });
   }
-  if (source === 'proposal') return fetchScientificJob(id, signal);
-  throw new Error('Contrato científico pendiente de acuerdo.');
+  if (source === 'live') {
+    throw new Error(
+      'La API publicada no incluye una ruta para consultar trabajos científicos.',
+    );
+  }
+  throw new Error('Consulta científica deshabilitada.');
 }

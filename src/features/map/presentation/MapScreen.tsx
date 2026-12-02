@@ -5,6 +5,7 @@ import { AsyncState } from '../../../components/AsyncState';
 import { useLakes } from '../../lakes/application/useLakes';
 import { useLakeDetail } from '../../lakes/application/useLakeDetail';
 import { useStations } from '../../lakes/application/useStations';
+import { useCurrentUser } from '../../auth/application/useCurrentUser';
 import { useEstimates } from '../../scientific/application/useScientific';
 import { scientificSource } from '../../scientific/application/scientificSource';
 import { OfflineNotice } from '../../offline/presentation/OfflineNotice';
@@ -23,11 +24,15 @@ export function MapScreen() {
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState('');
   const [selection, setSelection] = useState<MapSelection | null>(null);
+  const [includeSatellite, setIncludeSatellite] = useState(false);
+  const { user } = useCurrentUser();
   const lakes = useLakes({ page, page_size: 20 });
   const detail = useLakeDetail(selectedId);
   const stations = useStations(selectedId);
   const source = scientificSource(undefined);
-  const estimates = useEstimates(selectedId, source);
+  const estimates = useEstimates(selectedId, source, {
+    includeSatellite: source === 'live' && includeSatellite,
+  });
   const markers = useMemo(
     () =>
       stationFeatures(
@@ -43,10 +48,10 @@ export function MapScreen() {
   const estimateMarkers = useMemo(
     () =>
       estimateFeatures(
-        estimates.isError ? [] : (estimates.data?.items ?? []),
+        user && !estimates.isError ? (estimates.data?.items ?? []) : [],
         selectedId,
       ),
-    [estimates.data, estimates.isError, selectedId],
+    [estimates.data, estimates.isError, selectedId, user],
   );
   const selectedStation =
     selection?.kind === 'station' && !stations.isError
@@ -165,9 +170,24 @@ export function MapScreen() {
               )}
             </>
           ))}
+        {!!selectedId && source === 'live' && user && (
+          <Button
+            title={
+              includeSatellite
+                ? 'Ocultar estimaciones satelitales'
+                : 'Incluir estimaciones satelitales'
+            }
+            onPress={() => setIncludeSatellite((current) => !current)}
+          />
+        )}
         {!!selectedId &&
           (source === 'disabled' ? (
             <Text>Consulta científica remota deshabilitada.</Text>
+          ) : !user ? (
+            <AsyncState
+              kind="empty"
+              message="Inicia sesión para consultar las estimaciones de este lago."
+            />
           ) : estimates.isPending ? (
             <AsyncState kind="loading" message="Cargando estimaciones…" />
           ) : estimates.isError ? (
@@ -192,7 +212,7 @@ export function MapScreen() {
               válidas
             </Text>
           ))}
-        {source === 'proposal' &&
+        {source === 'live' &&
           !estimates.isError &&
           estimates.savedAt !== undefined && (
             <OfflineNotice savedAt={estimates.savedAt} />
@@ -232,6 +252,7 @@ export function MapScreen() {
       {selectedEstimate && (
         <EstimateInfoSheet
           estimate={selectedEstimate}
+          includeSatellite={source === 'live' && includeSatellite}
           onClose={() => setSelection(null)}
         />
       )}

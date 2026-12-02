@@ -3,7 +3,7 @@
   "info": {
     "title": "AquaBloom scientific mobile proposal",
     "version": "0.0.0-proposal",
-    "description": "Propuesta móvil para AQU-247/248. No es el contrato publicado por Web/API. Rutas relativas a /api/v1."
+    "description": "Contrato de estimaciones alineado con /api/v1/lakes/{lake_id}/estimates publicado; /scientific/jobs/{job_id} permanece como propuesta no publicada. Rutas relativas a /api/v1."
   },
   "paths": {
     "/lakes/{lake_id}/estimates": {
@@ -15,11 +15,17 @@
             "in": "path",
             "required": true,
             "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "include_satellite",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "boolean", "default": false }
           }
         ],
         "responses": {
           "200": {
-            "description": "Resultados por punto del lago (propuesta)",
+            "description": "Resultados por punto del lago",
             "content": {
               "application/json": {
                 "schema": {
@@ -31,6 +37,7 @@
           "401": { "description": "Sesión no válida" },
           "403": { "description": "Sin permiso de consulta" },
           "404": { "description": "Lago inexistente" },
+          "422": { "description": "Error de validación" },
           "503": { "description": "Servicio no disponible" }
         }
       }
@@ -102,16 +109,39 @@
           "model_version": { "type": ["string", "null"] },
           "dataset_id": { "type": ["string", "null"] },
           "dataset_version": { "type": ["string", "null"] },
-          "warnings": { "type": "array", "items": { "type": "string" } }
+          "warnings": { "type": "array", "items": { "type": "string" } },
+          "source": {
+            "type": ["string", "null"],
+            "enum": ["satellite_acquisition", null]
+          },
+          "processing_version": { "type": ["string", "null"] }
         }
       },
       "EstimateListResponse": {
         "type": "object",
-        "required": ["items"],
+        "required": ["items", "model_status", "scope"],
         "properties": {
           "items": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/EstimatePoint" }
+          },
+          "measurements": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "model_status": {
+            "type": "string",
+            "enum": ["experimental"]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "historical_dataset_points",
+              "historical_and_satellite_points"
+            ]
           }
         }
       },

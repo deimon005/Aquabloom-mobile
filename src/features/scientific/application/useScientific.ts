@@ -3,6 +3,7 @@ import { ApiError, NetworkError } from '../../../infrastructure/http/http';
 import { loadCachedCatalog } from '../../offline/data/cache';
 import { catalogCache } from '../../offline/data/catalogCache';
 import { parseLakeEstimates } from '../data/dto/estimateDto';
+import type { EstimateRequestOptions } from '../data/estimatesApi';
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { env } from '../../../config/env';
 import { useCurrentUser } from '../../auth/application/useCurrentUser';
@@ -13,9 +14,14 @@ import {
   type ScientificSource,
 } from './scientificSource';
 
-export function useEstimates(lakeId: string, source: ScientificSource) {
+export function useEstimates(
+  lakeId: string,
+  source: ScientificSource,
+  options: EstimateRequestOptions = {},
+) {
   const { user } = useCurrentUser();
   const connectivity = useConnectivity();
+  const includeSatellite = Boolean(options.includeSatellite);
   const query = useQuery({
     queryKey: [
       'scientific',
@@ -24,14 +30,16 @@ export function useEstimates(lakeId: string, source: ScientificSource) {
       source,
       'estimates',
       lakeId.toLowerCase(),
+      includeSatellite,
     ],
     enabled: Boolean(user) && isCatalogId(lakeId) && source !== 'disabled',
     networkMode: 'always',
     refetchOnReconnect: 'always',
     queryFn: async ({ signal }) => {
-      const load = () => loadEstimates(source, lakeId, signal);
+      const load = () =>
+        loadEstimates(source, lakeId, signal, { includeSatellite });
       if (!user) throw new ApiError(401, 'Sesión requerida.');
-      if (source !== 'proposal') {
+      if (source !== 'live') {
         return {
           data: await load(),
           source: 'demo' as const,
@@ -41,7 +49,12 @@ export function useEstimates(lakeId: string, source: ScientificSource) {
       const id = lakeId.toLowerCase();
       return loadCachedCatalog({
         cache: catalogCache,
-        scope: JSON.stringify([env.apiUrl, 'scientific-estimates-v1', user.id]),
+        scope: JSON.stringify([
+          env.apiUrl,
+          'scientific-estimates-v2',
+          user.id,
+          includeSatellite ? 'satellite' : 'historical',
+        ]),
         key: id,
         load,
         parse: (value) => parseLakeEstimates(id, value),
@@ -75,22 +88,13 @@ export function useScientificJob(jobId: string, source: ScientificSource) {
       'job',
       jobId.toLowerCase(),
     ],
-    enabled: Boolean(user) && isCatalogId(jobId) && source !== 'disabled',
-    networkMode: source === 'demo' ? 'always' : 'online',
+    // No published scientific-job route: only run queries in explicit demo mode.
+    enabled: Boolean(user) && isCatalogId(jobId) && source === 'demo',
+    networkMode: 'always',
     queryFn: ({ signal }) => loadJob(source, jobId, signal),
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
-    refetchInterval: ({ state }) => {
-      if (
-        source !== 'proposal' ||
-        state.status === 'error' ||
-        state.dataUpdateCount >= 30
-      )
-        return false;
-      return state.data?.status === 'queued' || state.data?.status === 'running'
-        ? 5_000
-        : false;
-    },
+    refetchInterval: false,
   });
 }

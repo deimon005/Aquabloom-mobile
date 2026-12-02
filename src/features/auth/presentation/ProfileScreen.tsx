@@ -7,7 +7,7 @@ import { useCurrentUser } from '../application/useCurrentUser';
 
 export function ProfileScreen() {
   const { user, status, signOut, signOutError } = useCurrentUser();
-  const name = user?.user_metadata.full_name;
+  const name = user?.user_metadata?.full_name;
   return (
     <Screen title="Perfil">
       {status === 'unconfigured' ? (

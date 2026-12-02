@@ -1,37 +1,71 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AquaBloom API",
-    "version": "0.2.0",
-    "description": "Subset móvil de AquaBloomSur2do/aquabloom-sur@160cf95e95ed916e9cc9ce19244f56f268d0154d, apps/api/app/lakes.py y schemas.py. Rutas relativas a /api/v1."
+    "title": "AquaBloom Sur API",
+    "version": "v1",
+    "description": "Subconjunto móvil del catálogo público contrastado con https://api-aquabloom-sur.inf.uct.cl/openapi.json. Rutas relativas a /api/v1."
   },
   "paths": {
     "/lakes": {
       "get": {
         "operationId": "listLakes",
         "summary": "Listar lagos",
+        "description": "Recupera el catálogo de lagos con soporte para filtros combinados y paginación.",
         "parameters": [
           {
             "name": "text",
             "in": "query",
             "required": false,
+            "description": "Filtro de búsqueda por nombre",
             "schema": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 3
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           {
             "name": "region",
             "in": "query",
             "required": false,
+            "description": "Filtro exacto por región",
             "schema": {
-              "type": "string",
-              "minLength": 1
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filtro exacto por estado",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           {
             "name": "page",
             "in": "query",
             "required": false,
+            "description": "Número de página actual",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -42,19 +76,12 @@
             "name": "limit",
             "in": "query",
             "required": false,
+            "description": "Límite máximo de ítems por página",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
               "default": 10
-            }
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
             }
           }
         ],
@@ -69,8 +96,23 @@
               }
             }
           },
+          "401": {
+            "description": "No autenticado"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
           "422": {
             "description": "Filtros inválidos"
+          },
+          "503": {
+            "description": "Servicio no disponible"
           }
         }
       }
@@ -78,6 +120,7 @@
     "/lakes/{lake_id}": {
       "get": {
         "operationId": "getLakeDetail",
+        "summary": "Obtener detalle de lago",
         "parameters": [
           {
             "name": "lake_id",
@@ -100,8 +143,17 @@
               }
             }
           },
+          "401": {
+            "description": "No autenticado"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
           "404": {
             "description": "Lago inexistente"
+          },
+          "409": {
+            "description": "Conflicto"
           },
           "422": {
             "description": "Parámetros inválidos"
@@ -115,6 +167,7 @@
     "/lakes/{lake_id}/stations": {
       "get": {
         "operationId": "listLakeStations",
+        "summary": "Listar estaciones de un lago",
         "parameters": [
           {
             "name": "lake_id",
@@ -126,11 +179,19 @@
             }
           },
           {
-            "name": "status",
+            "name": "status_filter",
             "in": "query",
             "required": false,
+            "description": "Filtrar por estado",
             "schema": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           }
         ],
@@ -148,8 +209,17 @@
               }
             }
           },
+          "401": {
+            "description": "No autenticado"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
           "404": {
             "description": "Lago inexistente"
+          },
+          "409": {
+            "description": "Conflicto"
           },
           "422": {
             "description": "Parámetros inválidos"
@@ -163,6 +233,40 @@
   },
   "components": {
     "schemas": {
+      "GeoJsonPoint": {
+        "type": "object",
+        "required": ["coordinates"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Point"
+          },
+          "coordinates": {
+            "description": "Coordenadas en formato [longitud, latitud]",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          }
+        }
+      },
       "Lake": {
         "type": "object",
         "required": ["id", "name", "region", "status"],
@@ -173,17 +277,23 @@
           },
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255
           },
           "region": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255
           },
           "status": {
             "type": "string"
           },
           "description": {
             "type": ["string", "null"]
+          },
+          "stations_count": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },
@@ -229,17 +339,23 @@
           },
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255
           },
           "region": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255
           },
           "status": {
             "type": "string"
           },
           "description": {
             "type": ["string", "null"]
+          },
+          "stations_count": {
+            "type": "integer",
+            "minimum": 0
           },
           "geom": {
             "type": "object",
@@ -282,7 +398,9 @@
           "name": {
             "type": "string"
           },
-          "point": {},
+          "point": {
+            "$ref": "#/components/schemas/GeoJsonPoint"
+          },
           "description": {
             "type": ["string", "null"]
           },

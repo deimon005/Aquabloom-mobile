@@ -24,6 +24,24 @@ it.each([
     `/scientific/jobs/${item}`,
     { pathname: '/scientific/jobs/[jobId]', params: { jobId: item } },
   ],
+  [
+    `/lakes/${lake}/estimates?demo=1`,
+    { pathname: '/lakes/[id]/estimates', params: { id: lake, demo: '1' } },
+  ],
+  [
+    `/lakes/${lake}/estimates/${item}?include_satellite=1`,
+    {
+      pathname: '/lakes/[id]/estimates/[estimateId]',
+      params: { id: lake, estimateId: item, include_satellite: '1' },
+    },
+  ],
+  [
+    `/scientific/jobs/${item}?demo=1`,
+    {
+      pathname: '/scientific/jobs/[jobId]',
+      params: { jobId: item, demo: '1' },
+    },
+  ],
 ] as const)('restores the supported destination %s', (value, expected) => {
   expect(loginDestination(value)).toEqual(expected);
 });
@@ -36,6 +54,7 @@ it.each([
   { value: '/profile?mode=preview' },
   { value: '/lakes/inexistente/observations' },
   { value: `/lakes/${lake}/estimates/inexistente` },
+  { value: `/lakes/${lake}/estimates?demo=1&redirect=https://example.test` },
   { value: `/scientific/jobs/${item}/extra` },
 ])('falls back to home for unsupported destinations: %j', ({ value }) => {
   expect(loginDestination(value)).toBe('/');

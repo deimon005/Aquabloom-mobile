@@ -4,8 +4,22 @@ import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { AppButton } from '../../../components/AppButton';
 import { tokens } from '../../../theme/tokens';
-import { getAuthErrorMessage } from './authErrorMessage';
-import { loginSchema, type LoginCredentials } from '../domain/loginSchema';
+import {
+  getAuthErrorMessage,
+  isInvalidSecondFactorError,
+  isMfaRequiredError,
+} from './authErrorMessage';
+import {
+  loginFormSchema,
+  loginWithSecondFactorSchema,
+  type LoginCredentials,
+} from '../domain/loginSchema';
+
+type LoginFormValues = {
+  email: string;
+  password: string;
+  secondFactor: string;
+};
 
 type LoginFormProps = {
   onSubmit: (credentials: LoginCredentials) => Promise<void>;
@@ -14,22 +28,40 @@ type LoginFormProps = {
 
 export function LoginForm({ onSubmit, onAuthenticated }: LoginFormProps) {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [needsSecondFactor, setNeedsSecondFactor] = useState(false);
   const {
     control,
     handleSubmit,
+    setValue,
+    clearErrors,
     formState: { isSubmitting },
-  } = useForm<LoginCredentials>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(
+      needsSecondFactor ? loginWithSecondFactorSchema : loginFormSchema,
+    ),
+    defaultValues: { email: '', password: '', secondFactor: '' },
     mode: 'onBlur',
   });
 
-  const submit = handleSubmit(async (credentials) => {
+  const submit = handleSubmit(async (values) => {
     setSubmissionError(null);
+    const credentials: LoginCredentials = needsSecondFactor
+      ? {
+          email: values.email,
+          password: values.password,
+          secondFactor: values.secondFactor.trim(),
+        }
+      : {
+          email: values.email,
+          password: values.password,
+        };
     try {
       await onSubmit(credentials);
       onAuthenticated?.();
     } catch (error) {
+      if (isMfaRequiredError(error) || isInvalidSecondFactorError(error)) {
+        setNeedsSecondFactor(true);
+      }
       setSubmissionError(getAuthErrorMessage(error));
     }
   });
@@ -55,7 +87,14 @@ export function LoginForm({ onSubmit, onAuthenticated }: LoginFormProps) {
               editable={!isSubmitting}
               inputMode="email"
               onBlur={onBlur}
-              onChangeText={onChange}
+              onChangeText={(nextEmail) => {
+                if (needsSecondFactor && nextEmail !== value) {
+                  setNeedsSecondFactor(false);
+                  setValue('secondFactor', '');
+                  clearErrors('secondFactor');
+                }
+                onChange(nextEmail);
+              }}
               returnKeyType="next"
               style={[styles.input, fieldState.error && styles.inputError]}
               textContentType="emailAddress"
@@ -88,8 +127,10 @@ export function LoginForm({ onSubmit, onAuthenticated }: LoginFormProps) {
               editable={!isSubmitting}
               onBlur={onBlur}
               onChangeText={onChange}
-              onSubmitEditing={() => void submit()}
-              returnKeyType="done"
+              onSubmitEditing={() => {
+                if (!needsSecondFactor) void submit();
+              }}
+              returnKeyType={needsSecondFactor ? 'next' : 'done'}
               secureTextEntry
               style={[styles.input, fieldState.error && styles.inputError]}
               textContentType="password"
@@ -103,6 +144,43 @@ export function LoginForm({ onSubmit, onAuthenticated }: LoginFormProps) {
           </View>
         )}
       />
+
+      {needsSecondFactor && (
+        <Controller
+          control={control}
+          name="secondFactor"
+          render={({ field: { onBlur, onChange, value }, fieldState }) => (
+            <View style={styles.field}>
+              <Text nativeID="login-second-factor-label" style={styles.label}>
+                Código de verificación
+              </Text>
+              <TextInput
+                accessibilityHint="Ingresa el código TOTP o un código de recuperación"
+                accessibilityLabel="Código de verificación"
+                accessibilityLabelledBy="login-second-factor-label"
+                accessibilityState={{ disabled: isSubmitting }}
+                aria-invalid={Boolean(fieldState.error)}
+                autoCapitalize="none"
+                autoComplete="one-time-code"
+                autoCorrect={false}
+                editable={!isSubmitting}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                onSubmitEditing={() => void submit()}
+                returnKeyType="done"
+                style={[styles.input, fieldState.error && styles.inputError]}
+                textContentType="oneTimeCode"
+                value={value}
+              />
+              {fieldState.error && (
+                <Text accessibilityLiveRegion="polite" style={styles.error}>
+                  {fieldState.error.message}
+                </Text>
+              )}
+            </View>
+          )}
+        />
+      )}
 
       {submissionError && (
         <Text accessibilityRole="alert" style={styles.error}>

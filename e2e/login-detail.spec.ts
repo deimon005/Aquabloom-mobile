@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { gatewayRoutes, gatewaySession } from './gatewayFixture';
 
 const lake = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -20,34 +21,41 @@ const lake = {
   created_at: '2026-09-01T00:00:00Z',
   updated_at: '2026-09-01T00:00:00Z',
 };
-test('login, return to private profile, catalog and lake detail', async ({
+test('gateway login with MFA, private profile, catalog and lake detail', async ({
   page,
 }) => {
   let authenticated = false;
-  await page.route('https://auth.aquabloom.invalid/**', async (route) => {
-    if (route.request().url().includes('/token?grant_type=password')) {
-      expect(route.request().postDataJSON()).toMatchObject({
+  await page.route(gatewayRoutes.auth, async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/auth/login') {
+      expect(route.request().method()).toBe('POST');
+      const credentials = route.request().postDataJSON();
+      expect(credentials).toMatchObject({
         email: 'demian@example.test',
         password: 'fixture-password',
       });
+      if (credentials.second_factor !== '654321') {
+        await route.fulfill({
+          status: 401,
+          json: {
+            error: 'Unauthorized',
+            message: credentials.second_factor
+              ? 'Segundo factor inválido.'
+              : 'Se requiere el segundo factor.',
+            details: {
+              code: credentials.second_factor
+                ? 'INVALID_SECOND_FACTOR'
+                : 'MFA_REQUIRED',
+            },
+          },
+        });
+        return;
+      }
       authenticated = true;
       await route.fulfill({
-        json: {
-          access_token: 'e2e-fixture-token',
-          refresh_token: 'e2e-fixture-refresh',
-          token_type: 'bearer',
-          expires_in: 3600,
-          user: {
-            id: '33333333-3333-4333-8333-333333333333',
-            email: 'demian@example.test',
-            aud: 'authenticated',
-            created_at: '2026-09-01T00:00:00Z',
-            app_metadata: {},
-            user_metadata: {},
-          },
-        },
+        json: gatewaySession('demian@example.test'),
       });
-    } else if (route.request().url().includes('/logout?scope=local')) {
+    } else if (path === '/auth/logout') {
       expect(route.request().method()).toBe('POST');
       expect(route.request().headers().authorization).toBe(
         'Bearer e2e-fixture-token',
@@ -61,20 +69,21 @@ test('login, return to private profile, catalog and lake detail', async ({
       });
     }
   });
-  await page.route('https://api.aquabloom.invalid/**', async (route) => {
+  await page.route(gatewayRoutes.data, async (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path.startsWith('/lakes')) {
+    if (path.startsWith('/api/v1/lakes')) {
       expect(authenticated).toBe(true);
       expect(route.request().headers().authorization).toBe(
         'Bearer e2e-fixture-token',
       );
     }
-    if (path === '/lakes')
+    if (path === '/api/v1/lakes')
       await route.fulfill({
         json: { items: [lake], page: 1, page_size: 20, total: 1 },
       });
-    else if (path === `/lakes/${lake.id}`) await route.fulfill({ json: lake });
-    else if (path === `/lakes/${lake.id}/stations`)
+    else if (path === `/api/v1/lakes/${lake.id}`)
+      await route.fulfill({ json: lake });
+    else if (path === `/api/v1/lakes/${lake.id}/stations`)
       await route.fulfill({ json: [] });
     else await route.fulfill({ json: { status: 'ok' } });
   });
@@ -84,6 +93,18 @@ test('login, return to private profile, catalog and lake detail', async ({
     .getByLabel('Correo electrónico', { exact: true })
     .fill('demian@example.test');
   await page.getByLabel('Contraseña', { exact: true }).fill('fixture-password');
+  await page
+    .getByRole('button', { name: 'Iniciar sesión', exact: true })
+    .click();
+  const code = page.getByLabel('Código de verificación', { exact: true });
+  await code.fill('123456');
+  await page
+    .getByRole('button', { name: 'Iniciar sesión', exact: true })
+    .click();
+  await expect(
+    page.getByText(/El código de verificación es incorrecto/),
+  ).toBeVisible();
+  await code.fill('654321');
   await page
     .getByRole('button', { name: 'Iniciar sesión', exact: true })
     .click();

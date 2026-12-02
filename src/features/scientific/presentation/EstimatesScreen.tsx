@@ -1,6 +1,6 @@
 import { OfflineNotice } from '../../offline/presentation/OfflineNotice';
 import { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
 import { Screen } from '../../../components/Screen';
 import { AppButton } from '../../../components/AppButton';
@@ -11,7 +11,9 @@ import { demoJobIds, scientificSource } from '../application/scientificSource';
 import { ScientificNotice } from './ScientificNotice';
 import {
   canRetryScientific,
+  estimateSourceLabel,
   hasEstimateCoordinates,
+  scopeLabel,
   scientificDate,
   scientificError,
 } from './scientificPresentation';
@@ -20,14 +22,19 @@ import { tokens } from '../../../theme/tokens';
 export function EstimatesScreen({
   lakeId,
   demo,
+  includeSatellite: initialIncludeSatellite = false,
 }: {
   lakeId: string;
   demo?: string;
+  includeSatellite?: boolean;
 }) {
   const source = scientificSource(demo);
-  const query = useEstimates(lakeId, source);
-  const [jobId, setJobId] = useState('');
-  const [jobError, setJobError] = useState(false);
+  const [includeSatellite, setIncludeSatellite] = useState(
+    Boolean(initialIncludeSatellite),
+  );
+  const query = useEstimates(lakeId, source, {
+    includeSatellite: source === 'live' && includeSatellite,
+  });
   return (
     <Screen title="Estimaciones del lago">
       <ScientificNotice source={source} />
@@ -35,13 +42,24 @@ export function EstimatesScreen({
         <OfflineNotice savedAt={query.savedAt} />
       ) : null}
       <Text>Lago: {lakeId}</Text>
+      {source === 'live' && isCatalogId(lakeId) ? (
+        <AppButton
+          variant={includeSatellite ? 'primary' : 'secondary'}
+          accessibilityHint="Activa o desactiva la inclusión optativa de estimaciones de adquisición satelital"
+          onPress={() => setIncludeSatellite((current) => !current)}
+        >
+          {includeSatellite
+            ? 'Excluir estimaciones satelitales'
+            : 'Incluir estimaciones satelitales'}
+        </AppButton>
+      ) : null}
       {!isCatalogId(lakeId) ? (
         <AsyncState kind="error" message="El enlace del lago no es válido." />
       ) : source === 'disabled' ? (
         <>
           <Text>
-            Consulta remota deshabilitada hasta acordar contrato, rutas y
-            permisos. Puedes explorar un ejemplo claramente identificado.
+            Consulta remota deshabilitada en esta configuración. Puedes explorar
+            un ejemplo claramente identificado.
           </Text>
           <AppButton
             onPress={() =>
@@ -67,52 +85,68 @@ export function EstimatesScreen({
         />
       ) : query.isPending || !query.data ? (
         <AsyncState kind="loading" message="Cargando estimaciones…" />
-      ) : !query.data.items.length ? (
-        <AsyncState
-          kind="empty"
-          message="No hay estimaciones disponibles para este lago."
-        />
       ) : (
-        query.data.items.map((estimate) => (
-          <View
-            key={estimate.id}
-            style={{
-              gap: tokens.spacing.sm,
-              paddingVertical: tokens.spacing.md,
-            }}
-          >
-            <Text accessibilityRole="header">
-              Punto o estación: {estimate.point_id}
-            </Text>
-            <Text>Fecha: {scientificDate(estimate.observed_at)}</Text>
-            <Text>
-              Valor: {estimate.value} {estimate.unit}
-            </Text>
-            <Text>Estado informado: {estimate.status}</Text>
-            {!hasEstimateCoordinates(estimate) ? (
-              <Text>Sin coordenadas para mostrar en el mapa.</Text>
-            ) : null}
-            <AppButton
-              accessibilityHint="Abre escena, modelo, dataset y advertencias de esta estimación"
-              onPress={() =>
-                router.push({
-                  pathname: '/lakes/[id]/estimates/[estimateId]',
-                  params: {
-                    id: lakeId,
-                    estimateId: estimate.id,
-                    ...(source === 'demo' ? { demo: '1' } : {}),
-                  },
-                })
-              }
-            >
-              Ver estimación {estimate.point_id}
-            </AppButton>
-          </View>
-        ))
+        <>
+          <Text>Estado del modelo: {query.data.model_status}</Text>
+          <Text>Alcance informado: {scopeLabel(query.data.scope)}</Text>
+          {!query.data.items.length ? (
+            <AsyncState
+              kind="empty"
+              message="No hay estimaciones disponibles para este lago."
+            />
+          ) : (
+            query.data.items.map((estimate) => (
+              <View
+                key={estimate.id}
+                style={{
+                  gap: tokens.spacing.sm,
+                  paddingVertical: tokens.spacing.md,
+                }}
+              >
+                <Text accessibilityRole="header">
+                  Punto o estación: {estimate.point_id}
+                </Text>
+                <Text>Fecha: {scientificDate(estimate.observed_at)}</Text>
+                <Text>
+                  Valor: {estimate.value} {estimate.unit}
+                </Text>
+                <Text>Estado informado: {estimate.status}</Text>
+                {estimate.source ? (
+                  <Text>Fuente: {estimateSourceLabel(estimate.source)}</Text>
+                ) : null}
+                {!hasEstimateCoordinates(estimate) ? (
+                  <Text>Sin coordenadas para mostrar en el mapa.</Text>
+                ) : null}
+                <AppButton
+                  accessibilityHint="Abre escena, modelo, dataset y advertencias de esta estimación"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/lakes/[id]/estimates/[estimateId]',
+                      params: {
+                        id: lakeId,
+                        estimateId: estimate.id,
+                        ...(source === 'demo' ? { demo: '1' } : {}),
+                        ...(source === 'live' && includeSatellite
+                          ? { include_satellite: '1' }
+                          : {}),
+                      },
+                    })
+                  }
+                >
+                  Ver estimación {estimate.point_id}
+                </AppButton>
+              </View>
+            ))
+          )}
+        </>
       )}
       {source !== 'disabled' && isCatalogId(lakeId) ? (
         <>
-          <Text accessibilityRole="header">Consultar trabajo existente</Text>
+          <Text accessibilityRole="header">
+            {source === 'demo'
+              ? 'Consultar trabajo existente'
+              : 'Trabajos científicos'}
+          </Text>
           {source === 'demo' ? (
             <AppButton
               onPress={() =>
@@ -126,42 +160,20 @@ export function EstimatesScreen({
             </AppButton>
           ) : (
             <>
-              <TextInput
-                accessibilityLabel="Identificador UUID del trabajo científico"
-                placeholder="UUID del trabajo existente"
-                autoCapitalize="none"
-                autoCorrect={false}
-                returnKeyType="done"
-                value={jobId}
-                onChangeText={(value) => {
-                  setJobId(value);
-                  setJobError(false);
-                }}
-                style={{
-                  minHeight: 48,
-                  borderWidth: 1,
-                  padding: tokens.spacing.md,
-                  color: tokens.colors.text,
-                }}
-              />
-              {jobError ? (
-                <Text accessibilityRole="alert">
-                  Ingresa un UUID de trabajo válido.
-                </Text>
-              ) : null}
+              <Text>
+                La API publicada no incluye una ruta para consultar trabajos
+                científicos. No se realizan solicitudes remotas de trabajos.
+              </Text>
               <AppButton
-                onPress={() => {
-                  if (!isCatalogId(jobId.trim())) {
-                    setJobError(true);
-                    return;
-                  }
+                variant="secondary"
+                onPress={() =>
                   router.push({
-                    pathname: '/scientific/jobs/[jobId]',
-                    params: { jobId: jobId.trim() },
-                  });
-                }}
+                    pathname: '/lakes/[id]/estimates',
+                    params: { id: lakeId, demo: '1' },
+                  })
+                }
               >
-                Consultar estado de trabajo
+                Abrir demostración local
               </AppButton>
             </>
           )}

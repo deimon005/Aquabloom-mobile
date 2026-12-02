@@ -1,5 +1,11 @@
-import { fetchLakes, type LakesRequester } from '../data/lakesApi';
+import {
+  fetchLakes,
+  parseLakeList,
+  type LakesRequester,
+} from '../data/lakesApi';
+import { InvalidLakeFilterError } from '../application/lakeFilters';
 import type { LakeListResponse } from '../domain/types';
+import { lakeId } from './fixtures';
 
 const response: LakeListResponse = {
   items: [],
@@ -25,6 +31,57 @@ describe('cliente del catálogo de lagos', () => {
       '/lakes?text=Villarrica&region=Araucan%C3%ADa&page=1&limit=20',
       { signal: controller.signal },
     );
+  });
+
+  it('conserva stations_count del backend y acepta entradas heredadas sin ese campo', async () => {
+    const livePayload = {
+      items: [
+        {
+          id: lakeId,
+          name: 'Demo APK - Laguna Centro',
+          region: 'La Araucanía',
+          status: 'active',
+          description: null,
+          stations_count: 2,
+        },
+      ],
+      page: 1,
+      page_size: 10,
+      total: 41,
+    };
+    const legacyPayload = {
+      items: [
+        {
+          id: lakeId,
+          name: 'Lago Ranco',
+          region: 'Los Ríos',
+          status: 'active',
+          description: 'Dato heredado en caché',
+        },
+      ],
+      page: 1,
+      page_size: 20,
+      total: 1,
+    };
+
+    await expect(
+      fetchLakes({}, undefined, async () => livePayload),
+    ).resolves.toEqual(livePayload);
+    expect(parseLakeList(legacyPayload)).toEqual(legacyPayload);
+  });
+
+  it('rechaza búsquedas menores a 3 caracteres antes de consultar HTTP', async () => {
+    const request = jest.fn(async () => response);
+    await expect(
+      fetchLakes({ search: ' La ' }, undefined, request),
+    ).rejects.toBeInstanceOf(InvalidLakeFilterError);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('rechaza respuestas de listado incompatibles con el contrato', async () => {
+    await expect(
+      fetchLakes({}, undefined, async () => ({ items: null })),
+    ).rejects.toThrow();
   });
 
   it('falla de forma accionable cuando la API no está configurada', async () => {
