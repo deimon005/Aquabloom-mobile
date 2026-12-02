@@ -88,8 +88,9 @@ locales, según el [manifiesto de carga](evidencias/jose-sprint3-2026-11-29/gith
 El código, las pruebas y la documentación están en el
 [PR #5](https://github.com/deimon005/Aquabloom-mobile/pull/5).
 
-Los binarios están fuera del historial Git. La entrega y el PR permanecen en
-borrador para su revisión; no hay una publicación en tienda ni fusión del PR.
+Los binarios están fuera del historial Git. La entrega de archivos permanece en
+borrador para evaluación; la PR #5 está abierta y lista para revisión y aprobación
+de otro integrante. No hay una publicación en tienda ni fusión del PR.
 
 ### Corrección posterior: cierre al cambiar de lago
 

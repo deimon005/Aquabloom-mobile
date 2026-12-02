@@ -1,0 +1,33 @@
+{
+  "assets": [
+    {
+      "name": "AquaBloom-cambio-lagos-8eed15b.apk",
+      "size": 92184080,
+      "digest": "sha256:9af2051e05c08bf9b80066c8aef46a67044340ddf5e34bf077eb0aa0d6885739",
+      "url": "https://github.com/deimon005/Aquabloom-mobile/releases/download/untagged-b744ce236176ac18ddca/AquaBloom-cambio-lagos-8eed15b.apk"
+    },
+    {
+      "name": "jose-pruebas-replicables-2026-11-30.zip",
+      "size": 15726292,
+      "digest": "sha256:8fcd181440581708e4866f8b316bc36ac47fa6d2de4c748d70d640157fa97fa5",
+      "url": "https://github.com/deimon005/Aquabloom-mobile/releases/download/untagged-b744ce236176ac18ddca/jose-pruebas-replicables-2026-11-30.zip"
+    },
+    {
+      "name": "pruebas-replicables-jose-2026-11-30.md",
+      "size": 8227,
+      "digest": "sha256:0e6c52eb03bd422cafe695f0242889968cf0488a333755d3855a1b3c3f82ea92",
+      "url": "https://github.com/deimon005/Aquabloom-mobile/releases/download/untagged-b744ce236176ac18ddca/pruebas-replicables-jose-2026-11-30.md"
+    },
+    {
+      "name": "SHA256SUMS-pruebas-2026-11-30.txt",
+      "size": 315,
+      "digest": "sha256:985ce6961aaa64ea4d6eff7395725812463330ce0c310580e8a76d7157ebd307",
+      "url": "https://github.com/deimon005/Aquabloom-mobile/releases/download/untagged-b744ce236176ac18ddca/SHA256SUMS-pruebas-2026-11-30.txt"
+    }
+  ],
+  "prUrl": "https://github.com/deimon005/Aquabloom-mobile/pull/5",
+  "prDraft": true,
+  "releaseUrl": "https://github.com/deimon005/Aquabloom-mobile/releases/tag/untagged-b744ce236176ac18ddca",
+  "releaseDraft": true,
+  "headCommit": "e19ee8ff67acf705c8369fd4c7d6c8c9d08ff78f"
+}
