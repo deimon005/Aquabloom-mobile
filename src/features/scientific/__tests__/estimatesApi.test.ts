@@ -11,7 +11,7 @@ const estimate = {
   value: 4.2,
   unit: 'mg/m³',
   variable: 'chlorophyll-a',
-  observed_at: '2026-10-06T12:30:00Z',
+  observed_at: '2026-10-06T12:30:00+00:00',
   status: 'experimental',
   scene_id: 'scene-demo',
   model_id: 'model-demo',
@@ -19,36 +19,100 @@ const estimate = {
   dataset_id: 'dataset-demo',
   dataset_version: '1.0',
   warnings: ['Resultado experimental'],
+  source: null,
+  processing_version: 'proc-1.0',
 };
 
-it('adapta una respuesta de ejemplo usando la ruta propuesta y cancelación', async () => {
-  const response = { items: [estimate] };
-  const request = jest.fn(async () => response);
+it('maps the published response conservatively, strips unmapped fields, and supports include_satellite opt-in', async () => {
+  const response = {
+    items: [{ ...estimate, unmapped_extra: 'ignored' }],
+    measurements: [{ raw_band: 0.42 }],
+    model_status: 'experimental' as const,
+    scope: 'historical_dataset_points' as const,
+  };
+  const request = jest.fn<Promise<unknown>, [string, RequestInit?]>(
+    async () => response,
+  );
   const controller = new AbortController();
 
   await expect(
     fetchLakeEstimates(lakeId, controller.signal, request),
-  ).resolves.toEqual(response);
+  ).resolves.toEqual({
+    items: [estimate],
+    model_status: 'experimental',
+    scope: 'historical_dataset_points',
+  });
   expect(request).toHaveBeenCalledWith(`/lakes/${lakeId}/estimates`, {
     signal: controller.signal,
   });
+
+  const satelliteResponse = {
+    items: [{ ...estimate, source: 'satellite_acquisition' as const }],
+    measurements: null,
+    model_status: 'experimental' as const,
+    scope: 'historical_and_satellite_points' as const,
+  };
+  request.mockResolvedValueOnce(satelliteResponse);
+
+  await expect(
+    fetchLakeEstimates(lakeId, controller.signal, request, {
+      includeSatellite: true,
+    }),
+  ).resolves.toEqual({
+    items: [{ ...estimate, source: 'satellite_acquisition' }],
+    model_status: 'experimental',
+    scope: 'historical_and_satellite_points',
+  });
+  expect(request).toHaveBeenLastCalledWith(
+    `/lakes/${lakeId}/estimates?include_satellite=true`,
+    { signal: controller.signal },
+  );
 });
 
 it('acepta un resultado sin coordenadas sin inventarlas', () => {
   const response = parseLakeEstimates(lakeId, {
     items: [{ ...estimate, latitude: null, longitude: null }],
+    model_status: 'experimental',
+    scope: 'historical_dataset_points',
   });
   expect(response.items[0].latitude).toBeNull();
   expect(response.items[0].longitude).toBeNull();
 });
 
-it('rechaza respuestas inválidas o de otro lago', () => {
+it('rechaza respuestas inválidas, sin alcance/estado o de otro lago', () => {
   expect(() =>
-    parseLakeEstimates(lakeId, { items: [{ ...estimate, unit: '' }] }),
+    parseLakeEstimates(lakeId, {
+      items: [{ ...estimate, unit: '' }],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    }),
+  ).toThrow();
+  expect(() =>
+    parseLakeEstimates(lakeId, {
+      items: [estimate],
+      model_status: 'validated',
+      scope: 'historical_dataset_points',
+    }),
+  ).toThrow();
+  expect(() =>
+    parseLakeEstimates(lakeId, {
+      items: [estimate],
+      model_status: 'experimental',
+      scope: 'unknown_scope',
+    }),
+  ).toThrow();
+  expect(() =>
+    parseLakeEstimates(lakeId, {
+      items: [{ ...estimate, source: 'other_source' }],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    }),
   ).toThrow();
   expect(() =>
     parseLakeEstimates(lakeId, {
       items: [{ ...estimate, lake_id: '33333333-3333-4333-8333-333333333333' }],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
     }),
   ).toThrow('otro lago');
 });

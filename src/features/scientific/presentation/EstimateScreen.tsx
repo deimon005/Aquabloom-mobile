@@ -13,13 +13,18 @@ export function EstimateScreen({
   lakeId,
   estimateId,
   demo,
+  includeSatellite = false,
 }: {
   lakeId: string;
   estimateId: string;
   demo?: string;
+  includeSatellite?: boolean;
 }) {
   const source = scientificSource(demo);
-  const query = useEstimates(isCatalogId(estimateId) ? lakeId : '', source);
+  const useSatellite = source === 'live' && Boolean(includeSatellite);
+  const query = useEstimates(isCatalogId(estimateId) ? lakeId : '', source, {
+    includeSatellite: useSatellite,
+  });
   const estimate = query.data?.items.find(
     (item) => item.id.toLowerCase() === estimateId.toLowerCase(),
   );
@@ -37,7 +42,7 @@ export function EstimateScreen({
       ) : source === 'disabled' ? (
         <AsyncState
           kind="empty"
-          message="La consulta científica está pendiente de acuerdo con Web/API."
+          message="La consulta científica remota está deshabilitada en esta configuración."
         />
       ) : query.isError ? (
         <AsyncState
@@ -63,7 +68,11 @@ export function EstimateScreen({
       <Link
         href={{
           pathname: '/lakes/[id]/estimates',
-          params: { id: lakeId, ...(source === 'demo' ? { demo: '1' } : {}) },
+          params: {
+            id: lakeId,
+            ...(source === 'demo' ? { demo: '1' } : {}),
+            ...(useSatellite ? { include_satellite: '1' } : {}),
+          },
         }}
       >
         Volver a estimaciones del lago

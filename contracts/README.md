@@ -1,11 +1,10 @@
 # Contrato API
 
-`openapi.json` versiona el contrato consumido por el cliente móvil para el
-catálogo de lagos. Los tipos se regeneran con:
-El detalle y las estaciones se contrastaron con el backend en el commit
-`160cf95e95ed916e9cc9ce19244f56f268d0154d` de AquaBloomSur2do/aquabloom-sur.
-Este archivo es un subconjunto móvil mantenido manualmente; las rutas son
-relativas al prefijo `/api/v1`. Ver `docs/catalog-delivery.md`.
+`openapi.json` mantiene el subconjunto del catálogo que consume la app. Las
+rutas son relativas al prefijo `/api/v1`. El contrato se contrastó con la
+revisión desplegada `df14858`. [OpenAPI publicado](https://api-aquabloom-sur.inf.uct.cl/openapi.json)
+
+Regenera los tipos del catálogo con estos comandos.
 
 ```sh
 pnpm run api:setup
@@ -16,14 +15,11 @@ El archivo no contiene tokens ni datos privados. Cualquier cambio incompatible
 del backend debe actualizar primero el contrato, regenerar
 `src/types/api.generated.ts` y ejecutar las pruebas del cliente.
 
-`scientific.proposal.openapi.json` es una **propuesta local**, separada del
-catálogo existente. Sus rutas y nombres de campos aún requieren confirmación
-de Web/API en AQU-158/159. Permite preparar tipos y adaptadores sin atribuir
-al servidor una API científica que todavía no publica. Regenerar sus tipos con:
+`scientific.proposal.openapi.json` incluye el contrato publicado de
+`GET /api/v1/lakes/{lake_id}/estimates` y el esquema de trabajos que usa la
+demostración local. El gateway aún no publica rutas de consulta de trabajos.
+Regenera los tipos científicos con este comando.
 
 ```sh
 pnpm run api:generate -- ./contracts/scientific.proposal.openapi.json ./src/types/scientific.proposal.generated.ts
 ```
-
-Al recibir el OpenAPI oficial, reemplazar esta propuesta y ajustar los
-adaptadores antes de conectarlos a las pantallas o a staging.

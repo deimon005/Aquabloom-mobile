@@ -4,10 +4,9 @@ import {
   type QueryFunctionContext,
 } from '@tanstack/react-query';
 import { normalizeLakeFilters } from './lakeFilters';
-import { fetchLakes } from '../data/lakesApi';
+import { fetchLakes, parseLakeList } from '../data/lakesApi';
 import type { LakeFilters } from '../domain/types';
 import { cachedCatalog } from '../../offline/data/catalogCache';
-import { lakeListSchema } from '../data/dto/catalogSchemas';
 import { catalogRetryDelay, shouldRetryCatalog } from './catalogRecovery';
 
 export const lakeKeys = {
@@ -35,7 +34,7 @@ export function lakesQueryOptions(
       cachedCatalog(
         queryKey,
         () => loader(normalizedFilters, signal),
-        (value) => lakeListSchema.parse(value),
+        parseLakeList,
         signal,
       ),
     placeholderData: keepPreviousData,

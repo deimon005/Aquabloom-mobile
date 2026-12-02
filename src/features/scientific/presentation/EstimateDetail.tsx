@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { EstimatePoint } from '../domain/estimate';
 import {
+  estimateSourceLabel,
   hasEstimateCoordinates,
   metadata,
   scientificDate,
@@ -33,6 +34,8 @@ export function EstimateDetail({ estimate }: { estimate: EstimatePoint }) {
     ['Versión de modelo', metadata(estimate.model_version)],
     ['Dataset', metadata(estimate.dataset_id)],
     ['Versión de dataset', metadata(estimate.dataset_version)],
+    ['Fuente de adquisición', estimateSourceLabel(estimate.source)],
+    ['Versión de procesamiento', metadata(estimate.processing_version)],
   ];
   return (
     <View style={styles.section}>

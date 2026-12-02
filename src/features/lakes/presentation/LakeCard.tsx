@@ -41,6 +41,12 @@ export function LakeCard({
         ) : null}
       </View>
       <Text style={styles.location}>{location}</Text>
+      {typeof lake.stations_count === 'number' ? (
+        <Text style={styles.meta}>
+          {lake.stations_count}{' '}
+          {lake.stations_count === 1 ? 'estación' : 'estaciones'}
+        </Text>
+      ) : null}
       {lake.description ? (
         <Text numberOfLines={2} style={styles.description}>
           {lake.description}
@@ -82,6 +88,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   location: { color: tokens.colors.muted, fontWeight: '600' },
+  meta: { color: tokens.colors.muted, fontSize: 14 },
   description: { color: tokens.colors.text, lineHeight: 20 },
   action: { color: tokens.colors.primary, fontWeight: '700' },
 });

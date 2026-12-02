@@ -35,7 +35,7 @@ El cierre de las pantallas científicas, navegación y accesibilidad de Franco
 (AQU-275–278, AQU-290–291) se explica en la
 [Guía de uso y demostración del Sprint 2](docs/guia-demostracion-sprint2-franco.md).
 La demostración local es optativa y siempre está rotulada como sintética;
-las rutas científicas propuestas permanecen deshabilitadas por defecto.
+el catálogo de estimaciones también puede consultar los datos del Gateway.
 Las verificaciones físicas AQU-288–289 están
 [preparadas pero pendientes de Android](docs/verificacion-android-franco.md).
 La matriz de aceptación, las 296 pruebas y los límites de cierre están en
@@ -74,7 +74,7 @@ pnpm install --frozen-lockfile
 pnpm run api:setup
 ```
 
-Después crea el archivo local de entorno. En PowerShell:
+Para usar un entorno alternativo, crea el archivo local de configuración. En PowerShell:
 
 ```powershell
 Copy-Item .env.example .env.local
@@ -86,36 +86,41 @@ En macOS o Linux:
 cp .env.example .env.local
 ```
 
-La app puede iniciar sin credenciales: mostrará un estado de configuración
-pendiente en vez de fallar durante el arranque.
+Sin `.env.local`, la app usa el Gateway desplegado y permite consultar el
+catálogo público. El perfil y las estimaciones requieren una cuenta del servicio.
 
 ## Configuración pública
 
-Completa `.env.local` sólo con valores públicos:
+El valor predeterminado de `EXPO_PUBLIC_API_URL` es `https://api-aquabloom-sur.inf.uct.cl/api/v1`.
+Consulta el [OpenAPI del Gateway](https://api-aquabloom-sur.inf.uct.cl/docs).
 
-| Variable                               | Obligatoria | Ejemplo / propósito                                                                   |
-| -------------------------------------- | ----------- | ------------------------------------------------------------------------------------- |
-| `EXPO_PUBLIC_API_URL`                  | No          | `http://10.0.2.2:8000/api/v1` para FastAPI desde el emulador Android                  |
-| `EXPO_PUBLIC_SUPABASE_URL`             | En pareja   | URL HTTPS del proyecto Supabase                                                       |
-| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | En pareja   | Clave publicable (o anon pública heredada); nunca `service_role` ni una clave privada |
+| Variable                               | Uso                                                                   |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_URL`                  | URL base de otro Gateway con su prefijo `/api/v1`.                    |
+| `EXPO_PUBLIC_SUPABASE_URL`             | URL de Supabase para entornos alternativos con autenticación directa. |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave pública que acompaña la URL de Supabase en esos entornos.       |
+| `EXPO_PUBLIC_SCIENTIFIC_API_ENABLED`   | Usa `false` para deshabilitar las estimaciones remotas.               |
 
 Las variables `EXPO_PUBLIC_*` quedan incluidas en el bundle y no sirven para
 guardar secretos. Las URL base no aceptan credenciales, query strings ni
-fragmentos. Supabase debe configurarse con ambos valores o dejarse completamente
-vacío. Reinicia Metro después de editar `.env.local`.
+fragmentos. Las variables de Supabase se configuran en pareja. Reinicia Metro
+después de editar `.env.local`.
 
-En un teléfono físico, `localhost` apunta al teléfono. Usa HTTPS o la IP LAN del
-equipo que ejecuta FastAPI. En web, el backend también debe permitir el origen de
-Expo mediante CORS.
+Para ejecutar FastAPI localmente, usa `http://10.0.2.2:8000/api/v1` desde el
+emulador Android y la IP LAN del servidor desde un teléfono físico. En web, el
+gateway debe incluir el origen de Expo en `CORS_ORIGINS`. La instancia desplegada
+rechaza `http://localhost:8081`.
 
-El cliente agrega `/health` (AQU-59) y trata el cuerpo como `unknown` hasta
-recibir OpenAPI real. `AuthProvider` sincroniza el usuario actual con Supabase y
-el perfil sólo muestra datos con una sesión activa. El cierre afecta a la sesión
-actual, limpia TanStack Query y descarta la caché persistente asociada. La sesión
-se conserva con SecureStore en Android/iOS y el refresco sigue AppState (AQU-17);
-web usa memoria. La ruta privada `/profile` vuelve al perfil después del login
-(AQU-19); el catálogo sigue siendo público. Los permisos de la API deben
-validarse en el servidor.
+El cliente consulta salud, lagos, estaciones y estimaciones bajo `/api/v1`.
+El inicio, la renovación y el cierre de sesión usan `/auth/login`,
+`/auth/refresh` y `/auth/logout`. La sesión se conserva con SecureStore en
+Android/iOS. En web se mantiene en memoria. Al cerrar sesión, la app limpia
+TanStack Query y descarta la caché persistente asociada.
+
+El formulario de terreno conserva los borradores en almacenamiento local.
+El endpoint `/api/v1/observations` exige una escena, una muestra y valores
+espectrales. La consulta de trabajos científicos está disponible en la
+demostración local.
 
 ## Verificación antes de desarrollar
 

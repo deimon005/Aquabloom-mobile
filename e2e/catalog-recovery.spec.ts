@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { gatewayRoutes } from './gatewayFixture';
 
 const lake = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -17,9 +18,9 @@ test('catalog recovers after bounded startup failures and opens Panguipulli with
   page,
 }, testInfo) => {
   let initialAttempts = 0;
-  await page.route('https://api.aquabloom.invalid/**', async (route) => {
+  await page.route(gatewayRoutes.data, async (route) => {
     const url = new URL(route.request().url());
-    if (url.pathname === '/lakes') {
+    if (url.pathname === '/api/v1/lakes') {
       if (url.searchParams.get('text')) {
         await route.fulfill({
           json: { items: [], page: 1, page_size: 20, total: 0 },
@@ -34,9 +35,9 @@ test('catalog recovers after bounded startup failures and opens Panguipulli with
           json: { items: [lake], page: 1, page_size: 20, total: 1 },
         });
       }
-    } else if (url.pathname === `/lakes/${lake.id}`) {
+    } else if (url.pathname === `/api/v1/lakes/${lake.id}`) {
       await route.fulfill({ json: lake });
-    } else if (url.pathname === `/lakes/${lake.id}/stations`) {
+    } else if (url.pathname === `/api/v1/lakes/${lake.id}/stations`) {
       await route.fulfill({ json: [] });
     } else {
       await route.fulfill({ status: 404, json: {} });

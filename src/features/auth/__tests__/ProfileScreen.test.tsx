@@ -5,7 +5,9 @@ import { AuthProvider, type AuthClient } from '../application/AuthProvider';
 import { ProfileScreen } from '../presentation/ProfileScreen';
 import { authFixture, sessionFor } from './authFixture';
 
-jest.mock('../../../infrastructure/auth/supabase', () => ({ supabase: null }));
+jest.mock('../../../infrastructure/auth/authClient', () => ({
+  authClient: null,
+}));
 jest.mock('expo-router', () => ({
   Link: jest.requireActual('react-native').Text,
 }));

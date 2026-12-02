@@ -8,11 +8,16 @@ export type ScientificRequester = (
   init?: RequestInit,
 ) => Promise<unknown>;
 
-// La ruta pertenece al OpenAPI propuesto y debe confirmarse con Web/API.
+export type EstimateRequestOptions = {
+  includeSatellite?: boolean;
+};
+
+// GET /api/v1/lakes/{lake_id}/estimates publicado con parámetro optativo include_satellite.
 export async function fetchLakeEstimates(
   lakeId: string,
   signal?: AbortSignal,
   request: ScientificRequester | null = api,
+  options: EstimateRequestOptions = {},
 ): Promise<EstimateListResponse> {
   const id = catalogId.parse(lakeId).toLowerCase();
   if (!request) {
@@ -20,8 +25,9 @@ export async function fetchLakeEstimates(
       'Configura EXPO_PUBLIC_API_URL para consultar estimaciones.',
     );
   }
+  const query = options.includeSatellite ? '?include_satellite=true' : '';
   return parseLakeEstimates(
     id,
-    await request(`/lakes/${id}/estimates`, { signal }),
+    await request(`/lakes/${id}/estimates${query}`, { signal }),
   );
 }

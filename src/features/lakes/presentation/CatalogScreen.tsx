@@ -15,6 +15,10 @@ import { tokens } from '../../../theme/tokens';
 import { LakeCard } from './LakeCard';
 import type { LakeFilters } from '../domain/types';
 import { useLakes } from '../application/useLakes';
+import {
+  hasValidLakeSearch,
+  minLakeSearchLength,
+} from '../application/lakeFilters';
 import { OfflineNotice } from '../../offline/presentation/OfflineNotice';
 import { catalogError } from './catalogError';
 import { isCatalogStartupError } from '../application/catalogRecovery';
@@ -36,10 +40,18 @@ export function CatalogScreen() {
   const layout = resolveResponsiveLayout(width, fontScale);
   const [search, setSearch] = useState('');
   const [region, setRegion] = useState('');
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [filters, setFilters] = useState<LakeFilters>(initialFilters);
   const lakes = useLakes(filters);
 
   const applyFilters = () => {
+    if (!hasValidLakeSearch(search)) {
+      setSearchError(
+        `Ingresa al menos ${minLakeSearchLength} caracteres para buscar por nombre.`,
+      );
+      return;
+    }
+    setSearchError(null);
     setFilters({
       search,
       region,
@@ -50,9 +62,19 @@ export function CatalogScreen() {
   const clearFilters = () => {
     setSearch('');
     setRegion('');
+    setSearchError(null);
     setFilters(initialFilters);
   };
   const hasFilters = Boolean(filters.search?.trim() || filters.region?.trim());
+  const requestedPage = filters.page ?? 1;
+  const canReset = hasFilters || Boolean(searchError) || requestedPage > 1;
+  const currentPage = lakes.data?.page ?? requestedPage;
+  const pageSize = lakes.data?.page_size ?? initialFilters.page_size ?? 20;
+  const totalPages = Math.max(
+    1,
+    Math.ceil((lakes.data?.total ?? 0) / Math.max(1, pageSize)),
+  );
+  const showPagination = totalPages > 1 || currentPage > 1;
 
   return (
     <Screen title="Catálogo de lagos">
@@ -65,15 +87,25 @@ export function CatalogScreen() {
         </Text>
         <TextInput
           accessibilityLabel="Nombre del lago"
-          accessibilityHint="Filtra el catálogo por nombre"
+          accessibilityHint="Filtra el catálogo por nombre (mínimo 3 caracteres)"
           autoCapitalize="words"
-          onChangeText={setSearch}
+          onChangeText={(value) => {
+            setSearch(value);
+            if (searchError && hasValidLakeSearch(value)) {
+              setSearchError(null);
+            }
+          }}
           onSubmitEditing={applyFilters}
           placeholder="Ej. Villarrica"
           returnKeyType="search"
           style={styles.input}
           value={search}
         />
+        {searchError ? (
+          <Text accessibilityRole="alert" style={styles.filterError}>
+            {searchError}
+          </Text>
+        ) : null}
         <TextInput
           accessibilityLabel="Región"
           accessibilityHint="Filtra el catálogo por región"
@@ -92,7 +124,7 @@ export function CatalogScreen() {
           >
             Aplicar filtros
           </AppButton>
-          {hasFilters ? (
+          {canReset ? (
             <AppButton
               onPress={clearFilters}
               style={layout.stackActions && styles.fullWidth}
@@ -129,7 +161,7 @@ export function CatalogScreen() {
         <AsyncState
           kind="empty"
           message={
-            hasFilters
+            hasFilters || requestedPage > 1
               ? 'No encontramos lagos para los filtros seleccionados. Puedes limpiarlos y volver a buscar.'
               : 'No hay lagos disponibles en el catálogo.'
           }
@@ -155,6 +187,44 @@ export function CatalogScreen() {
               style={layout.columns === 2 ? styles.wideCard : styles.singleCard}
             />
           ))}
+          {showPagination ? (
+            <View
+              style={[styles.pagination, layout.stackActions && styles.stack]}
+            >
+              <AppButton
+                disabled={currentPage <= 1 || lakes.isFetching}
+                onPress={() =>
+                  setFilters((current) => ({
+                    ...current,
+                    page: Math.max(1, currentPage - 1),
+                  }))
+                }
+                style={layout.stackActions && styles.fullWidth}
+                variant="secondary"
+              >
+                Anterior
+              </AppButton>
+              <Text
+                accessibilityLiveRegion="polite"
+                style={styles.paginationLabel}
+              >
+                Página {currentPage} de {totalPages}
+              </Text>
+              <AppButton
+                disabled={currentPage >= totalPages || lakes.isFetching}
+                onPress={() =>
+                  setFilters((current) => ({
+                    ...current,
+                    page: currentPage + 1,
+                  }))
+                }
+                style={layout.stackActions && styles.fullWidth}
+                variant="secondary"
+              >
+                Siguiente
+              </AppButton>
+            </View>
+          ) : null}
         </View>
       )}
     </Screen>
@@ -185,6 +255,11 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.background,
     color: tokens.colors.text,
   },
+  filterError: {
+    color: tokens.colors.error,
+    fontSize: 14,
+    fontWeight: '600',
+  },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
   stack: { flexDirection: 'column' },
   fullWidth: { width: '100%' },
@@ -201,4 +276,16 @@ const styles = StyleSheet.create({
   },
   singleCard: { width: '100%' },
   wideCard: { flexBasis: '47%', flexGrow: 1, minWidth: 280 },
+  pagination: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: tokens.spacing.sm,
+    width: '100%',
+  },
+  paginationLabel: {
+    color: tokens.colors.text,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
 });

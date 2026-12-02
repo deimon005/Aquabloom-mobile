@@ -60,3 +60,12 @@ it('handles an HTTP failure and lets the user retry successfully', async () => {
   expect(fetcher).toHaveBeenCalledTimes(2);
   expect(fetcher.mock.calls[1][0]).toBe('https://example.com/api/v1/health');
 });
+
+it('reports a degraded response even when the server returns HTTP 200', async () => {
+  mockApi.mockResolvedValue({ status: 'degraded' });
+  await renderHealth();
+  expect(
+    await screen.findByText('La API informa un servicio degradado.'),
+  ).toBeTruthy();
+  expect(screen.queryByText('API disponible')).toBeNull();
+});

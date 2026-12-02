@@ -1,5 +1,8 @@
 import { lakeKeys, lakesQueryOptions } from '../application/useLakes';
+import { catalogCache } from '../../offline/data/catalogCache';
+import { onlineManager } from '@tanstack/react-query';
 import type { LakeListResponse } from '../domain/types';
+import { lakeId } from './fixtures';
 
 const response: LakeListResponse = {
   items: [],
@@ -9,6 +12,11 @@ const response: LakeListResponse = {
 };
 
 describe('useLakes', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    onlineManager.setOnline(true);
+  });
+
   it('incluye los filtros normalizados en la queryKey', () => {
     expect(lakeKeys.list({ search: '  Ranco ', page: 2 })).toEqual([
       'lakes',
@@ -38,5 +46,36 @@ describe('useLakes', () => {
       },
       controller.signal,
     );
+  });
+
+  it('preserva datos heredados válidos en caché SQLite sin stations_count', async () => {
+    const legacyCached = {
+      items: [
+        {
+          id: lakeId,
+          name: 'Lago Ranco',
+          region: 'Los Ríos',
+          status: 'active',
+          description: 'Entrada heredada',
+        },
+      ],
+      page: 1,
+      page_size: 20,
+      total: 1,
+    };
+    onlineManager.setOnline(false);
+    jest
+      .spyOn(catalogCache, 'read')
+      .mockResolvedValue({ data: legacyCached, savedAt: 1700000000000 });
+    const loader = jest.fn(async () => response);
+    const options = lakesQueryOptions({}, loader);
+
+    const result = await options.queryFn({
+      signal: new AbortController().signal,
+    } as never);
+
+    expect(result.source).toBe('cache');
+    expect(result.data).toEqual(legacyCached);
+    expect(loader).not.toHaveBeenCalled();
   });
 });

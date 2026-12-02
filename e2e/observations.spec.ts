@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { gatewayRoutes, gatewaySession } from './gatewayFixture';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -17,23 +18,10 @@ const lake = {
 test('lake to authenticated observation, validation, local save and recovery', async ({
   page,
 }, testInfo) => {
-  await page.route('https://auth.aquabloom.invalid/**', async (route) => {
-    if (route.request().url().includes('/token?grant_type=password')) {
+  await page.route(gatewayRoutes.auth, async (route) => {
+    if (new URL(route.request().url()).pathname === '/auth/login') {
       await route.fulfill({
-        json: {
-          access_token: 'e2e-fixture-token',
-          refresh_token: 'e2e-fixture-refresh',
-          token_type: 'bearer',
-          expires_in: 3600,
-          user: {
-            id: '33333333-3333-4333-8333-333333333333',
-            email: 'franco@example.test',
-            aud: 'authenticated',
-            created_at: '2026-10-01T00:00:00Z',
-            app_metadata: {},
-            user_metadata: {},
-          },
-        },
+        json: gatewaySession('franco@example.test'),
       });
     } else
       await route.fulfill({
@@ -42,11 +30,11 @@ test('lake to authenticated observation, validation, local save and recovery', a
       });
   });
   const writes: string[] = [];
-  await page.route('https://api.aquabloom.invalid/**', async (route) => {
+  await page.route(gatewayRoutes.data, async (route) => {
     if (route.request().method() !== 'GET') writes.push(route.request().url());
     const path = new URL(route.request().url()).pathname;
-    if (path === `/lakes/${id}`) await route.fulfill({ json: lake });
-    else if (path === `/lakes/${id}/stations`)
+    if (path === `/api/v1/lakes/${id}`) await route.fulfill({ json: lake });
+    else if (path === `/api/v1/lakes/${id}/stations`)
       await route.fulfill({ json: [] });
     else await route.fulfill({ json: { status: 'ok' } });
   });

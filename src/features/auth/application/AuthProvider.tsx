@@ -8,23 +8,27 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react';
-import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { AsyncState } from '../../../components/AsyncState';
 import { Screen } from '../../../components/Screen';
-import { supabase } from '../../../infrastructure/auth/supabase';
+import {
+  authClient,
+  type AppAuthClient,
+  type AuthSession,
+  type AuthUser,
+} from '../../../infrastructure/auth/authClient';
 import { signOutAndClearCache } from './signOut';
 import { setCatalogIdentity } from '../../offline/data/catalogCache';
 
 export type AuthClient = {
   auth: Pick<
-    SupabaseClient['auth'],
+    AppAuthClient['auth'],
     'getSession' | 'onAuthStateChange' | 'signOut'
   >;
 };
 
 type AuthState = {
-  user: User | null;
+  user: AuthUser | null;
   status: 'loading' | 'ready' | 'error' | 'unconfigured';
   error: string | null;
 };
@@ -39,7 +43,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({
   children,
-  client = supabase,
+  client = authClient,
 }: PropsWithChildren<{ client?: AuthClient | null }>) {
   const queryClient = useQueryClient();
   const [attempt, setAttempt] = useState(0);
@@ -91,7 +95,7 @@ export function AuthProvider({
     if (!client) return;
     queryClient.clear();
 
-    const applySession = (session: Session | null) => {
+    const applySession = (session: AuthSession | null) => {
       if (!active) return;
       const user = session?.user ?? null;
       if (identity !== user?.id) {

@@ -2,10 +2,11 @@ import {
   fetchLakeDetail,
   fetchStations,
   parseLakeDetail,
+  parseStationsForLake,
 } from '../data/catalogApi';
 import { lakeDetailQueryOptions } from '../application/useLakeDetail';
 import { stationsQueryOptions } from '../application/useStations';
-import { lake, lakeId, station } from './fixtures';
+import { lake, lakeId, station, stationId } from './fixtures';
 
 it('loads and validates lake detail with cancellation', async () => {
   const request = jest.fn(async () => lake);
@@ -17,15 +18,48 @@ it('loads and validates lake detail with cancellation', async () => {
     signal: controller.signal,
   });
 });
-it('loads stations from the existing lake endpoint', async () => {
-  const request = jest.fn(async () => [station]);
+
+it('preserves live stations_count and normalizes nullable detail geometry', () => {
+  const liveDetail = {
+    ...lake,
+    stations_count: 3,
+  };
+  expect(parseLakeDetail(lakeId, liveDetail)).toEqual(liveDetail);
+  expect(parseLakeDetail(lakeId, { ...lake, geom: null })).toEqual({
+    ...lake,
+    geom: {},
+  });
+});
+
+it('loads stations from the existing lake endpoint and preserves GeoJsonPoint and legacy null points', async () => {
+  const liveStation = {
+    ...station,
+    id: stationId,
+    description: null,
+    point: { type: 'Point' as const, coordinates: [-72.235, -39.245] },
+  };
+  const request = jest.fn(async () => [liveStation, station]);
   await expect(fetchStations(lakeId, undefined, request)).resolves.toEqual([
+    liveStation,
     station,
   ]);
   expect(request).toHaveBeenCalledWith('/lakes/' + lakeId + '/stations', {
     signal: undefined,
   });
+  expect(parseStationsForLake(lakeId, [station])).toEqual([station]);
 });
+
+it('serializes optional station status filtering using status_filter', async () => {
+  const request = jest.fn(async () => []);
+  await expect(
+    fetchStations(lakeId, undefined, request, { status: ' inactive ' }),
+  ).resolves.toEqual([]);
+  expect(request).toHaveBeenCalledWith(
+    `/lakes/${lakeId}/stations?status_filter=inactive`,
+    { signal: undefined },
+  );
+});
+
 it('rejects detail from a different UUID, including when parsing cached data', async () => {
   const differentLake = { ...lake, id: station.id };
   await expect(
@@ -33,6 +67,7 @@ it('rejects detail from a different UUID, including when parsing cached data', a
   ).rejects.toThrow('otro lago');
   expect(() => parseLakeDetail(lakeId, differentLake)).toThrow('otro lago');
 });
+
 it('rejects malformed responses and stations belonging to another lake', async () => {
   await expect(
     fetchLakeDetail(lakeId, undefined, async () => ({ name: 'bad' })),
@@ -43,6 +78,7 @@ it('rejects malformed responses and stations belonging to another lake', async (
     ]),
   ).rejects.toThrow('otro lago');
 });
+
 it('rejects invalid identifiers before making requests', async () => {
   const request = jest.fn();
   await expect(
@@ -52,6 +88,7 @@ it('rejects invalid identifiers before making requests', async () => {
   expect(lakeDetailQueryOptions('').enabled).toBe(false);
   expect(stationsQueryOptions('').enabled).toBe(false);
 });
+
 it('separates detail and station caches and forwards the query signal', async () => {
   const controller = new AbortController();
   const detailLoader = jest.fn(async () => lake);
@@ -64,6 +101,7 @@ it('separates detail and station caches and forwards the query signal', async ()
   expect(detailLoader).toHaveBeenCalledWith(lakeId, controller.signal);
   expect(stationsLoader).toHaveBeenCalledWith(lakeId, controller.signal);
 });
+
 it('reports missing API configuration', async () => {
   await expect(fetchLakeDetail(lakeId, undefined, null)).rejects.toThrow(
     'EXPO_PUBLIC_API_URL',

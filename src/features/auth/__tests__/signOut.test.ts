@@ -4,7 +4,9 @@ import { signOutAndClearCache } from '../application/signOut';
 import { authFixture } from './authFixture';
 import * as persistentCache from '../../offline/data/catalogCache';
 
-jest.mock('../../../infrastructure/auth/supabase', () => ({ supabase: null }));
+jest.mock('../../../infrastructure/auth/authClient', () => ({
+  authClient: null,
+}));
 
 afterEach(() => jest.restoreAllMocks());
 

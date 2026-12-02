@@ -1,6 +1,8 @@
 import { api } from '../../../infrastructure/http/api';
 import { lakeDetailSchema, stationsSchema } from './dto/catalogSchemas';
 import { catalogId } from '../../../domain/catalogId';
+import { serializeStationFilters } from '../application/lakeFilters';
+import type { StationFilters } from '../domain/types';
 
 export type CatalogRequester = (
   path: string,
@@ -30,16 +32,18 @@ export async function fetchStations(
   id: string,
   signal?: AbortSignal,
   request: CatalogRequester | null = api,
+  filters?: StationFilters,
 ) {
   const lakeId = catalogId.parse(id).toLowerCase();
   if (!request)
     throw new Error(
       'Configura EXPO_PUBLIC_API_URL para consultar las estaciones.',
     );
-  return parseStationsForLake(
-    lakeId,
-    await request('/lakes/' + lakeId + '/stations', { signal }),
-  );
+  const query = filters ? serializeStationFilters(filters) : '';
+  const path = query
+    ? `/lakes/${lakeId}/stations?${query}`
+    : `/lakes/${lakeId}/stations`;
+  return parseStationsForLake(lakeId, await request(path, { signal }));
 }
 
 export function parseStationsForLake(id: string, value: unknown) {

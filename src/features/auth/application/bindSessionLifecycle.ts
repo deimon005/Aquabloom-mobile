@@ -1,8 +1,8 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AppStateStatus } from 'react-native';
+import type { AppAuthClient } from '../../../infrastructure/auth/authClient';
 
 type RefreshClient = Pick<
-  SupabaseClient['auth'],
+  AppAuthClient['auth'],
   'startAutoRefresh' | 'stopAutoRefresh'
 >;
 type Lifecycle = {

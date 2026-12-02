@@ -40,6 +40,15 @@ export interface components {
   schemas: {
     EstimateListResponse: {
       items: components['schemas']['EstimatePoint'][];
+      measurements?:
+        | {
+            [key: string]: unknown;
+          }[]
+        | null;
+      /** @enum {string} */
+      model_status: 'experimental';
+      /** @enum {string} */
+      scope: 'historical_dataset_points' | 'historical_and_satellite_points';
     };
     EstimatePoint: {
       dataset_id?: string | null;
@@ -55,7 +64,10 @@ export interface components {
       /** Format: date-time */
       observed_at: string;
       point_id: string;
+      processing_version?: string | null;
       scene_id?: string | null;
+      /** @enum {string|null} */
+      source?: 'satellite_acquisition' | null;
       status: string;
       unit: string;
       value: number;
@@ -83,7 +95,9 @@ export type $defs = Record<string, never>;
 export interface operations {
   listLakeEstimates: {
     parameters: {
-      query?: never;
+      query?: {
+        include_satellite?: boolean;
+      };
       header?: never;
       path: {
         lake_id: string;
@@ -92,7 +106,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Resultados por punto del lago (propuesta) */
+      /** @description Resultados por punto del lago */
       200: {
         headers: {
           [name: string]: unknown;
@@ -117,6 +131,13 @@ export interface operations {
       };
       /** @description Lago inexistente */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error de validación */
+      422: {
         headers: {
           [name: string]: unknown;
         };

@@ -1,6 +1,6 @@
 import { OfflineCacheMissError } from '../../offline/data/cache';
 import { ApiError } from '../../../infrastructure/http/http';
-import type { EstimatePoint } from '../domain/estimate';
+import type { EstimatePoint, EstimateScope } from '../domain/estimate';
 import type { ScientificJobStatus } from '../domain/job';
 
 export const jobLabels: Record<ScientificJobStatus, string> = {
@@ -10,6 +10,16 @@ export const jobLabels: Record<ScientificJobStatus, string> = {
   failed: 'Fallido',
   cancelled: 'Cancelado',
 };
+export function scopeLabel(scope: EstimateScope) {
+  return scope === 'historical_and_satellite_points'
+    ? 'Puntos históricos y adquisición satelital'
+    : 'Puntos históricos del dataset';
+}
+export function estimateSourceLabel(source: EstimatePoint['source']) {
+  return source === 'satellite_acquisition'
+    ? 'Adquisición satelital'
+    : 'No informada';
+}
 export function metadata(value: string | null | undefined) {
   return value?.trim() || 'No informado';
 }
