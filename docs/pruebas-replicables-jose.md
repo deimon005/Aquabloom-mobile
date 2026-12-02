@@ -6,6 +6,15 @@ con los casos y la evidencia. Incluye las pruebas existentes del repositorio y
 dos E2E adicionales de regresión; no atribuye a José la autoría de todas las
 pruebas previas.
 
+## Resultado de esta entrega
+
+La [ejecución final](evidencias/jose-pruebas-2026-11-30/resumen.json), con Node 24.3.0
+y pnpm 11.5.0, aprobó 57 suites/383 casos Jest, cinco E2E sin omisiones ni
+resultados inestables, 32 casos SQLite, dos de permisos y cinco de arquitectura.
+Los cinco E2E guardaron video y traza. La lectura pública de la API también pasó.
+La ejecución corresponde al commit `d35d438c18fe358d1b29980a1fc9c023c40df264`.
+La evidencia posterior añadida a Git contiene reportes y documentación.
+
 ## Repetir las comprobaciones automáticas
 
 Requisitos: Git, Node 24.3.0 (`.nvmrc`), pnpm 11.5.0 (`packageManager`) y Chromium

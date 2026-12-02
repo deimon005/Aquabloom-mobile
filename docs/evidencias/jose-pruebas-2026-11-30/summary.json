@@ -1,0 +1,79 @@
+{
+  "completedAtUtc": "2026-12-01T02:12:23.470Z",
+  "sourceCommit": "d35d438c18fe358d1b29980a1fc9c023c40df264",
+  "node": "v24.3.0",
+  "packageManager": "pnpm/11.5.0 npm/? node/v24.3.0 win32 x64",
+  "allPassed": true,
+  "stages": [
+    {
+      "name": "format",
+      "exitCode": 0,
+      "durationMs": 10967,
+      "command": "pnpm run format:check",
+      "log": "format.log"
+    },
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "durationMs": 54729,
+      "command": "pnpm run lint",
+      "log": "lint.log"
+    },
+    {
+      "name": "types",
+      "exitCode": 0,
+      "durationMs": 17490,
+      "command": "pnpm run typecheck",
+      "log": "types.log"
+    },
+    {
+      "name": "unit",
+      "exitCode": 0,
+      "durationMs": 125877,
+      "command": "pnpm exec jest --runInBand --testTimeout=15000 --json --outputFile D:\\Integracion\\aquabloom-jose-entrega\\test-results\\jose-delivery\\2026-12-01T02-07-57-411Z\\unit.json",
+      "log": "unit.log"
+    },
+    {
+      "name": "sqlite",
+      "exitCode": 0,
+      "durationMs": 2218,
+      "command": "pnpm exec node --test --test-reporter=tap scripts/offline.test.mjs scripts/observation-store.test.mjs",
+      "log": "sqlite.log"
+    },
+    {
+      "name": "permissions",
+      "exitCode": 0,
+      "durationMs": 5236,
+      "command": "pnpm exec node --test --test-reporter=tap scripts/capture-config.test.mjs",
+      "log": "permissions.log"
+    },
+    {
+      "name": "architecture",
+      "exitCode": 0,
+      "durationMs": 3343,
+      "command": "pnpm exec node --test --test-reporter=tap scripts/architecture.test.mjs",
+      "log": "architecture.log"
+    },
+    {
+      "name": "e2e",
+      "exitCode": 0,
+      "durationMs": 46074,
+      "command": "pnpm exec playwright test",
+      "log": "e2e.log"
+    }
+  ],
+  "unit": {
+    "suites": 57,
+    "passed": 383,
+    "failed": 0
+  },
+  "e2e": {
+    "startTime": "2026-12-01T02:11:40.088Z",
+    "duration": 43111.181000000004,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "scope": "Controlled unit/component/integration and browser E2E checks. Native Android and live API evidence are separate."
+}

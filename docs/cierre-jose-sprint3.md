@@ -18,6 +18,12 @@ La rama `fix/jose-sprint3-evidence` propone estos cambios sobre
 
 ## Resultados
 
+La [entrega reproducible del 30 de noviembre](pruebas-replicables-jose.md) repitió
+las comprobaciones con versiones fijadas y añadió dos regresiones E2E. Aprobó
+383 casos Jest, cinco E2E, 32 SQLite, dos permisos y cinco arquitectura. Sus
+reportes distinguen la ejecución actual de las comprobaciones Android del día
+anterior. La aprobación independiente sigue pendiente en la PR #5.
+
 | Comprobación                                         | Evidencia                                                                 | Resultado                                                                      |
 | ---------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Formato, ESLint y TypeScript; suite completa         | [Registro](evidencias/jose-sprint3-2026-11-29/check-final.log)            | 55 suites y 374 pruebas Jest; 32 SQLite; 2 permisos; 5 arquitectura, aprobadas |
