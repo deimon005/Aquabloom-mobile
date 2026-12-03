@@ -41,7 +41,7 @@ El único archivo versionado que se editó para preparar el build fue `eas.json`
 }
 ```
 
-EAS CLI validó valores de texto de un espacio para las variables de Supabase. El cliente recorta esos espacios y los interpreta como valores ausentes. El registro del build confirmó que las variables de su perfil tenían prioridad sobre los valores compartidos de `preview`. La copia temporal se usó para enviar la compilación y el cambio a `eas.json` quedó fuera del historial de Git. Este Markdown es el registro versionado de ese ajuste.
+EAS CLI validó valores de texto de un espacio para las variables de Supabase. El cliente recorta esos espacios y los interpreta como valores ausentes. El registro del build confirmó que las variables de su perfil tenían prioridad sobre los valores compartidos de `preview`. Después de inspeccionar el APK, se incorporó el mismo perfil al [eas.json de la rama](../../eas.json) para que el equipo pueda revisar el cambio y usarlo en futuras compilaciones.
 
 La compilación se solicitó con EAS CLI 24.8.0 desde la copia temporal.
 
