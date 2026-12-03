@@ -131,7 +131,8 @@ try {
   Invoke-DeviceShell am force-stop $package | Out-Null
   $start = Invoke-DeviceShell am start -W -n "$package/.MainActivity"
   if ($start -notcontains 'Status: ok') { throw 'El APK de QA no inició.' }
-  Wait-UiNode { $_.text -like 'AquaBloom QA ·*' } | Out-Null
+  Wait-UiNode { $_.text -like 'AquaBloom QA ·*' } 'aviso de datos sintéticos del APK de QA' |
+    Out-Null
 
   if ($Session) {
     Test-SessionLifecycle

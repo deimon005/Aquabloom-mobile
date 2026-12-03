@@ -84,6 +84,7 @@ sin sesión iniciada. Desde PowerShell 7, con Android SDK y Java 21 configurados
 genera el APK de este checkout y ejecuta el recorrido:
 
 ```powershell
+$env:CI = 'false'
 $env:EXPO_NO_DOTENV = '1'
 $env:EXPO_PUBLIC_AQUABLOOM_QA = '1'
 pnpm exec expo prebuild --platform android --no-install
@@ -96,8 +97,11 @@ New-Item -ItemType Directory -Force test-results | Out-Null
   Set-Content -Encoding utf8 test-results/android-session.json
 ```
 
-En Windows, usa una ruta de checkout corta si la compilación nativa de CMake
-supera el límite de rutas. El recorrido usa la cuenta sintética del APK y
+Expo vuelve a generar el bundle de Metro desde una caché limpia con `CI=false`
+cuando Gradle lo empaqueta. Si el APK ya se compiló con otro perfil en ese
+checkout, ejecuta `expo prebuild --clean` en una copia de trabajo de QA para
+regenerar el proyecto Android. En Windows, usa una ruta de checkout corta si
+CMake supera el límite de rutas. El recorrido usa la cuenta sintética del APK y
 Expo SecureStore en Android. Comprueba que Perfil pide inicio de sesión, que
 reaparece la cuenta al abrir un nuevo proceso y que vuelve a pedir acceso tras
 cerrar la sesión y reiniciar. Deja la cuenta de prueba con la sesión cerrada.
