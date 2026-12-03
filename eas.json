@@ -13,6 +13,12 @@
       "extends": "base",
       "environment": "preview",
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api-aquabloom-sur.inf.uct.cl/api/v1",
+        "EXPO_PUBLIC_SUPABASE_URL": " ",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": " ",
+        "EXPO_PUBLIC_AQUABLOOM_QA": "0"
+      },
       "android": { "buildType": "apk" }
     },
     "android-qa": {
