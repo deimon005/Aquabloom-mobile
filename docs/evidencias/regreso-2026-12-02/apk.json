@@ -1,0 +1,10 @@
+{
+  "size": 92140078,
+  "abis": ["arm64-v8a", "x86_64"],
+  "installedAsUpdate": true,
+  "scope": "Login header presentation only; API/authentication/data/dependencies unchanged",
+  "file": "AquaBloom-interfaz-flecha-regreso-2026-12-02.apk",
+  "api": "https://api-aquabloom-sur.inf.uct.cl/api/v1",
+  "sha256": "bf6b3929f63fe95410bbf0d4162e6bcc78dac2ceb7898fef10dffdd15d2f8743",
+  "source": "PR #9, src tree recorded in source.json"
+}

@@ -1,3 +1,4 @@
+import { ScreenSection } from '../../../components/ScreenSection';
 import { Link } from 'expo-router';
 import { Text } from 'react-native';
 import { Screen } from '../../../components/Screen';
@@ -46,11 +47,11 @@ export function StationScreen({
           message="La estación no pertenece a este lago o ya no está disponible."
         />
       ) : (
-        <>
+        <ScreenSection>
           <Text>Código: {station.code}</Text>
           <Text>Estado: {station.status}</Text>
           <Text>{station.description || 'Sin descripción disponible.'}</Text>
-        </>
+        </ScreenSection>
       )}
       {isCatalogId(lakeId) ? (
         <Link href={lakeRoute(lakeId)}>Volver al lago</Link>

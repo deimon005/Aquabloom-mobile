@@ -5,20 +5,25 @@ import {
   Text,
   type StyleProp,
   type ViewStyle,
+  type GestureResponderEvent,
 } from 'react-native';
 import { tokens } from '../theme/tokens';
 
 type AppButtonProps = {
   accessibilityHint?: string;
+  accessibilityLabel?: string;
+  testID?: string;
   children: ReactNode;
   disabled?: boolean;
-  onPress: () => void;
+  onPress: (event: GestureResponderEvent) => void;
   style?: StyleProp<ViewStyle>;
   variant?: 'primary' | 'secondary';
 };
 
 export function AppButton({
   accessibilityHint,
+  accessibilityLabel,
+  testID,
   children,
   disabled = false,
   onPress,
@@ -29,6 +34,8 @@ export function AppButton({
   return (
     <Pressable
       accessibilityHint={accessibilityHint}
+      accessibilityLabel={accessibilityLabel}
+      testID={testID}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
@@ -63,12 +70,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: tokens.spacing.md,
     paddingVertical: tokens.spacing.sm,
-    borderRadius: tokens.radius,
+    borderRadius: tokens.radiusSmall,
   },
   primary: { backgroundColor: tokens.colors.primary },
   secondary: {
     borderWidth: 1,
-    borderColor: tokens.colors.primary,
+    borderColor: tokens.colors.borderStrong,
     backgroundColor: tokens.colors.surface,
   },
   primaryText: {
@@ -78,7 +85,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   secondaryText: {
-    color: tokens.colors.primary,
+    color: tokens.colors.heading,
     fontSize: 16,
     fontWeight: '700',
     textAlign: 'center',

@@ -1,0 +1,9 @@
+{
+  "previousApkSha256": "f09c07279afff9359bec39a2a8b0be91727d1ea802e4e2026b6c16a81e929970",
+  "apiAndDependencies": "Identical to main",
+  "installedHashMatches": true,
+  "profileVisible": "Sign-in form rendered after Profile navigation under the anonymous session",
+  "sha256": "4a63d39efe14ff62c5a192c24928e6f6b15decf821727e0cb24da5fd6bf7d30a",
+  "size": 92138778,
+  "extraInspectionPid": "23884"
+}

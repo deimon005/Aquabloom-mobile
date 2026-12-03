@@ -1,4 +1,5 @@
-import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppButton } from '../../../components/AppButton';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import type { LakeDetail, Station } from '../../lakes/domain/types';
 import {
@@ -37,7 +38,9 @@ export function MapInfoSheet({
         >
           Ver detalle
         </Link>
-        <Button title="Cerrar ficha" onPress={onClose} />
+        <AppButton variant="secondary" onPress={onClose}>
+          Cerrar ficha
+        </AppButton>
       </ScrollView>
     </View>
   );
@@ -47,9 +50,12 @@ const styles = StyleSheet.create({
     maxHeight: '35%',
     padding: 16,
     borderTopWidth: 1,
+    borderTopLeftRadius: tokens.radius,
+    borderTopRightRadius: tokens.radius,
+    ...tokens.shadow,
     borderColor: tokens.colors.border,
     backgroundColor: tokens.colors.surface,
   },
-  title: { fontSize: 20, fontWeight: '700', color: tokens.colors.text },
+  title: { fontSize: 20, fontWeight: '700', color: tokens.colors.heading },
   link: { color: tokens.colors.primary, paddingVertical: 12 },
 });

@@ -10,6 +10,7 @@ import {
 import { tokens } from '../../../theme/tokens';
 import type { Lake } from '../domain/types';
 import { lakeRoute } from '../application/catalogNavigation';
+import { AppIcon } from '../../../components/AppIcon';
 
 export function LakeCard({
   lake,
@@ -30,7 +31,13 @@ export function LakeCard({
       style={({ pressed }) => [styles.card, style, pressed && styles.pressed]}
     >
       <View style={styles.headingRow}>
-        <Text style={styles.name}>{lake.name}</Text>
+        <View style={styles.lakeIcon}>
+          <AppIcon name="lake" />
+        </View>
+        <View style={styles.identity}>
+          <Text style={styles.name}>{lake.name}</Text>
+          <Text style={styles.location}>{location}</Text>
+        </View>
         {lake.status ? (
           <Text
             accessibilityLabel={`Estado: ${lake.status}`}
@@ -40,9 +47,8 @@ export function LakeCard({
           </Text>
         ) : null}
       </View>
-      <Text style={styles.location}>{location}</Text>
       {typeof lake.stations_count === 'number' ? (
-        <Text style={styles.meta}>
+        <Text style={styles.location}>
           {lake.stations_count}{' '}
           {lake.stations_count === 1 ? 'estación' : 'estaciones'}
         </Text>
@@ -52,9 +58,10 @@ export function LakeCard({
           {lake.description}
         </Text>
       ) : null}
-      <Text accessibilityElementsHidden importantForAccessibility="no">
-        <Text style={styles.action}>Ver detalle →</Text>
-      </Text>
+      <View style={styles.footer}>
+        <Text style={styles.action}>Ver detalle</Text>
+        <AppIcon name="arrow" size={18} />
+      </View>
     </Pressable>
   );
 }
@@ -67,28 +74,49 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.border,
     borderRadius: tokens.radius,
     backgroundColor: tokens.colors.surface,
+    ...tokens.shadow,
   },
   pressed: { opacity: 0.72 },
   headingRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: tokens.spacing.sm,
   },
   name: {
-    flex: 1,
-    color: tokens.colors.text,
+    color: tokens.colors.heading,
     fontSize: 18,
     fontWeight: '700',
   },
   status: {
-    color: tokens.colors.primary,
-    fontSize: 12,
+    color: tokens.colors.success,
+    backgroundColor: tokens.colors.successSoft,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 20,
+    fontSize: 9,
     fontWeight: '700',
     textTransform: 'uppercase',
   },
   location: { color: tokens.colors.muted, fontWeight: '600' },
-  meta: { color: tokens.colors.muted, fontSize: 14 },
   description: { color: tokens.colors.text, lineHeight: 20 },
   action: { color: tokens.colors.primary, fontWeight: '700' },
+  lakeIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: tokens.colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  identity: { flex: 1, gap: 4 },
+  footer: {
+    borderTopWidth: 1,
+    borderTopColor: tokens.colors.border,
+    paddingTop: 12,
+    marginTop: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
 });

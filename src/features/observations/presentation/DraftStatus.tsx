@@ -49,8 +49,10 @@ const styles = StyleSheet.create({
   status: {
     gap: tokens.spacing.sm,
     padding: tokens.spacing.md,
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: tokens.colors.primarySoft,
     borderRadius: tokens.radius,
+    borderLeftWidth: 4,
+    borderLeftColor: tokens.colors.primary,
   },
   heading: { color: tokens.colors.primary, fontWeight: '700', fontSize: 16 },
   text: { color: tokens.colors.muted },

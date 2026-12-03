@@ -1,5 +1,7 @@
+import { tokens } from '../../../theme/tokens';
+import { AppButton } from '../../../components/AppButton';
 import { useMemo, useState } from 'react';
-import { Button, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AsyncState } from '../../../components/AsyncState';
 import { useLakes } from '../../lakes/application/useLakes';
@@ -76,10 +78,13 @@ export function MapScreen() {
     (selectedStation ||
       (selection.kind === 'lake' && selection.id === selectedId));
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={['left', 'right', 'bottom']}>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: tokens.colors.background }}
+      edges={['left', 'right', 'bottom']}
+    >
       <ScrollView
         style={{ maxHeight: '40%', flexGrow: 0 }}
-        contentContainerStyle={{ padding: 12, gap: 8 }}
+        contentContainerStyle={{ padding: 16, gap: 12 }}
       >
         {lakes.isPending ? (
           <AsyncState kind="loading" message="Cargando lagos…" />
@@ -91,37 +96,51 @@ export function MapScreen() {
           />
         ) : (
           <>
-            <Text>Selecciona un lago para ver su polígono</Text>
+            <Text
+              style={{
+                color: tokens.colors.heading,
+                fontSize: 18,
+                fontWeight: '700',
+              }}
+            >
+              Selecciona un lago para ver su polígono
+            </Text>
             <ScrollView horizontal contentContainerStyle={{ gap: 8 }}>
               {lakes.data?.items.map((lake) => (
-                <Button
+                <AppButton
+                  variant="secondary"
                   key={lake.id}
-                  title={lake.name}
                   accessibilityLabel={`Mostrar ${lake.name} en el mapa`}
                   onPress={() => {
                     setSelectedId(lake.id);
                     setSelection({ kind: 'lake', id: lake.id });
                   }}
-                />
+                >
+                  {lake.name}
+                </AppButton>
               ))}
             </ScrollView>
             {lakes.data?.total === 0 && <Text>No hay lagos disponibles.</Text>}
             <View
               style={{ flexDirection: 'row', justifyContent: 'space-between' }}
             >
-              <Button
-                title="Anterior"
+              <AppButton
+                variant="secondary"
                 disabled={page === 1 || lakes.isFetching}
                 onPress={() => setPage(page - 1)}
-              />
+              >
+                Anterior
+              </AppButton>
               <Text>Página {page}</Text>
-              <Button
-                title="Siguiente"
+              <AppButton
+                variant="secondary"
                 disabled={
                   lakes.isFetching || page * 20 >= (lakes.data?.total ?? 0)
                 }
                 onPress={() => setPage(page + 1)}
-              />
+              >
+                Siguiente
+              </AppButton>
             </View>
           </>
         )}
@@ -171,14 +190,14 @@ export function MapScreen() {
             </>
           ))}
         {!!selectedId && source === 'live' && user && (
-          <Button
-            title={
-              includeSatellite
-                ? 'Ocultar estimaciones satelitales'
-                : 'Incluir estimaciones satelitales'
-            }
+          <AppButton
+            variant="secondary"
             onPress={() => setIncludeSatellite((current) => !current)}
-          />
+          >
+            {includeSatellite
+              ? 'Ocultar estimaciones satelitales'
+              : 'Incluir estimaciones satelitales'}
+          </AppButton>
         )}
         {!!selectedId &&
           (source === 'disabled' ? (
@@ -225,14 +244,16 @@ export function MapScreen() {
           contentContainerStyle={{ gap: 8, paddingHorizontal: 12 }}
         >
           {markers.features.map((marker) => (
-            <Button
+            <AppButton
+              variant="secondary"
               key={marker.properties.id}
-              title={marker.properties.name}
               accessibilityLabel={`Seleccionar estación ${marker.properties.name}`}
               onPress={() =>
                 setSelection({ kind: 'station', id: marker.properties.id })
               }
-            />
+            >
+              {marker.properties.name}
+            </AppButton>
           ))}
         </ScrollView>
       )}

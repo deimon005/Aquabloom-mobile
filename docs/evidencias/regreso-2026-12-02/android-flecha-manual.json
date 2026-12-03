@@ -1,0 +1,11 @@
+{
+  "dataCleared": false,
+  "stabilityProcessAfterManualCheck": "25216",
+  "device": "emulator-5580",
+  "cycles": 2,
+  "serverWrites": false,
+  "method": "Native UI clicks on Profile tab and new header arrow, observed with fresh screenshots",
+  "checkedAtUtc": "2026-12-02T21:32:49.4972325Z",
+  "credentialEntry": false,
+  "observedResult": "Sign-in form with arrow -> Panel general on both attempts"
+}

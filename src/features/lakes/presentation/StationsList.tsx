@@ -64,11 +64,11 @@ const styles = StyleSheet.create({
     padding: tokens.spacing.md,
     gap: tokens.spacing.sm,
     borderRadius: tokens.radius,
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: tokens.colors.primarySoft,
     borderWidth: 1,
     borderColor: tokens.colors.border,
     minHeight: 64,
   },
-  name: { color: tokens.colors.text, fontSize: 18, fontWeight: '600' },
+  name: { color: tokens.colors.heading, fontSize: 18, fontWeight: '600' },
   action: { color: tokens.colors.primary },
 });

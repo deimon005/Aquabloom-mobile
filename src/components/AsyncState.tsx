@@ -17,7 +17,7 @@ export function AsyncState({
     <View
       accessibilityLiveRegion={kind === 'error' ? 'assertive' : 'polite'}
       accessibilityState={{ busy: kind === 'loading' || retrying }}
-      style={styles.container}
+      style={[styles.container, kind === 'error' && styles.error]}
     >
       {kind === 'loading' && (
         <ActivityIndicator
@@ -50,5 +50,13 @@ export function AsyncState({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: tokens.spacing.md },
+  container: {
+    gap: tokens.spacing.md,
+    padding: 18,
+    borderRadius: tokens.radiusSmall,
+    backgroundColor: tokens.colors.surface,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+  },
+  error: { backgroundColor: tokens.colors.errorSoft, borderColor: '#F0D4D4' },
 });

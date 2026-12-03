@@ -1,6 +1,6 @@
 import { OfflineNotice } from '../../offline/presentation/OfflineNotice';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
 import { Screen } from '../../../components/Screen';
 import { AppButton } from '../../../components/AppButton';
@@ -96,14 +96,8 @@ export function EstimatesScreen({
             />
           ) : (
             query.data.items.map((estimate) => (
-              <View
-                key={estimate.id}
-                style={{
-                  gap: tokens.spacing.sm,
-                  paddingVertical: tokens.spacing.md,
-                }}
-              >
-                <Text accessibilityRole="header">
+              <View key={estimate.id} style={styles.card}>
+                <Text accessibilityRole="header" style={styles.heading}>
                   Punto o estación: {estimate.point_id}
                 </Text>
                 <Text>Fecha: {scientificDate(estimate.observed_at)}</Text>
@@ -185,3 +179,16 @@ export function EstimatesScreen({
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    gap: tokens.spacing.sm,
+    padding: tokens.spacing.md,
+    borderRadius: tokens.radius,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+    backgroundColor: tokens.colors.surface,
+    ...tokens.shadow,
+  },
+  heading: { color: tokens.colors.heading, fontSize: 18, fontWeight: '700' },
+});
