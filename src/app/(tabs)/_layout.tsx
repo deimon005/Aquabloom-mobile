@@ -3,8 +3,11 @@ import { tokens } from '../../theme/tokens';
 import { BrandHeader } from '../../components/BrandHeader';
 import { AppIcon, type IconName } from '../../components/AppIcon';
 import { Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TabLayout() {
+  const { bottom } = useSafeAreaInsets();
+
   return (
     <Tabs
       screenOptions={({ route }) => ({
@@ -22,9 +25,10 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: tokens.colors.surface,
           borderTopColor: tokens.colors.border,
-          height: 76,
+          // Custom dimensions override the navigator's inset-aware defaults.
+          height: 76 + bottom,
           paddingTop: 4,
-          paddingBottom: 8,
+          paddingBottom: 8 + bottom,
         },
         // The default icon slot renders two opacity layers that Fabric
         // reparents on focus. Keep one stable icon with the label instead.
