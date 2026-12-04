@@ -1,7 +1,7 @@
 import { ApiError, NetworkError } from '../../../infrastructure/http/http';
 import { catalogCache } from '../../offline/data/catalogCache';
 import { Text } from 'react-native';
-import { render } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useCurrentUser } from '../../auth/application/useCurrentUser';
 import { useEstimates, useScientificJob } from '../application/useScientific';
@@ -213,4 +213,22 @@ it('uses the authorized snapshot if connectivity drops during a request', async 
   await expect(query.mock.calls[0][0].queryFn({})).resolves.toMatchObject({
     source: 'cache',
   });
+});
+
+it('hides stale data and savedAt from useEstimates when a refetch fails with an error', async () => {
+  function Capture() {
+    const result = useEstimates(id, 'live');
+    return (
+      <Text>
+        {`data:${result.data ? 'present' : 'none'} savedAt:${result.savedAt ?? 'none'}`}
+      </Text>
+    );
+  }
+  query.mockReturnValueOnce({
+    data: { data: emptyResponse, source: 'cache', savedAt: 100 },
+    isError: true,
+    error: new ApiError(403, 'restricted'),
+  });
+  await render(<Capture />);
+  expect(screen.getByText('data:none savedAt:none')).toBeTruthy();
 });

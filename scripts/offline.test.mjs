@@ -252,6 +252,54 @@ test('failed cache cleanup disables reads until cleanup succeeds', async (t) => 
   await cache.clear();
   assert.equal(await cache.read('api/user/public', 'detail/1'), null);
 });
+test('a failed authorization eviction disables offline reads instead of exposing the rejected snapshot', async (t) => {
+  const f = fixture(t);
+  let fail = false;
+  const cache = createCatalogCache(async () => ({
+    ...f.adapter,
+    async runAsync(sql, ...params) {
+      if (fail && sql.includes('WHERE scope = ?'))
+        throw new Error('disk error');
+      return f.adapter.runAsync(sql, ...params);
+    },
+  }));
+  await query(cache);
+  fail = true;
+  await assert.rejects(
+    query(cache, {
+      load: async () => {
+        throw { status: 403 };
+      },
+    }),
+    (error) => error.status === 403,
+  );
+  await assert.rejects(query(cache, { offline: true }), OfflineCacheMissError);
+  fail = false;
+  await cache.clear();
+  assert.equal(await cache.read('api/user/public', 'detail/1'), null);
+});
+test('authorization rejection prevents an earlier allowed response from restoring the snapshot', async (t) => {
+  const { cache } = fixture(t);
+  await query(cache);
+  let resolve;
+  const pending = query(cache, {
+    load: () =>
+      new Promise((done) => {
+        resolve = done;
+      }),
+  });
+  await assert.rejects(
+    query(cache, {
+      load: async () => {
+        throw { status: 401 };
+      },
+    }),
+    (error) => error.status === 401,
+  );
+  resolve(value);
+  await assert.rejects(pending, { name: 'AbortError' });
+  await assert.rejects(query(cache, { offline: true }), OfflineCacheMissError);
+});
 test('respects cancellation and does not replace valid data with canceled results', async (t) => {
   const { cache } = fixture(t);
   await query(cache);
