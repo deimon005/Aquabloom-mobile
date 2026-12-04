@@ -6,6 +6,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Session -and $ProductTabs) {
+  throw 'Ejecuta -Session y -ProductTabs por separado. Cada modo requiere su propio APK.'
+}
+
 $package = if ($ProductTabs) { 'com.aquabloom.mobile' } else { 'com.aquabloom.mobile.qa' }
 $dumpPath = '/sdcard/aquabloom-qa-' + [guid]::NewGuid().ToString('N') + '.xml'
 
@@ -85,16 +89,17 @@ function Test-ProductTabBar {
   }
 
   foreach ($tab in $tabs) {
-    $label = Wait-UiNode { $_.package -eq $package -and $_.text -eq $tab.Label }
+    $label = Wait-UiNode { $_.package -eq $package -and $_.text -eq $tab.Label } "etiqueta $($tab.Label)"
     Tap-UiNode $label
     Wait-UiNode {
       $_.package -eq $package -and ($_.text -eq $tab.Screen -or $_.'content-desc' -eq $tab.Screen)
-    } | Out-Null
+    } $tab.Screen | Out-Null
   }
 
-  $back = Wait-UiNode { $_.package -eq $package -and $_.'content-desc' -eq 'Volver atrás' }
+  $back = Wait-UiNode { $_.package -eq $package -and $_.'content-desc' -eq 'Volver atrás' } 'Volver atrás'
   Tap-UiNode $back
-  Wait-UiNode { $_.package -eq $package -and $_.text -eq 'Panel general' } | Out-Null
+  Wait-UiNode { $_.package -eq $package -and $_.text -eq 'Panel general' } 'Panel general' |
+    Out-Null
   [pscustomobject]@{
     navigationMode = $mode
     systemBarTopPx = $systemBar.Top
