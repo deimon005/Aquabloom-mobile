@@ -72,19 +72,30 @@ export function createCatalogCache(
     queue = result.catch(() => undefined);
     return result;
   };
-  const remove = (scope: string, key: string) =>
-    serial(async () => {
-      const value = await db();
-      if (value)
-        await value.runAsync(
-          'DELETE FROM catalog_cache WHERE scope = ? AND cache_key = ?',
-          scope,
-          key,
-        );
+  const remove = (scope: string, key: string) => {
+    // A response started before access was rejected must not restore the entry.
+    generation += 1;
+    return serial(async () => {
+      try {
+        const value = await db();
+        if (value)
+          await value.runAsync(
+            'DELETE FROM catalog_cache WHERE scope = ? AND cache_key = ?',
+            scope,
+            key,
+          );
+      } catch (error) {
+        disabled = true;
+        throw error;
+      }
     });
+  };
   return {
     now,
     version: () => generation,
+    invalidatePending() {
+      generation += 1;
+    },
     clear() {
       generation += 1;
       return serial(async () => {

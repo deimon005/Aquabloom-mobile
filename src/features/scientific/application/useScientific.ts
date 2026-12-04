@@ -66,7 +66,7 @@ export function useEstimates(
       return loadCachedCatalog({
         cache: catalogCache,
         scope: JSON.stringify([
-          env.apiUrl,
+          env.apiUrl ?? '',
           'scientific-estimates-v2',
           user.id,
           includeSatellite ? 'satellite' : 'historical',
@@ -85,10 +85,11 @@ export function useEstimates(
   });
   return {
     ...query,
-    data: query.data?.data,
-    savedAt:
-      query.data?.source === 'cache' ||
-      (query.data?.source === 'network' && connectivity === 'offline')
+    data: query.isError ? undefined : query.data?.data,
+    savedAt: query.isError
+      ? undefined
+      : query.data?.source === 'cache' ||
+          (query.data?.source === 'network' && connectivity === 'offline')
         ? query.data.savedAt
         : undefined,
   };
