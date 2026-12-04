@@ -32,6 +32,9 @@ export function PhotoPreview({
             accessibilityLabel="Vista previa de la fotografía de terreno"
             source={{ uri }}
             resizeMode="contain"
+            onLoad={() => {
+              setFailedUri((previous) => (previous === uri ? null : previous));
+            }}
             onError={() => {
               setFailedUri(uri);
               onUnavailable(uri);

@@ -130,6 +130,7 @@ function ObservationEditor({ lakeId }: { lakeId: string }) {
         setLocal({ context, initial: stored, error: false });
         setDrafts(null);
         setNotice(null);
+        setConfirmDelete(false);
       }
       return stored;
     } finally {
@@ -157,6 +158,7 @@ function ObservationEditor({ lakeId }: { lakeId: string }) {
       if (currentContext.current === context) {
         setDrafts({ context, records });
         setNotice(null);
+        setConfirmDelete(false);
       }
     } catch {
       if (currentContext.current === context)
