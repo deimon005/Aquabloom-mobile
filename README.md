@@ -12,13 +12,13 @@ Archivo de las láminas de **AquaBloom Sur** para revisión y presentación. La 
 
 ## Componentes UML por página
 
-1. **Vista general.** Puertos entre los clientes, el API Gateway, los proxies HTTP, los servicios y su infraestructura. Los puertos de entrada de Satellite y Scientific delegan hacia sus controladores. La llamada a Core se ejecuta dentro del mismo proceso FastAPI.
+1. **Vista general.** Ensamblajes por puerto entre los clientes y el API Gateway, y entre el Gateway y los tres servicios. Los puertos de entrada delegan hacia sus controladores. La llamada a Core se ejecuta dentro del mismo proceso FastAPI. Las flechas discontinuas muestran dependencias entre servicios y con su infraestructura.
 2. **Core Service.** Identidad y acceso, catálogo, ingesta, observaciones, muestras, datasets, biblioteca, informes y adquisición. Se conservan los puertos de entrada públicos e internos y las interfaces requeridas por los adaptadores.
 3. **Satellite Service.** Catálogo de escenas, consulta interna por UUID, observaciones espectrales, validación, autorización y resumen de mediciones. Muestra el cliente de datos y el publicador Redis.
 4. **Scientific Service.** Ejecuciones, entrenamiento, evaluación, artefactos, inferencia, alcance de modelos, predicciones y trazabilidad. Identifica los DTO y las dependencias con Core, Satellite y el almacenamiento.
 5. **Procesamiento y trazabilidad.** Resumen por Redis, registro de trabajos en Core, ejecución en segundo plano en el Scientific independiente, adquisición satelital y linaje de una estimación.
 
-Las cajas blancas muestran los controladores, módulos y adaptadores dentro del límite de cada servicio. El puerto se dibuja como un cuadrado en el borde. El círculo identifica una interfaz provista y el semicírculo una interfaz requerida. La delegación hacia un controlador es una línea continua. La flecha discontinua expresa una dependencia del consumidor hacia el proveedor. [Caja blanca en Visual Paradigm](https://online.visual-paradigm.com/id/diagrams/tutorials/component-diagram-tutorial/) · [Componentes UML en Microsoft Visio](https://support.microsoft.com/es-es/visio/create-a-uml-component-diagram)
+Las cajas blancas muestran los controladores, módulos y adaptadores dentro del límite de cada servicio. El puerto se dibuja como un cuadrado en el borde. El círculo identifica una interfaz provista y el semicírculo una interfaz requerida. El ensamblaje une el semicírculo requerido con el círculo provisto. La delegación hacia un controlador es una línea continua. La flecha discontinua expresa una dependencia del consumidor hacia el proveedor. [Tutorial de componentes de Visual Paradigm](https://online.visual-paradigm.com/diagrams/tutorials/component-diagram-tutorial/) · [Conectores de delegación en Visual Paradigm](https://knowhow.visual-paradigm.com/diagramming/delegation-connector/) · [Componentes UML en Microsoft Visio](https://support.microsoft.com/es-es/visio/create-a-uml-component-diagram)
 
 ## Arquitectura de software por página
 
@@ -62,7 +62,7 @@ git clone --single-branch --branch docs/diagramas-aquabloom https://github.com/d
 
 | Archivo                                      | SHA-256                                                            |
 | -------------------------------------------- | ------------------------------------------------------------------ |
-| `AquaBloom-Sur-Componentes-UML-Laminas.pdf`  | `1b33a98572009e1b2688028aa4223b841761257a4791fbf11cf775a698d1796d` |
+| `AquaBloom-Sur-Componentes-UML-Laminas.pdf`  | `b51309c3dc6d6903a194ad8f45e0161ccd92e687720ee28b758db313a9a8bd3d` |
 | `AquaBloom-Sur-Arquitectura-Laminas.pdf`     | `ba31b211153acbc1134691dd2280400cddaee32de38bb9b824a8eb4d4485e9da` |
 | `AquaBloom-Sur-Entidad-Relacion-Laminas.pdf` | `b687706f7ab85bdfd81e1b96f01cc1deb84476f3316aac3cedfd38369d4a2f28` |
 
