@@ -20,8 +20,11 @@ function Invoke-DeviceShell {
 }
 
 function Get-UiNodes {
-  $dump = Invoke-DeviceShell uiautomator dump $dumpPath
-  if ($dump -notmatch 'dumped to') { return @() }
+  $dump = (& $Adb -s $Serial shell uiautomator dump $dumpPath 2>&1) -join "`n"
+  if ($LASTEXITCODE -ne 0 -or $dump -notmatch 'dumped to:') {
+    Write-Verbose "La jerarquía de Android todavía no está disponible: $dump"
+    return
+  }
   [xml] $xml = (Invoke-DeviceShell cat $dumpPath) -join ""
   return $xml.SelectNodes('//node')
 }
