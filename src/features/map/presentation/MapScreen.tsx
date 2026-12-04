@@ -92,6 +92,7 @@ export function MapScreen() {
           <AsyncState
             kind="error"
             message={catalogError(lakes.error, 'los lagos del mapa')}
+            retrying={lakes.isFetching}
             onRetry={() => lakes.refetch()}
           />
         ) : (
@@ -154,6 +155,7 @@ export function MapScreen() {
             <AsyncState
               kind="error"
               message={catalogError(detail.error, 'el polígono')}
+              retrying={detail.isFetching}
               onRetry={() => detail.refetch()}
             />
           ) : !feature ? (
@@ -171,6 +173,7 @@ export function MapScreen() {
             <AsyncState
               kind="error"
               message={catalogError(stations.error, 'las estaciones')}
+              retrying={stations.isFetching}
               onRetry={() => stations.refetch()}
             />
           ) : (
@@ -213,6 +216,7 @@ export function MapScreen() {
             <AsyncState
               kind="error"
               message="No pudimos consultar las estimaciones de este lago."
+              retrying={estimates.isFetching}
               onRetry={() => estimates.refetch()}
             />
           ) : !estimates.data?.items.length ? (

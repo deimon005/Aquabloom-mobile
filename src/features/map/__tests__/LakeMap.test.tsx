@@ -319,3 +319,107 @@ it('renders a distinct captured marker style, refits bounds when location update
     jest.useRealTimers();
   }
 });
+
+it('preserves the selected lake polygon, bounds, stations, and capture across degradation and repeated retries (AQU-334)', async () => {
+  jest.useFakeTimers();
+  try {
+    const feature = {
+      type: 'Feature' as const,
+      properties: { id: 'lake-1', name: 'Panguipulli' },
+      geometry: {
+        type: 'Polygon' as const,
+        coordinates: [
+          [
+            [-72.42, -39.72],
+            [-72.18, -39.72],
+            [-72.18, -39.58],
+            [-72.42, -39.58],
+            [-72.42, -39.72],
+          ],
+        ],
+      },
+    };
+    const stations = {
+      type: 'FeatureCollection' as const,
+      features: [
+        {
+          type: 'Feature' as const,
+          id: 'station-1',
+          properties: { id: 'station-1', name: 'Bahía' },
+          geometry: { type: 'Point' as const, coordinates: [-72.3, -39.65] },
+        },
+      ],
+    };
+
+    await render(
+      <LakeMap
+        feature={feature}
+        stations={stations}
+        observationLocation={{ longitude: -72.5, latitude: -39.8 }}
+      />,
+    );
+    await fireEvent(screen.getByTestId('lake-map-container'), 'layout', {
+      nativeEvent: { layout: { width: 411, height: 398 } },
+    });
+
+    await fireEvent(screen.getByTestId('lake-map'), 'onDidFailLoadingMap');
+    expect(screen.getByTestId('lake-map-status')).toBeTruthy();
+    expect(
+      screen.getByText('No se pudo cargar el mapa. Comprueba tu conexión.'),
+    ).toBeTruthy();
+    expect(screen.getByTestId('map-camera').props.bounds).toEqual([
+      -72.5, -39.8, -72.18, -39.58,
+    ]);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(screen.getByText('Cargando mapa…')).toBeTruthy();
+    await fireEvent(screen.getByTestId('lake-map'), 'onDidFailLoadingMap');
+    expect(
+      screen.getByText('No se pudo cargar el mapa. Comprueba tu conexión.'),
+    ).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+    await fireEvent(screen.getByTestId('lake-map'), 'onDidFinishLoadingMap');
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+
+    expect(screen.queryByTestId('lake-map-status')).toBeNull();
+    expect(screen.getByTestId('map-camera').props.bounds).toEqual([
+      -72.5, -39.8, -72.18, -39.58,
+    ]);
+    expect(mockFitBounds).toHaveBeenCalledTimes(1);
+    expect(mockFitBounds).toHaveBeenLastCalledWith(
+      [-72.5, -39.8, -72.18, -39.58],
+      {
+        padding: { top: 40, right: 40, bottom: 40, left: 40 },
+        duration: 300,
+        easing: 'ease',
+      },
+    );
+    const sources = screen.getAllByTestId('map-source');
+    expect(
+      sources.find((source) => source.props.id === 'selected-lake')?.props.data,
+    ).toEqual(feature);
+    expect(
+      sources.find((source) => source.props.id === 'stations')?.props.data,
+    ).toEqual(stations);
+    expect(
+      sources.find((source) => source.props.id === 'captured-location')?.props
+        .data.geometry.coordinates,
+    ).toEqual([-72.5, -39.8]);
+
+    // Also verify mid-session degradation after an initial successful load.
+    await fireEvent(screen.getByTestId('lake-map'), 'onDidFailLoadingMap');
+    expect(screen.getByTestId('lake-map-status')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+    await fireEvent(screen.getByTestId('lake-map'), 'onDidFinishLoadingMap');
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+    expect(screen.queryByTestId('lake-map-status')).toBeNull();
+    expect(mockFitBounds).toHaveBeenCalledTimes(2);
+  } finally {
+    jest.useRealTimers();
+  }
+});
