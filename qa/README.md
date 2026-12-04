@@ -69,7 +69,15 @@ adb -s emulator-5554 install -r C:\ruta\aquabloom-qa.apk
 pwsh -File qa/android-smoke.ps1 -Adb adb -Serial emulator-5554
 ```
 
-El modo predeterminado del script abre el paquete de QA. Para cubrir interacción táctil,
+Elige un recorrido por ejecución según el APK instalado.
+
+| Opción         | Paquete Android           | Qué comprueba                                     |
+| -------------- | ------------------------- | ------------------------------------------------- |
+| Sin opción     | `com.aquabloom.mobile.qa` | Catálogo y datos sintéticos                       |
+| `-Session`     | `com.aquabloom.mobile.qa` | Inicio, restauración y cierre de sesión sintética |
+| `-ProductTabs` | `com.aquabloom.mobile`    | Área segura y toque de etiquetas de producto      |
+
+Para cubrir interacción táctil,
 TalkBack, texto al 150 % y 200 %, Ajustes, cámara, ubicación y reapertura del
 borrador sin red, sigue la [guía Android](../docs/sprint3-guia-android-franco.md)
 y contrasta con la [evidencia registrada](../docs/sprint3-evidencia-android-franco.md).
