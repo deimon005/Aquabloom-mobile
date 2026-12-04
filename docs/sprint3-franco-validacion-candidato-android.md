@@ -37,6 +37,12 @@ separación de cada control respecto de la barra del sistema. Ante un
 bloqueo de System UI, registrar el incidente y repetir en un emulador
 estable. Restaurar la fuente, los permisos y la red al terminar.
 
+Con el paquete `android-qa` instalado y verificado, ejecutar
+`./qa/android-smoke.ps1 -Adb adb -Serial $serial -RequireCatalogRetry`.
+La salida JSON registra si apareció **Reintentar**, el lago visible
+después de pulsarlo y los PID que verifican la recuperación en el mismo
+proceso.
+
 ## Casos por tarjeta
 
 Registrar `Aprobado`, `Falló` o `Bloqueado` por perfil y citar la
