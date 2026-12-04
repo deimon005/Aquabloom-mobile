@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { LakeMap } from '../presentation/LakeMap';
 
 const mockFitBounds = jest.fn();
+const mockEaseTo = jest.fn();
 
 jest.mock('@maplibre/maplibre-react-native', () => {
   const React = jest.requireActual('react');
@@ -10,7 +11,10 @@ jest.mock('@maplibre/maplibre-react-native', () => {
   return {
     Map: View,
     Camera: ({ ref, ...props }: { ref?: Ref<unknown> }) => {
-      React.useImperativeHandle(ref, () => ({ fitBounds: mockFitBounds }));
+      React.useImperativeHandle(ref, () => ({
+        fitBounds: mockFitBounds,
+        easeTo: mockEaseTo,
+      }));
       return <View testID="map-camera" {...props} />;
     },
     GeoJSONSource: (props: object) => <View testID="map-source" {...props} />,
@@ -20,6 +24,7 @@ jest.mock('@maplibre/maplibre-react-native', () => {
 
 beforeEach(() => {
   mockFitBounds.mockClear();
+  mockEaseTo.mockClear();
 });
 
 it('selects only a marker that belongs to the displayed estimate collection', async () => {
@@ -172,6 +177,141 @@ it('re-fits polygon bounds when the map container resizes for an open or closed 
     expect(mockFitBounds).toHaveBeenCalledTimes(2);
     expect(mockFitBounds).toHaveBeenLastCalledWith(expectedBounds, {
       padding: { top: 40, right: 40, bottom: 40, left: 40 },
+      duration: 300,
+      easing: 'ease',
+    });
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('renders a distinct captured marker style, refits bounds when location updates, and centers when polygon is missing (AQU-333)', async () => {
+  jest.useFakeTimers();
+  try {
+    const feature = {
+      type: 'Feature' as const,
+      properties: { id: 'lake-1', name: 'Panguipulli' },
+      geometry: {
+        type: 'Polygon' as const,
+        coordinates: [
+          [
+            [-72.42, -39.72],
+            [-72.18, -39.72],
+            [-72.18, -39.58],
+            [-72.42, -39.58],
+            [-72.42, -39.72],
+          ],
+        ],
+      },
+    };
+    const view = await render(
+      <LakeMap
+        feature={feature}
+        stations={{ type: 'FeatureCollection', features: [] }}
+        estimates={{ type: 'FeatureCollection', features: [] }}
+        observationLocation={{ longitude: -72.33, latitude: -39.64 }}
+      />,
+    );
+
+    const layers = screen.getAllByTestId('map-layer');
+    const lakeFill = layers.find((layer) => layer.props.id === 'lake-fill');
+    const lakeOutline = layers.find(
+      (layer) => layer.props.id === 'lake-outline',
+    );
+    const station = layers.find(
+      (layer) => layer.props.id === 'station-markers',
+    );
+    const estimate = layers.find(
+      (layer) => layer.props.id === 'estimate-markers',
+    );
+    const captured = layers.find(
+      (layer) => layer.props.id === 'captured-location-marker',
+    );
+
+    expect(captured?.props.paint['circle-color']).toBe('#2656C7');
+    expect(captured?.props.paint['circle-color']).not.toBe(
+      station?.props.paint['circle-color'],
+    );
+    expect(captured?.props.paint['circle-color']).not.toBe(
+      estimate?.props.paint['circle-color'],
+    );
+    expect(captured?.props.paint['circle-color']).not.toBe(
+      lakeOutline?.props.paint['line-color'],
+    );
+    expect(lakeFill?.props.paint['fill-color']).toBe('#006879');
+    expect(screen.getByTestId('map-camera').props.bounds).toEqual([
+      -72.42, -39.72, -72.18, -39.58,
+    ]);
+
+    await fireEvent(screen.getByTestId('lake-map-container'), 'layout', {
+      nativeEvent: { layout: { width: 345, height: 240 } },
+    });
+    await fireEvent(screen.getByTestId('lake-map'), 'onDidFinishLoadingMap');
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+    expect(mockFitBounds).toHaveBeenLastCalledWith(
+      [-72.42, -39.72, -72.18, -39.58],
+      {
+        padding: { top: 28, right: 34, bottom: 28, left: 34 },
+        duration: 300,
+        easing: 'ease',
+      },
+    );
+
+    await view.rerender(
+      <LakeMap
+        feature={feature}
+        observationLocation={{ longitude: -72.55, latitude: -39.81 }}
+      />,
+    );
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+    expect(screen.getByTestId('map-camera').props.bounds).toEqual([
+      -72.55, -39.81, -72.18, -39.58,
+    ]);
+    expect(mockFitBounds).toHaveBeenLastCalledWith(
+      [-72.55, -39.81, -72.18, -39.58],
+      {
+        padding: { top: 28, right: 34, bottom: 28, left: 34 },
+        duration: 300,
+        easing: 'ease',
+      },
+    );
+
+    await view.rerender(
+      <LakeMap
+        feature={feature}
+        observationLocation={{ longitude: Number.NaN, latitude: -39.64 }}
+      />,
+    );
+    expect(screen.getByTestId('map-camera').props.bounds).toEqual([
+      -72.42, -39.72, -72.18, -39.58,
+    ]);
+    expect(
+      screen
+        .getAllByTestId('map-source')
+        .find((source) => source.props.id === 'captured-location'),
+    ).toBeUndefined();
+
+    await view.rerender(
+      <LakeMap
+        feature={null}
+        observationLocation={{ longitude: -72.33, latitude: -39.64 }}
+      />,
+    );
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+    expect(screen.getByTestId('map-camera').props.bounds).toBeUndefined();
+    expect(screen.getByTestId('map-camera').props.center).toEqual([
+      -72.33, -39.64,
+    ]);
+    expect(mockEaseTo).toHaveBeenLastCalledWith({
+      center: [-72.33, -39.64],
+      zoom: 13,
+      padding: { top: 28, right: 34, bottom: 28, left: 34 },
       duration: 300,
       easing: 'ease',
     });

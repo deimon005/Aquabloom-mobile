@@ -67,6 +67,20 @@ it('reproduces recovery after three catalog failures and rejects unrelated traff
   expect(
     (await androidQaFetch('https://other.aquabloom.invalid/lakes')).status,
   ).toBe(404);
+
+  const detail = await androidQaFetch(
+    'https://api.aquabloom.invalid/lakes/11111111-1111-4111-8111-111111111111',
+  );
+  expect(detail.status).toBe(200);
+  const detailBody = await detail.json();
+  expect(detailBody).toMatchObject({
+    id: '11111111-1111-4111-8111-111111111111',
+    geom: {
+      type: 'Polygon',
+    },
+  });
+  expect(Array.isArray(detailBody.geom.coordinates)).toBe(true);
+  expect(detailBody.geom.coordinates[0]).toHaveLength(5);
 });
 
 it('accepts the standard smoke account for password and refresh grants', async () => {

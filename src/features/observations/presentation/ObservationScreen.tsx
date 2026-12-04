@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'expo-router';
 import { Text, View } from 'react-native';
 import { AppButton } from '../../../components/AppButton';
@@ -66,6 +66,10 @@ function ObservationEditor({ lakeId }: { lakeId: string }) {
   const id = useRef<string | null>(null);
   const context = JSON.stringify([apiScope, user?.id, lakeId]);
   const liveLakeName = lake.data?.name.trim() || null;
+  const selectedLakeFeature = useMemo(
+    () => (lake.data ? lakeFeature(lake.data) : null),
+    [lake.data],
+  );
   // This editor is keyed by account, API and lake. Retain the last verified
   // name so a transient refetch cannot unmount an active form.
   if (liveLakeName && liveLakeName !== knownLakeName) {
@@ -277,7 +281,7 @@ function ObservationEditor({ lakeId }: { lakeId: string }) {
             key={`${context}:${editor}`}
             lakeId={lakeId}
             lakeName={lakeName ?? 'Nombre no disponible sin conexión'}
-            lakeFeature={lake.data ? lakeFeature(lake.data) : null}
+            lakeFeature={selectedLakeFeature}
             initial={local.initial}
             durability={observationStore.durability}
             onSave={save}
