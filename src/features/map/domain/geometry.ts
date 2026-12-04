@@ -102,6 +102,15 @@ export function lakeFeature(lake: LakeDetail): LakeFeature | null {
   };
 }
 
+export const LAKE_MAP_CAMERA_PADDING = {
+  top: 40,
+  bottom: 40,
+  left: 40,
+  right: 40,
+} as const;
+
+export const LAKE_MAP_CAMERA_DURATION_MS = 500;
+
 export function lakeBounds(
   feature: LakeFeature,
 ): [number, number, number, number] {
@@ -122,4 +131,19 @@ export function lakeBounds(
         north = Math.max(north, lat);
       }
   return [west, south, east, north];
+}
+
+export function lakeCameraBounds(
+  feature: LakeFeature | null,
+  observationLocation?: { latitude: number; longitude: number } | null,
+): [number, number, number, number] | undefined {
+  if (!feature) return undefined;
+  const [west, south, east, north] = lakeBounds(feature);
+  if (!observationLocation) return [west, south, east, north];
+  return [
+    Math.min(west, observationLocation.longitude),
+    Math.min(south, observationLocation.latitude),
+    Math.max(east, observationLocation.longitude),
+    Math.max(north, observationLocation.latitude),
+  ];
 }
