@@ -11,6 +11,12 @@ import { useCurrentUser } from '../../auth/application/useCurrentUser';
 import { useEstimates } from '../../scientific/application/useScientific';
 import { scientificSource } from '../../scientific/application/scientificSource';
 import { OfflineNotice } from '../../offline/presentation/OfflineNotice';
+import { OfflineCacheMissError } from '../../offline/data/cache';
+import { ApiError } from '../../../infrastructure/http/http';
+import {
+  canRetryScientific,
+  scientificError,
+} from '../../scientific/presentation/scientificPresentation';
 import { catalogError } from '../../lakes/presentation/catalogError';
 import { LakeMap } from './LakeMap';
 import {
@@ -215,9 +221,18 @@ export function MapScreen() {
           ) : estimates.isError ? (
             <AsyncState
               kind="error"
-              message="No pudimos consultar las estimaciones de este lago."
+              message={
+                estimates.error instanceof ApiError ||
+                estimates.error instanceof OfflineCacheMissError
+                  ? scientificError(estimates.error)
+                  : 'No pudimos consultar las estimaciones de este lago.'
+              }
               retrying={estimates.isFetching}
-              onRetry={() => estimates.refetch()}
+              onRetry={
+                canRetryScientific(estimates.error)
+                  ? () => estimates.refetch()
+                  : undefined
+              }
             />
           ) : !estimates.data?.items.length ? (
             <AsyncState
@@ -236,6 +251,7 @@ export function MapScreen() {
             </Text>
           ))}
         {source === 'live' &&
+          user &&
           !estimates.isError &&
           estimates.savedAt !== undefined && (
             <OfflineNotice savedAt={estimates.savedAt} />

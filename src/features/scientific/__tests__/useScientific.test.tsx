@@ -434,6 +434,15 @@ it('gates live job polling, reconnect, window focus, and initial mount fetch on 
       },
     }),
   ).toBe(false);
+  expect(
+    focusedOptions.refetchOnWindowFocus({
+      state: {
+        status: 'error',
+        data: { status: 'running' },
+        dataUpdateCount: 1,
+      },
+    }),
+  ).toBe(false);
 
   mockGetQueryState.mockReturnValue({
     status: 'success',

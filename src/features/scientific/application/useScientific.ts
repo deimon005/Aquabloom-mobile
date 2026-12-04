@@ -168,7 +168,8 @@ export function useScientificJob(
     retry: false,
     refetchOnWindowFocus: (query) => {
       if (source !== 'live' || !isFocused) return false;
-      return query.state.data &&
+      return query.state.status !== 'error' &&
+        query.state.data &&
         isActiveScientificJobStatus(query.state.data.status) &&
         query.state.dataUpdateCount < SCIENTIFIC_JOB_MAX_POLL_UPDATES
         ? 'always'
