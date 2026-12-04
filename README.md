@@ -16,9 +16,9 @@ Archivo de las láminas de **AquaBloom Sur** para revisión y presentación. La 
 2. **Core Service.** Identidad y acceso, catálogo, ingesta, observaciones, muestras, gobierno de datasets, biblioteca, informes y adquisición. Incluye los contratos públicos e internos y los adaptadores de SQL, archivos y Copernicus.
 3. **Satellite Service.** Catálogo de escenas, consulta interna por UUID, observaciones espectrales, validación, autorización y resumen de mediciones. Muestra el cliente de datos y el publicador Redis.
 4. **Scientific Service.** Ejecuciones, entrenamiento, evaluación, artefactos, inferencia, alcance de modelos, predicciones y trazabilidad. Identifica los DTO y las dependencias con Core, Satellite y el almacenamiento.
-5. **Procesamiento y trazabilidad.** Recorridos del resumen por Redis, del trabajo científico en segundo plano, de la adquisición satelital por Core y del linaje de una estimación.
+5. **Procesamiento y trazabilidad.** Resumen por Redis, registro de trabajos en Core, ejecución en segundo plano en el Scientific independiente, adquisición satelital y linaje de una estimación.
 
-El cuadrado indica un puerto de un componente. El círculo identifica una interfaz provista y el símbolo abierto una interfaz requerida. La flecha continua indica una ruta o delegación. La flecha discontinua apunta desde el consumidor hacia el proveedor.
+Las cajas blancas muestran los controladores, módulos y adaptadores dentro del límite de cada servicio. El puerto se dibuja como un cuadrado en el borde. El círculo identifica una interfaz provista y el semicírculo una interfaz requerida. La delegación hacia un controlador es una línea continua. La flecha discontinua expresa una dependencia del consumidor hacia el proveedor. [Caja blanca en Visual Paradigm](https://online.visual-paradigm.com/id/diagrams/tutorials/component-diagram-tutorial/) · [Componentes UML en Microsoft Visio](https://support.microsoft.com/es-es/visio/create-a-uml-component-diagram)
 
 ## Arquitectura de software por página
 
@@ -27,7 +27,9 @@ El cuadrado indica un puerto de un componente. El círculo identifica una interf
 
 El HTTPS público usa el puerto `443`. Compose publica la web con `3000 → 5173`, el Gateway con `5000 → 8000` y los servicios Core, Satellite y Scientific con `8001`, `8002` y `8003`, respectivamente. Redis escucha en `6379` dentro de la red de Compose. Kubero configura Nginx para la web en `8080` y Uvicorn para la API con `PORT`, cuyo valor por defecto es `8000`.
 
-Las láminas identifican **PostgreSQL** como motor de persistencia. Core usa SQL directo a través de `DATABASE_URL` y guarda archivos en el volumen `STORAGE_ROOT`. En la revisión de código indicada, Satellite y Scientific independientes acceden a su PostgreSQL gestionado mediante Supabase Data API. Supabase Storage corresponde a los artefactos de modelos y Supabase Auth a la consulta condicional de claves JWKS en los servicios independientes. [Migración de Core a PostgreSQL](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/CONTEXTO_MIGRACION_POSTGRES.md)
+Core accede a **PostgreSQL** mediante `DATABASE_URL`. Los archivos de biblioteca se guardan como `bytea` en `library.files.content`. Core usa `STORAGE_ROOT` para archivos de ingesta y artefactos de ejecuciones. Satellite y Scientific independientes usan acceso a PostgreSQL mediante Supabase Data API. Supabase Storage corresponde a los artefactos de modelos de Scientific y Supabase Auth a la consulta condicional de claves JWKS en los servicios independientes. [Migración de Core a PostgreSQL](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/CONTEXTO_MIGRACION_POSTGRES.md)
+
+La vista lógica indica qué llamadas se resuelven dentro del proceso del Gateway. La lámina de despliegue muestra instancias y puertos de Compose, el worker de staging y la entrada pública de Kubero. Cada vista usa una leyenda breve para sus propias conexiones. [Criterios de diagramación de Microsoft](https://learn.microsoft.com/azure/well-architected/architect-role/design-diagrams)
 
 ## Entidad–relación por página
 
@@ -39,14 +41,14 @@ Las láminas identifican **PostgreSQL** como motor de persistencia. Core usa SQL
 6. **Escenas y adquisición satelital.** Escenas, observaciones espectrales, trabajos de adquisición y resultados.
 7. **Trabajos, modelos e informes.** Trabajos científicos, artefactos, modelos, estimaciones e informes.
 
-Cada entidad muestra las claves y una selección de atributos con su tipo. Cada relación usa una FK declarada en el esquema y expresa su cardinalidad a partir de la nulabilidad y las restricciones de unicidad. El PDF se generó a partir del DDL versionado en `831e2cb`. [Esquema PostgreSQL de referencia](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/apps/api/tests/schema_pg_real.sql)
+Cada entidad muestra las claves y una selección de atributos con su tipo. La pata de cuervo y las etiquetas numéricas indican la cardinalidad de cada FK a partir de la nulabilidad y las restricciones de unicidad. El PDF se generó a partir del DDL versionado en `831e2cb`. [Esquema PostgreSQL de referencia](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/apps/api/tests/schema_pg_real.sql)
 
 ## Revisión y alcance
 
 - **Código de referencia.** Las láminas se contrastaron con `831e2cb` del repositorio Web/API. La rama actual las conserva junto al trabajo móvil. [Código de AquaBloom Sur](https://github.com/AquaBloomSur2do/aquabloom-sur/tree/831e2cbfb6320eb0287b7ff4bb551d51fc91e206)
 - **Configuración de despliegue.** Se usaron el Compose base, el override de staging y los workflows que construyen las imágenes públicas. [Compose base](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/compose.yaml) · [Compose de staging](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/compose.staging.yaml)
-- **Procesamiento.** `scientific:tasks` transporta resúmenes de mediciones al worker de staging. Las ejecuciones científicas usan `BackgroundTasks` de FastAPI. La adquisición satelital de Core usa trabajos persistidos en PostgreSQL. [Worker científico y alcance de Redis](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/docs/scientific-worker.md)
-- **Comprobación pública del 3 de diciembre de 2026.** `GET /healthz` de la web respondió HTTP 200 y `GET /api/v1/version` de la API respondió HTTP 200 con `831e2cb`. La evidencia de despliegue de esta edición se limita a esas dos entradas públicas.
+- **Procesamiento.** `scientific:tasks` transporta resúmenes al worker de staging. Core registra ejecuciones en `scientific.jobs`. El Scientific independiente ejecuta sus trabajos mediante `BackgroundTasks`. La adquisición satelital usa su propia cola PostgreSQL y un proceso separado. [Worker de resúmenes y alcance de Redis](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/docs/scientific-worker.md)
+- **Comprobación pública del 4 de diciembre de 2026 a las 07:39 de Chile.** La web y la API pública devolvieron HTTP 200 y la API informó `831e2cb`. PostgreSQL figuró `ok`. La salud agregada figuró `degraded` y los proxies de Satellite y Scientific devolvieron HTTP 503. [Salud agregada de la API](https://api-aquabloom-sur.inf.uct.cl/api/v1/health/dependencies)
 
 ## Abrir o descargar
 
@@ -60,9 +62,9 @@ git clone --single-branch --branch docs/diagramas-aquabloom https://github.com/d
 
 | Archivo                                      | SHA-256                                                            |
 | -------------------------------------------- | ------------------------------------------------------------------ |
-| `AquaBloom-Sur-Componentes-UML-Laminas.pdf`  | `c021432229adaf304bad1e4d867b47e7bd21d93386cf0a1c888d86559928fe2e` |
-| `AquaBloom-Sur-Arquitectura-Laminas.pdf`     | `ba61850eef6d43ab92d43637b8b29eba555a3d75bb11f4abde1fea6e56cc5f4c` |
-| `AquaBloom-Sur-Entidad-Relacion-Laminas.pdf` | `a00da71205a361c3318daeaa87a9e72205271b0d4cddababbd9695fa66b3e6ea` |
+| `AquaBloom-Sur-Componentes-UML-Laminas.pdf`  | `076fad6d24d8b3e02378a939b6baa4aa4f8e10eda22d557b7813e806588cf52c` |
+| `AquaBloom-Sur-Arquitectura-Laminas.pdf`     | `84140f57ec5249f21d1958b4fa6fdcc90f82b0738854a40347e482d109b19555` |
+| `AquaBloom-Sur-Entidad-Relacion-Laminas.pdf` | `ec31edda7775f80f8e681b7e4aa141e7600e9f29bb8f96c60bba8e02bf061c00` |
 
 En PowerShell, ejecutar desde la raíz de la rama para comprobar las sumas de los PDF descargados.
 
