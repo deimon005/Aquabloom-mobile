@@ -70,5 +70,5 @@ de producto requiere su APK y su ambiente.
 | AQU-356 | Registrar decisión y evidencia por tarjeta en la [matriz](./sprint3-franco-matriz.md), distinguiendo producto, QA controlada, pruebas automatizadas y antecedentes históricos.                                    |
 
 La [evidencia del Sprint 3](./sprint3-evidencia-android-franco.md) documenta
-los mismos flujos sobre APK archivados. Las pruebas Jest, Playwright y
-smoke HTTP figuran en la sección de cobertura automatizada de la matriz.
+los mismos flujos sobre APK archivados. Las pruebas Jest, SQLite y smoke
+HTTP figuran en la sección de cobertura automatizada de la matriz.

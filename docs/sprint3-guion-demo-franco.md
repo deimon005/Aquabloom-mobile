@@ -28,10 +28,10 @@ estimación de clorofila-a por sí sola es insuficiente para evaluar
 toxicidad o potabilidad.
 
 Si el catálogo real falla, mostrar el error y el reintento desde el
-preview. Continuar con el APK de QA preparado para conservar el recorrido
-de permisos, TalkBack y SQLite. Los recorridos web automatizados cubren
-la ficha, el borrador en almacenamiento de sesión y la consulta científica
-con datos de prueba.
+preview. Continuar con el APK de QA preparado para mostrar la ficha
+sintética, los permisos Android, TalkBack y la reapertura de un borrador
+local. Identificar el perfil y el archivo instalado al inicio de cada
+recorrido.
 
 Para guiar el montaje y recuperar un borrador, usar la
 [guía de instalación y recuperación](./sprint3-guia-android-franco.md).

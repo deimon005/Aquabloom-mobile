@@ -44,24 +44,24 @@ correcciones de esta rama. El registro de Linear del equipo a las 01:45
 mostraba las 16 tarjetas en **Done**. Ese estado corresponde a la captura
 de esa hora.
 
-| Tarjeta | Cobertura local, web, documental o evidencia histórica                                                                                                                                                                                                                               |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| AQU-317 | `CatalogScreen.test.tsx` cubre carga, error y vacíos general y filtrado. Se verifica recuperación de la lista en `catalog-recovery.spec.ts`.                                                                                                                                         |
-| AQU-318 | `catalog-recovery.spec.ts` comprueba tres 503 consecutivos antes del reintento manual y apertura de la ficha.                                                                                                                                                                        |
-| AQU-319 | Los parsers de catálogo aceptaron la ficha real de Lago Panguipulli y sus cuatro estaciones. `detailFlow.test.tsx` y el escenario web de catálogo ejercitan los estados de estaciones en datos de prueba.                                                                            |
-| AQU-320 | Las pruebas web ejecutan reglas WCAG A/AA en inicio de sesión y catálogo. La escala de 150 % y la lectura con TalkBack están documentadas en la evidencia nativa del Sprint 3.                                                                                                       |
-| AQU-329 | `captureFlow.test.tsx` comprueba denegación, conservación de los campos y reintento. El diálogo del sistema está en la evidencia nativa.                                                                                                                                             |
-| AQU-330 | `captureFlow.test.tsx` cubre el retorno desde Ajustes y exige una acción explícita antes de capturar ubicación. La evidencia Android registra el flujo con posición simulada.                                                                                                        |
-| AQU-331 | `observations.spec.ts`, `offlineFlow.test.tsx` y `scripts/observation-store.test.mjs` cubren guardado local, reconexión y almacenamiento. Se añadieron regresiones por fallo simultáneo de catálogo y lectura local, y por geometrías con anillos vacíos que interrumpían el editor. |
-| AQU-332 | `ObservationForm.test.tsx` y `captureFlow.test.tsx` comprueban validación y separación de errores del formulario. El anuncio de TalkBack, el paso a Nota y la reapertura constan en la evidencia Android.                                                                            |
-| AQU-341 | `scientificScreens.test.tsx` y `scientific.spec.ts` comprueban unidad, fecha UTC, procedencia y ausencias en la presentación científica.                                                                                                                                             |
-| AQU-342 | `scientificScreens.test.tsx` cubre vacío, coordenadas ausentes, 503 y 403. La ficha conserva la información disponible aunque el punto quede fuera del mapa.                                                                                                                         |
-| AQU-343 | `scientific.spec.ts` y `scientificSource.test.ts` distinguen el Gateway del ejemplo local. La demostración indica origen sintético y condición experimental.                                                                                                                         |
-| AQU-344 | `scientific.spec.ts` ejerce navegación por teclado y ejecuta axe en el trabajo de demostración con aviso sin conexión. La evidencia nativa documenta el foco de TalkBack en lista, ficha, trabajo y aviso sin conexión.                                                              |
-| AQU-353 | Se revisaron los flujos automatizados de permisos, formulario y persistencia. Las pruebas de fuente ampliada y TalkBack del Sprint 3 corresponden al APK archivado.                                                                                                                  |
-| AQU-354 | Se actualizó el [guion](./sprint3-guion-demo-franco.md) con recorridos distintos para el Gateway institucional y el catálogo sintético de Android QA.                                                                                                                                |
-| AQU-355 | Se actualizó la [guía](./sprint3-guia-android-franco.md) para identificar perfil, commit, SHA-256 y paquete, reproducir el reintento y verificar el borrador tras detener el proceso.                                                                                                |
-| AQU-356 | Esta auditoría registra evidencia por tarjeta y el alcance de cada entorno.                                                                                                                                                                                                          |
+| Tarjeta | Cobertura local, documental y evidencia histórica                                                                                                                                                                                          |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| AQU-317 | `CatalogScreen.test.tsx` cubre carga, error y vacíos general y filtrado.                                                                                                                                                                   |
+| AQU-318 | `catalogRecovery.test.ts` verifica dos reintentos acotados ante HTTP 503. La recuperación en Android se comprueba con el caso nativo de la sección de aceptación.                                                                          |
+| AQU-319 | Los parsers aceptaron Lago Panguipulli y sus cuatro estaciones del Gateway. `detailFlow.test.tsx` cubre lista vacía y error de estaciones por separado.                                                                                    |
+| AQU-320 | La escala al 150 % y la lectura con TalkBack corresponden al registro nativo archivado del Sprint 3.                                                                                                                                       |
+| AQU-329 | `captureFlow.test.tsx` comprueba denegación, conservación de los campos y reintento. El diálogo del sistema está en la evidencia nativa.                                                                                                   |
+| AQU-330 | `captureFlow.test.tsx` cubre el retorno desde Ajustes y exige una acción explícita antes de capturar ubicación. La evidencia Android registra el flujo con posición simulada.                                                              |
+| AQU-331 | `ObservationScreen.test.tsx`, `offlineFlow.test.tsx` y `observation-store.test.mjs` cubren recuperación local, reconexión y SQLite. Se añadieron regresiones por fallo de lectura local con el catálogo indisponible y por anillos vacíos. |
+| AQU-332 | `ObservationForm.test.tsx` y `captureFlow.test.tsx` comprueban validación y separación de errores del formulario. El anuncio de TalkBack, el paso a Nota y la reapertura constan en la evidencia Android.                                  |
+| AQU-341 | `scientificScreens.test.tsx` comprueba punto, valor, unidad, fecha UTC y procedencia disponible o ausente.                                                                                                                                 |
+| AQU-342 | `scientificScreens.test.tsx` cubre vacío, coordenadas ausentes, 503 y 403. La ficha conserva la información disponible aunque el punto quede fuera del mapa.                                                                               |
+| AQU-343 | `scientificSource.test.ts` y `scientificScreens.test.tsx` comprueban la selección de origen y el ingreso explícito al ejemplo local con datos de prueba.                                                                                   |
+| AQU-344 | La lectura con TalkBack de lista, ficha, trabajo y aviso sin conexión se documentó con el APK archivado. El criterio en el candidato se registra en la aceptación nativa.                                                                  |
+| AQU-353 | Se revisaron los flujos automatizados de permisos, formulario y persistencia. Las pruebas de fuente ampliada y TalkBack del Sprint 3 corresponden al APK archivado.                                                                        |
+| AQU-354 | Se actualizó el [guion](./sprint3-guion-demo-franco.md) con recorridos distintos para el Gateway institucional y el catálogo sintético de Android QA.                                                                                      |
+| AQU-355 | Se actualizó la [guía](./sprint3-guia-android-franco.md) para identificar perfil, commit, SHA-256 y paquete, reproducir el reintento y verificar el borrador tras detener el proceso.                                                      |
+| AQU-356 | Esta auditoría registra evidencia por tarjeta y el alcance de cada entorno.                                                                                                                                                                |
 
 ### Catálogo institucional
 
@@ -95,14 +95,10 @@ que requiere cada tarjeta.
 
 ### Reproducción
 
-Ejecutar `pnpm install --frozen-lockfile` y `pnpm run qa` en un entorno
-con Chromium de Playwright preparado. El comando cubre formato, lint,
-tipos, Jest, SQLite, configuración Android, contratos y recorridos web.
-En esta revisión pasaron 415 casos de Jest, 29 de almacenamiento local,
-2 de configuración de captura, 3 del smoke de preview y 15 recorridos de
-Playwright. Los dos contratos OpenAPI coincidieron con los tipos generados.
-`pnpm run export:android` generó el bundle Hermes de esta rama.
+Ejecutar `pnpm install --frozen-lockfile` y `pnpm run check` para revisar
+formato, lint, tipos, Jest, SQLite y la configuración Android.
+`pnpm run test:contracts` contrasta los contratos OpenAPI y sus tipos.
+`pnpm run test:smoke` comprueba la sonda HTTP de preview.
 
-La suite de arriba mide código, web y contratos. Para comprobar la
-identidad del APK instalado y ejecutar los casos de sistema operativo,
-usar el procedimiento de aceptación Android.
+La aceptación móvil requiere identificar el APK instalado y ejecutar los
+casos de sistema operativo del procedimiento Android.
