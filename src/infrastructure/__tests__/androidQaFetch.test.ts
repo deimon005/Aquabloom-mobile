@@ -59,9 +59,27 @@ it('reproduces recovery after three catalog failures and rejects unrelated traff
   }
   const response = await androidQaFetch(catalog);
   expect(response.status).toBe(200);
-  expect(await response.json()).toMatchObject({
+  const listPayload = await response.json();
+  expect(listPayload).toMatchObject({
     items: [{ name: 'Panguipulli (prueba QA)' }],
     total: 1,
+  });
+  const detailResponse = await androidQaFetch(
+    `https://api.aquabloom.invalid/lakes/${listPayload.items[0].id}`,
+  );
+  expect(detailResponse.status).toBe(200);
+  const detailPayload = await detailResponse.json();
+  expect(detailPayload.geom).toMatchObject({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [-72.42, -39.72],
+        [-72.18, -39.72],
+        [-72.18, -39.58],
+        [-72.42, -39.58],
+        [-72.42, -39.72],
+      ],
+    ],
   });
   expect((await androidQaFetch(catalog, { method: 'POST' })).status).toBe(404);
   expect(

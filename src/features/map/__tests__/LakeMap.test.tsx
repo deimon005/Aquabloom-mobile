@@ -104,3 +104,165 @@ it('shows loading, accepts native success and recovers from a failed load', asyn
   await fireEvent(screen.getByTestId('lake-map'), 'onDidFinishLoadingMap');
   expect(screen.queryByText('Reintentar')).toBeNull();
 });
+
+it('renders a distinct captured marker style, updates bounds with new coordinates, and guards missing polygons (AQU-333)', async () => {
+  const feature = {
+    type: 'Feature' as const,
+    properties: { id: 'lake-1', name: 'Panguipulli' },
+    geometry: {
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [-72.42, -39.72],
+          [-72.18, -39.72],
+          [-72.18, -39.58],
+          [-72.42, -39.58],
+          [-72.42, -39.72],
+        ],
+      ],
+    },
+  };
+  const view = await render(
+    <LakeMap
+      feature={feature}
+      stations={{ type: 'FeatureCollection', features: [] }}
+      estimates={{ type: 'FeatureCollection', features: [] }}
+      observationLocation={{ longitude: -72.33, latitude: -39.64 }}
+    />,
+  );
+
+  const layers = screen.getAllByTestId('map-layer');
+  const lakeFill = layers.find((layer) => layer.props.id === 'lake-fill');
+  const lakeOutline = layers.find((layer) => layer.props.id === 'lake-outline');
+  const station = layers.find((layer) => layer.props.id === 'station-markers');
+  const estimate = layers.find(
+    (layer) => layer.props.id === 'estimate-markers',
+  );
+  const captured = layers.find(
+    (layer) => layer.props.id === 'captured-location-marker',
+  );
+
+  expect(captured?.props.paint['circle-color']).toBe('#2656C7');
+  expect(captured?.props.paint['circle-color']).not.toBe(
+    station?.props.paint['circle-color'],
+  );
+  expect(captured?.props.paint['circle-color']).not.toBe(
+    estimate?.props.paint['circle-color'],
+  );
+  expect(captured?.props.paint['circle-color']).not.toBe(
+    lakeOutline?.props.paint['line-color'],
+  );
+  expect(lakeFill?.props.paint['fill-color']).toBe('#006879');
+  expect(screen.getByTestId('map-camera').props.bounds).toEqual([
+    -72.42, -39.72, -72.18, -39.58,
+  ]);
+
+  await view.rerender(
+    <LakeMap
+      feature={feature}
+      observationLocation={{ longitude: -72.55, latitude: -39.81 }}
+    />,
+  );
+  expect(screen.getByTestId('map-camera').props.bounds).toEqual([
+    -72.55, -39.81, -72.18, -39.58,
+  ]);
+
+  await view.rerender(
+    <LakeMap
+      feature={feature}
+      observationLocation={{ longitude: Number.NaN, latitude: -39.64 }}
+    />,
+  );
+  expect(screen.getByTestId('map-camera').props.bounds).toEqual([
+    -72.42, -39.72, -72.18, -39.58,
+  ]);
+  expect(
+    screen
+      .getAllByTestId('map-source')
+      .find((source) => source.props.id === 'captured-location'),
+  ).toBeUndefined();
+
+  await view.rerender(
+    <LakeMap
+      feature={null}
+      observationLocation={{ longitude: -72.33, latitude: -39.64 }}
+    />,
+  );
+  expect(screen.getByTestId('map-camera').props.bounds).toBeUndefined();
+  expect(screen.getByTestId('map-camera').props.center).toEqual([
+    -72.33, -39.64,
+  ]);
+});
+
+it('preserves the selected lake polygon, bounds, stations, and capture across degradation and repeated retries (AQU-334)', async () => {
+  const feature = {
+    type: 'Feature' as const,
+    properties: { id: 'lake-1', name: 'Panguipulli' },
+    geometry: {
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [-72.42, -39.72],
+          [-72.18, -39.72],
+          [-72.18, -39.58],
+          [-72.42, -39.58],
+          [-72.42, -39.72],
+        ],
+      ],
+    },
+  };
+  const stations = {
+    type: 'FeatureCollection' as const,
+    features: [
+      {
+        type: 'Feature' as const,
+        id: 'station-1',
+        properties: { id: 'station-1', name: 'Bahía' },
+        geometry: { type: 'Point' as const, coordinates: [-72.3, -39.65] },
+      },
+    ],
+  };
+
+  await render(
+    <LakeMap
+      feature={feature}
+      stations={stations}
+      observationLocation={{ longitude: -72.5, latitude: -39.8 }}
+    />,
+  );
+
+  await fireEvent(screen.getByTestId('lake-map'), 'onDidFailLoadingMap');
+  expect(screen.getByTestId('lake-map-status')).toBeTruthy();
+  expect(
+    screen.getByText('No se pudo cargar el mapa. Comprueba tu conexión.'),
+  ).toBeTruthy();
+  expect(screen.getByTestId('map-camera').props.bounds).toEqual([
+    -72.5, -39.8, -72.18, -39.58,
+  ]);
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+  expect(screen.getByText('Cargando mapa…')).toBeTruthy();
+  await fireEvent(screen.getByTestId('lake-map'), 'onDidFailLoadingMap');
+  expect(
+    screen.getByText('No se pudo cargar el mapa. Comprueba tu conexión.'),
+  ).toBeTruthy();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+  await fireEvent(screen.getByTestId('lake-map'), 'onDidFinishLoadingMap');
+
+  expect(screen.queryByTestId('lake-map-status')).toBeNull();
+  expect(screen.getByTestId('map-camera').props.bounds).toEqual([
+    -72.5, -39.8, -72.18, -39.58,
+  ]);
+  const sources = screen.getAllByTestId('map-source');
+  expect(
+    sources.find((source) => source.props.id === 'selected-lake')?.props.data,
+  ).toEqual(feature);
+  expect(
+    sources.find((source) => source.props.id === 'stations')?.props.data,
+  ).toEqual(stations);
+  expect(
+    sources.find((source) => source.props.id === 'captured-location')?.props
+      .data.geometry.coordinates,
+  ).toEqual([-72.5, -39.8]);
+});

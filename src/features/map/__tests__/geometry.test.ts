@@ -1,7 +1,9 @@
 import {
+  capturedLocationFeature,
   estimateFeatures,
   lakeFeature,
   lakeBounds,
+  lakeWithCaptureBounds,
   stationFeatures,
 } from '../domain/geometry';
 import { lake, station } from '../../lakes/__tests__/fixtures';
@@ -124,4 +126,39 @@ it.each([
   },
 ])('rejects invalid geometry without crashing the map', (geom) => {
   expect(lakeFeature({ ...lake, geom })).toBeNull();
+});
+
+it('validates captured coordinates and combines lake polygon and capture bounds (AQU-333)', () => {
+  const feature = lakeFeature({
+    ...lake,
+    geom: { type: 'Polygon', coordinates: [ring] },
+  });
+  const inside = capturedLocationFeature({ latitude: -38.5, longitude: -71.5 });
+  const outside = capturedLocationFeature({
+    latitude: -39.8,
+    longitude: -72.5,
+  });
+
+  expect(inside).toEqual({
+    type: 'Feature',
+    properties: { kind: 'captured-location' },
+    geometry: { type: 'Point', coordinates: [-71.5, -38.5] },
+  });
+  expect(lakeWithCaptureBounds(feature, null)).toEqual([-72, -39, -71, -38]);
+  expect(lakeWithCaptureBounds(feature, inside)).toEqual([-72, -39, -71, -38]);
+  expect(lakeWithCaptureBounds(feature, outside)).toEqual([
+    -72.5, -39.8, -71, -38,
+  ]);
+  expect(lakeWithCaptureBounds(null, outside)).toBeUndefined();
+});
+
+it.each([
+  null,
+  undefined,
+  { latitude: Number.NaN, longitude: -72.3 },
+  { latitude: -39.6, longitude: Number.POSITIVE_INFINITY },
+  { latitude: 95, longitude: -72.3 },
+  { latitude: -39.6, longitude: -181 },
+])('rejects invalid captured coordinates (%j)', (invalidLocation) => {
+  expect(capturedLocationFeature(invalidLocation)).toBeNull();
 });
