@@ -346,5 +346,18 @@
     "v1": null,
     "v2": null,
     "v3Inspect": null
+  },
+  "candidateApkBuild": {
+    "sourceCommit": "c92f5756aca71b4ab17cc9ce6c1f1f04d97c8a9b",
+    "sourceUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/c92f5756aca71b4ab17cc9ce6c1f1f04d97c8a9b",
+    "workflowRunId": 47361751164,
+    "buildUrl": "https://github.com/deimon005/Aquabloom-mobile/actions/runs/47361751164",
+    "artifactName": "android-qa-apk-c92f5756aca71b4ab17cc9ce6c1f1f04d97c8a9b",
+    "artifactUrl": "https://api.github.com/repos/deimon005/Aquabloom-mobile/actions/artifacts/15854418438/zip",
+    "artifactZipSizeBytes": 31395371,
+    "artifactZipSha256": "4a9e24ceed0fa3361d9a895ffb848d1b01c1709c3daa156e3475710a042b6ee1",
+    "artifactExpiresAtUtc": "2027-01-03T15:19:19Z",
+    "androidValidationStatus": "pending",
+    "note": "El SHA-256 anterior identifica el ZIP; el manifiesto dentro del artefacto contiene el tamaño y SHA-256 del APK. El APK candidato todavía no se ha instalado ni recorrido en Android."
   }
 }
