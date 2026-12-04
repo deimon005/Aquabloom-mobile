@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { ApiError } from '../../../infrastructure/http/http';
 import { MapScreen } from '../presentation/MapScreen';
 import { LakeMap } from '../presentation/LakeMap';
 import { useLakes } from '../../lakes/application/useLakes';
@@ -342,3 +343,59 @@ it('shows polygon, station, estimate, and lake-list errors with retry while pres
   await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
   expect(lakesRefetch).toHaveBeenCalledTimes(1);
 });
+
+it.each([
+  {
+    status: 403,
+    expectedMessage:
+      'No tienes permiso para consultar estos datos científicos.',
+  },
+  {
+    status: 404,
+    expectedMessage: 'No encontramos el resultado o trabajo solicitado.',
+  },
+])(
+  'shows safe estimate rejection message without retry or markers for HTTP $status (AQU-348)',
+  async ({ status, expectedMessage }) => {
+    const estimatesRefetch = jest.fn();
+    jest.mocked(useEstimates).mockReturnValue({
+      data: {
+        items: [
+          {
+            id: '22222222-2222-4222-8222-222222222222',
+            lake_id: lake.id,
+            point_id: 'P-SECRET',
+            latitude: -39.3,
+            longitude: -72.1,
+            value: 9.9,
+            unit: 'mg/m³',
+            variable: 'chlorophyll-a',
+            observed_at: '2026-10-14T12:30:00Z',
+            status: 'experimental',
+            warnings: [],
+          },
+        ],
+        model_status: 'experimental',
+        scope: 'historical_dataset_points',
+      },
+      isPending: false,
+      isError: true,
+      isFetching: false,
+      error: new ApiError(status, 'SECRET_MAP_ACL_DETAIL'),
+      savedAt: Date.UTC(2026, 11, 4, 12),
+      refetch: estimatesRefetch,
+    } as unknown as ReturnType<typeof useEstimates>);
+
+    await render(<MapScreen />);
+    await fireEvent.press(
+      screen.getByLabelText(`Mostrar ${lake.name} en el mapa`),
+    );
+
+    expect(screen.getByText(expectedMessage)).toBeTruthy();
+    expect(screen.queryByText(/SECRET_MAP_ACL_DETAIL/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+    expect(latestMap().estimates?.features).toEqual([]);
+    expect(screen.queryByText(/Mostrando datos guardados/)).toBeNull();
+    expect(estimatesRefetch).not.toHaveBeenCalled();
+  },
+);
