@@ -119,6 +119,14 @@ realiza en el emulador por separado.
 La [guía de AQU-314](./aqu-314-sesion-vencida.md) describe cómo reproducir el
 vencimiento de sesión con datos sintéticos y revisar la evidencia en CI.
 
+### Verificación nativa de mapa y captura (AQU-333, AQU-334 y AQU-336)
+
+La [guía de AQU-333, AQU-334 y AQU-336](./aqu-333-334-336-mapa-captura-nativa.md)
+y el script [android-native-map-capture.ps1](./android-native-map-capture.ps1)
+documentan y automatizan el recorrido de posición capturada junto al polígono,
+degradación/recuperación del mapa y captura offline con reinicio para el APK de
+QA (`com.aquabloom.mobile.qa`).
+
 ## Resultado de la ejecución del 30 de noviembre de 2026
 
 | Verificación                        | Resultado                                                                                                |
