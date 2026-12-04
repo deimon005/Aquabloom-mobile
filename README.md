@@ -10,6 +10,13 @@ Archivo de las láminas de **AquaBloom Sur** para revisión y presentación. La 
 | [Arquitectura de software](diagramas/AquaBloom-Sur-Arquitectura-Laminas.pdf)   | Conexiones de red, puertos en los extremos y topología de Docker Compose, staging y Kubero.                         | 2 páginas A3 horizontal  |
 | [Entidad–relación](diagramas/AquaBloom-Sur-Entidad-Relacion-Laminas.pdf)       | 39 tablas y 54 relaciones físicas de PostgreSQL. Cada conector une una FK con su PK o UQ de destino.                 | 1 plano A1 y 6 láminas A3 |
 
+## Burndown del repositorio
+
+El informe cubre del 3 de noviembre al 4 de diciembre de 2026. Incluye una lámina del equipo y una por integrante, con el burndown combinado de commits y PR y el desglose diario de actividad en GitHub.
+
+- [Burndown del sprint en PDF](burndown/AquaBloom-Mobile-Burndown-03nov-04dic-2026.pdf)
+- [Datos diarios en CSV](burndown/Burndown-diario-GitHub.csv)
+
 ## Componentes UML por página
 
 1. **Vista general.** Ensamblajes por puerto entre los clientes y el API Gateway, y entre el Gateway y los tres servicios. Los puertos de entrada delegan hacia sus controladores. La llamada a Core se ejecuta dentro del mismo proceso FastAPI. Las flechas discontinuas muestran dependencias entre servicios y con su infraestructura.
@@ -74,4 +81,4 @@ Get-FileHash -Algorithm SHA256 -Path diagramas/*.pdf
 
 ## Conservación de la rama
 
-Esta rama conserva el índice y los tres PDF de esta edición. Publicar aquí las revisiones de los diagramas e indicar la revisión de código consultada y las sumas SHA-256 actualizadas.
+Esta rama conserva el índice, las láminas de `diagramas/` y el análisis del sprint en `burndown/`. Publicar aquí las revisiones de los diagramas e indicar la revisión de código consultada y las sumas SHA-256 actualizadas.
