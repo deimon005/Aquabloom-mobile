@@ -52,8 +52,8 @@
   "artifacts": [
     {
       "name": "native-android-qa-report.json",
-      "sizeBytes": 19598,
-      "sha256": "ceeb036148d0fb8c23efa8a0ea63d4ee8540ef14bc55c148f55a683caa9b634d"
+      "sizeBytes": 20102,
+      "sha256": "a9eb342a3670bf60fb54a3a4440f92965984d6b99fdc8dee0a03bc066e0d9c1f"
     },
     {
       "name": "adb-logcat-filtered.log",

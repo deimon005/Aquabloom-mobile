@@ -356,8 +356,15 @@
     "artifactUrl": "https://api.github.com/repos/deimon005/Aquabloom-mobile/actions/artifacts/15854418438/zip",
     "artifactZipSizeBytes": 31395371,
     "artifactZipSha256": "4a9e24ceed0fa3361d9a895ffb848d1b01c1709c3daa156e3475710a042b6ee1",
+    "apkFile": "aquabloom-qa-candidate.apk",
+    "apkSizeBytes": 58178945,
+    "apkSha256": "8566f8fee3750e9994e549195e535d89f92f8a478990fa1bffb0d6fb36b72fa7",
+    "apkInstallVerifiedOn": "emulator-5554",
+    "apkInstallSha256Matches": true,
+    "apkLauncherSmokePassed": true,
+    "apkLauncherSmokeFatalCount": 0,
     "artifactExpiresAtUtc": "2027-01-03T15:19:19Z",
-    "androidValidationStatus": "pending",
-    "note": "El SHA-256 anterior identifica el ZIP; el manifiesto dentro del artefacto contiene el tamaño y SHA-256 del APK. El APK candidato todavía no se ha instalado ni recorrido en Android."
+    "androidValidationStatus": "partial",
+    "note": "El candidato se instaló en Android 17 / API 37 x86_64, su SHA-256 coincide con el APK descargado, abrió desde el launcher y no produjo FATAL EXCEPTION en el smoke. Es un APK release no depurable: run-as denegó acceso al archivo privado necesario para provocar el error transitorio de vista previa. El recorrido Android de recuperación de la misma URI sigue pendiente."
   }
 }
