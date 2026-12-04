@@ -2,23 +2,26 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
-import { api } from '../../../lib/api';
-import { CatalogScreen } from '../../lakes/CatalogScreen';
-import { LakeDetailScreen } from '../../lakes/LakeDetailScreen';
+import { api } from '../../../infrastructure/http/api';
+import { CatalogScreen } from '../../lakes/presentation/CatalogScreen';
+import { LakeDetailScreen } from '../../lakes/presentation/LakeDetailScreen';
 import {
   verifyLakePolygonForMapLibre,
   verifyPublishedCatalogAndPolygon,
   verifyPublishedCatalogForLake,
 } from '../catalogMapVerification';
-import { MapScreen } from '../MapScreen';
+import { MapScreen } from '../presentation/MapScreen';
 
-jest.mock('../../../lib/api', () => ({ api: jest.fn() }));
-jest.mock('../../scientific/useScientific', () => ({
+jest.mock('../../../infrastructure/http/api', () => ({ api: jest.fn() }));
+jest.mock('../../scientific/application/useScientific', () => ({
   useEstimates: () => ({
     data: { items: [] },
     isPending: false,
     isError: false,
   }),
+}));
+jest.mock('../../auth/application/useCurrentUser', () => ({
+  useCurrentUser: () => ({ user: null }),
 }));
 jest.mock('expo-router', () => ({
   Link: jest.requireActual('react-native').Text,
@@ -247,7 +250,9 @@ describe('AQU-322 + AQU-323: contrato publicado del catálogo y polígono de Pan
     expect(screen.getByText('Región: Los Ríos')).toBeTruthy();
     expect(screen.getByText('Estado: active')).toBeTruthy();
     expect(
-      await screen.findByText('Este lago no tiene estaciones registradas.'),
+      await screen.findByText(
+        'No hay estaciones de monitoreo registradas para Lago Panguipulli.',
+      ),
     ).toBeTruthy();
   });
 

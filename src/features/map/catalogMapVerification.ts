@@ -1,13 +1,16 @@
 import type { MultiPolygon, Polygon, Position } from 'geojson';
-import { lakeListSchema, parseLakeDetailForId } from '../lakes/catalogSchemas';
-import type { Lake, LakeDetail, LakeListResponse } from '../lakes/types';
+import {
+  lakeDetailSchema,
+  lakeListSchema,
+} from '../lakes/data/dto/catalogSchemas';
+import type { Lake, LakeDetail, LakeListResponse } from '../lakes/domain/types';
 import {
   LAKE_MAP_CAMERA_DURATION_MS,
   LAKE_MAP_CAMERA_PADDING,
   lakeCameraBounds,
   lakeFeature,
   type LakeFeature,
-} from './geometry';
+} from './domain/geometry';
 
 export const PANGUIPULLI_NAME_PATTERN = /panguipulli/i;
 
@@ -73,7 +76,10 @@ export function verifyPublishedCatalogForLake(
     listPayload,
     namePattern,
   );
-  const detail = parseLakeDetailForId(summary.id, detailPayload);
+  const detail = lakeDetailSchema.parse(detailPayload);
+  if (detail.id.toLowerCase() !== summary.id.toLowerCase()) {
+    throw new Error('La respuesta corresponde a otro lago.');
+  }
   if (!namePattern.test(detail.name)) {
     throw new Error(
       'El detalle devuelto por el catálogo no coincide con el lago esperado.',

@@ -15,7 +15,7 @@ const extensionlessTypescript = registerHooks({
 });
 
 const { normalizeLakeFilters, serializeLakeFilters } =
-  await import('../src/features/lakes/lakeFilters.ts');
+  await import('../src/features/lakes/application/lakeFilters.ts');
 const {
   selectUniqueLakeFromCatalog,
   verifyLakePolygonForMapLibre,

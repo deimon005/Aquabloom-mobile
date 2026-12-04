@@ -28,7 +28,7 @@ describe('cliente del catálogo de lagos', () => {
     ).resolves.toEqual(response);
 
     expect(request).toHaveBeenCalledWith(
-      '/lakes?text=Villarrica&region=Araucania&page=1&limit=20',
+      '/lakes?text=Villarrica&region=Araucan%C3%ADa&page=1&limit=20',
       { signal: controller.signal },
     );
   });
