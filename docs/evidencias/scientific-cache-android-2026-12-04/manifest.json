@@ -1,0 +1,102 @@
+{
+  "generatedAtUtc": "2026-12-04T12:55:23.0037759Z",
+  "issues": ["AQU-338", "AQU-339", "AQU-340"],
+  "executionType": "native-android-apk-synthetic-gateway",
+  "syntheticFixture": true,
+  "apk": {
+    "package": "com.aquabloom.mobile",
+    "v1VersionCode": 1,
+    "v1Sha256": "ad4370657c9fdb1354989c5579c8f8b739c68162bfbc0d905c38c7012590fe6a",
+    "v2VersionCode": 2,
+    "v2Sha256": "6c6cd37436b457523b84884f7e9b980e384b13cbf15784b5fa76855005eeb6b8"
+  },
+  "device": {
+    "serial": "emulator-5554",
+    "androidSdk": "37",
+    "androidRelease": "17",
+    "androidAbi": "x86_64",
+    "model": "sdk_gphone64_x86_64"
+  },
+  "artifacts": [
+    {
+      "file": "android-scientific-cache-qa.json",
+      "sha256": "e4f54882169ab48489df46b8f7b684e32b393b723243d31e4ec00331a0cd3985",
+      "bytes": 12986
+    },
+    {
+      "file": "adb-logcat-sanitized.log",
+      "sha256": "0ba297efcb1c1dc763f11b86bec8d10211ae7e5f069492dc598277fa8e0f4481",
+      "bytes": 132128
+    },
+    {
+      "file": "screenshots/01-online-seed-account-a-lake-a.png",
+      "sha256": "7844e82d8884b257900ebd2f21f4cb116bfc60b48fb6ae056118201bb5c4438a",
+      "bytes": 232486
+    },
+    {
+      "file": "screenshots/02-offline-cold-restart-persisted.png",
+      "sha256": "50115ddc2e6ed6d5ae2ca333d295e0c9eee139ca399ed21c7725e059272bb9e2",
+      "bytes": 238044
+    },
+    {
+      "file": "screenshots/03-offline-after-apk-upgrade-v2.png",
+      "sha256": "33e380d2d1f0206587484b74648e8ba1f92b9d75755d54e46bafc90ec9fea7de",
+      "bytes": 237867
+    },
+    {
+      "file": "screenshots/04-offline-lake-b-isolation-miss.png",
+      "sha256": "25e75f9a936624f0b6ed6fd9b101e27045d1244fbe91e5121d74441c298f1a02",
+      "bytes": 222918
+    },
+    {
+      "file": "screenshots/05-offline-satellite-scope-isolation-miss.png",
+      "sha256": "3d4a7cfb9487df22cafc2c17cf9dab6df0e4c576a047f37fb31ce938b4d98aa5",
+      "bytes": 221104
+    },
+    {
+      "file": "screenshots/06-reconnect-auto-reload-list.png",
+      "sha256": "5b8ba4bb11e4b4466bfc543f7a1d33b7e46ef9d4a08d33cda3afafce1853f083",
+      "bytes": 233740
+    },
+    {
+      "file": "screenshots/07-offline-detail-dated.png",
+      "sha256": "cdf7a4f265e360618140c2cc33c74d0fd6b1c4c7db0d93de64ecd89b696ede3f",
+      "bytes": 230491
+    },
+    {
+      "file": "screenshots/08-reconnect-auto-reload-detail.png",
+      "sha256": "027718f34ac5a169ac57ce0e9e6a7ee4121fcf807fc13b083164fc81c3b140bc",
+      "bytes": 218772
+    },
+    {
+      "file": "screenshots/09-offline-account-b-isolation-miss.png",
+      "sha256": "126a31e6c8620a247c9144f5320623a3d928d7d433696fdc83f03342bd5c962c",
+      "bytes": 221688
+    },
+    {
+      "file": "screenshots/10-online-account-b-own-value.png",
+      "sha256": "8076fbe3df1d0cfa97414f1d038bcb52b53358f3e64486822f672bb3375149b3",
+      "bytes": 232252
+    },
+    {
+      "file": "screenshots/11-injected-403-discarded.png",
+      "sha256": "4cd0f331cea6d5bbc25c8401bc9c3e4fb3c214190094d73bb1eb35c646881184",
+      "bytes": 196724
+    },
+    {
+      "file": "screenshots/12-offline-after-403-evicted.png",
+      "sha256": "f965dba45daee56ebd2f67a288d53753f76a3f7f9e32eb9f00961ef10a06bda0",
+      "bytes": 221427
+    },
+    {
+      "file": "screenshots/13-injected-401-discarded.png",
+      "sha256": "753c0f9abf05aa43f30826e0a15ab9296047aab43cad033414b335cd5cb1d444",
+      "bytes": 191277
+    },
+    {
+      "file": "screenshots/14-offline-after-401-evicted.png",
+      "sha256": "f965dba45daee56ebd2f67a288d53753f76a3f7f9e32eb9f00961ef10a06bda0",
+      "bytes": 221427
+    }
+  ]
+}

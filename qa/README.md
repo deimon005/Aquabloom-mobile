@@ -41,20 +41,20 @@ workflow manual **Mobile CI** publica las evidencias web como artefacto
 
 ## Matriz de cobertura
 
-| Área                   | Escenarios que se comprueban                                                                                                         | Dónde revisar                                                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Autenticación y sesión | Formulario, credenciales inválidas, retorno a destinos internos, rutas inválidas, cierre y bloqueo de pantallas privadas             | [Jest](../src/features/auth/__tests__) · [E2E](../e2e/login-detail.spec.ts)                                                       |
-| Aislamiento de QA      | Se requieren la bandera explícita y el identificador QA. Se rechazan métodos y orígenes ajenos al fixture                            | [Configuración](../src/config/__tests__/androidQa.test.ts) · [Transporte](../src/infrastructure/__tests__/androidQaFetch.test.ts) |
-| Catálogo y fichas      | Carga, filtros, vacío, errores 401/403/404/500, arranque lento con 503, reintento, lago sin estaciones y detalle de estación         | [Jest](../src/features/lakes/__tests__) · [E2E](../e2e/catalog-recovery.spec.ts)                                                  |
-| Mapa                   | Geometría admitida, datos ausentes, selección de lago y detalle asociado                                                             | [Jest](../src/features/map/__tests__)                                                                                             |
-| Observaciones          | Fecha inválida, foco en el error, cámara y ubicación denegadas, foto no disponible, borrador parcial y guardado sin envío            | [Jest](../src/features/observations/__tests__) · [E2E](../e2e/observations.spec.ts)                                               |
-| Persistencia           | Migración, edición en el mismo registro, reapertura, eliminación selectiva, aislamiento por cuenta y catálogo, TTL y rollback        | [Borradores](../scripts/observation-store.test.mjs) · [Caché](../scripts/offline.test.mjs)                                        |
-| Red y recuperación     | Aviso de desconexión, caché vigente, casos sin copia, reconexión y borradores conservados                                            | [Conectividad](../src/features/connectivity/__tests__) · [E2E](../e2e/observations.spec.ts)                                       |
-| Ciencia                | Demostración explícita, vínculo a ficha y trabajo, unidades, estado, avisos y ausencia de llamadas científicas en el modo demo       | [Jest](../src/features/scientific/__tests__) · [E2E](../e2e/scientific.spec.ts)                                                   |
-| Accesibilidad web      | Etiquetas, selección de pestañas, foco y navegación con teclado, revisión automática de reglas WCAG 2.0/2.1 A/AA en login y catálogo | [Navegación](../e2e/navigation.spec.ts) · [Axe](../e2e/accessibility.spec.ts)                                                     |
-| Contratos              | Comprueba que el catálogo y la propuesta científica generen los tipos versionados                                                    | [Documentación OpenAPI](../contracts/README.md)                                                                                   |
-| Android                | APK de QA instalado, arranque en frío, pestañas accesibles, selección y carga del lago tras reintento si aparece el error de prueba  | [Smoke ADB](./android-smoke.ps1)                                                                                                  |
-| Backend real           | `/health` debe indicar `ok` y el catálogo debe devolver una primera página válida                                                    | [Sonda de preview](./preview-smoke.mjs)                                                                                           |
+| Área                   | Escenarios que se comprueban                                                                                                                                                                                          | Dónde revisar                                                                                                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Autenticación y sesión | Formulario, credenciales inválidas, retorno a destinos internos, rutas inválidas, cierre y bloqueo de pantallas privadas                                                                                              | [Jest](../src/features/auth/__tests__) · [E2E](../e2e/login-detail.spec.ts)                                                                                          |
+| Aislamiento de QA      | Se requieren la bandera explícita y el identificador QA. Se rechazan métodos y orígenes ajenos al fixture                                                                                                             | [Configuración](../src/config/__tests__/androidQa.test.ts) · [Transporte](../src/infrastructure/__tests__/androidQaFetch.test.ts)                                    |
+| Catálogo y fichas      | Carga, filtros, vacío, errores 401/403/404/500, arranque lento con 503, reintento, lago sin estaciones y detalle de estación                                                                                          | [Jest](../src/features/lakes/__tests__) · [E2E](../e2e/catalog-recovery.spec.ts)                                                                                     |
+| Mapa                   | Geometría admitida, datos ausentes, selección de lago y detalle asociado                                                                                                                                              | [Jest](../src/features/map/__tests__)                                                                                                                                |
+| Observaciones          | Fecha inválida, foco en el error, cámara y ubicación denegadas, foto no disponible, borrador parcial y guardado sin envío                                                                                             | [Jest](../src/features/observations/__tests__) · [E2E](../e2e/observations.spec.ts)                                                                                  |
+| Persistencia           | Migración, edición en el mismo registro, reapertura, eliminación selectiva, aislamiento por cuenta y catálogo, TTL y rollback                                                                                         | [Borradores](../scripts/observation-store.test.mjs) · [Caché](../scripts/offline.test.mjs)                                                                           |
+| Red y recuperación     | Aviso de desconexión, caché vigente, casos sin copia, reconexión y borradores conservados                                                                                                                             | [Conectividad](../src/features/connectivity/__tests__) · [E2E](../e2e/observations.spec.ts)                                                                          |
+| Ciencia                | Demostración explícita, vínculo a ficha y trabajo, unidades, estado, avisos, caché científica aislada con reconexión y descarte ante 401/403 (unitarias/integración y APK Android nativo con fixture sintético local) | [Jest](../src/features/scientific/__tests__) · [E2E web](../e2e/scientific.spec.ts) · [QA Android](../docs/evidencias/scientific-cache-android-2026-12-04/README.md) |
+| Accesibilidad web      | Etiquetas, selección de pestañas, foco y navegación con teclado, revisión automática de reglas WCAG 2.0/2.1 A/AA en login y catálogo                                                                                  | [Navegación](../e2e/navigation.spec.ts) · [Axe](../e2e/accessibility.spec.ts)                                                                                        |
+| Contratos              | Comprueba que el catálogo y la propuesta científica generen los tipos versionados                                                                                                                                     | [Documentación OpenAPI](../contracts/README.md)                                                                                                                      |
+| Android                | APK de QA instalado, arranque en frío, pestañas accesibles, catálogo tras reintento y validación nativa de caché científica (aislamiento, reinicio, actualización APK, reconexión y 401/403)                          | [Smoke ADB](./android-smoke.ps1) · [Caché científica ADB](./android-scientific-cache-qa.ps1)                                                                         |
+| Backend real           | `/health` debe indicar `ok` y el catálogo debe devolver una primera página válida                                                                                                                                     | [Sonda de preview](./preview-smoke.mjs)                                                                                                                              |
 
 ## Android en el emulador
 
@@ -144,6 +144,38 @@ realiza en el emulador por separado.
 
 La [guía de AQU-314](./aqu-314-sesion-vencida.md) describe cómo reproducir el
 vencimiento de sesión con datos sintéticos y revisar la evidencia en CI.
+
+### Caché científica nativa en Android (AQU-338, AQU-339, AQU-340)
+
+Playwright (`e2e/scientific.spec.ts`) valida el flujo en navegador web **sin**
+persistencia SQLite (`database.web.ts`), `expo-secure-store` ni eventos nativos
+de `NetInfo`. Para validar la caché científica real en Android sin modificar
+`src/`, usa un APK Release compilado con `EXPO_PUBLIC_AQUABLOOM_QA=0` y
+`EXPO_PUBLIC_API_URL=http://127.0.0.1.nip.io:18080/api/v1` (con
+`network_security_config` de loopback únicamente en el `android/` temporal)
+apuntando por `adb reverse` al fixture sintético local del Gateway:
+
+```powershell
+# Terminal 1: fixture sintético local del Gateway (solo 127.0.0.1, sin secretos reales)
+node qa/scientific-gateway-fixture.mjs --port 18080
+
+# Terminal 2: suite nativa ADB sobre emulator-5554 (v1 y v2 para actualización in-place)
+powershell -NoProfile -ExecutionPolicy Bypass -File qa/android-scientific-cache-qa.ps1 `
+  -Adb adb -Serial emulator-5554 `
+  -ApkV1 test-results/apk-scientific-qa-v1.apk `
+  -ApkV2 test-results/apk-scientific-qa-v2.apk `
+  -Port 18080 `
+  -EvidenceDir docs/evidencias/scientific-cache-android-2026-12-04
+```
+
+Este recorrido ejercita `createGatewayAuthClient`, `expo-secure-store`,
+`expo-sqlite` (`aquabloom-catalog-v1.db`) y `NetInfo` reales en Android para
+comprobar aislamiento por cuenta/lago/alcance satelital, persistencia tras
+`am force-stop` y actualización de APK (`versionCode 1 → 2`), aviso fechado sin
+conexión con recarga automática al reconectar, y ocultamiento/expulsión ante
+rechazos `401` y `403` inyectados. Consulta el informe completo y los bloqueos
+con el Gateway desplegado en la
+[evidencia Android de caché científica](../docs/evidencias/scientific-cache-android-2026-12-04/README.md).
 
 ## Resultado de la ejecución del 30 de noviembre de 2026
 
