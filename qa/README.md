@@ -69,13 +69,39 @@ adb -s emulator-5554 install -r C:\ruta\aquabloom-qa.apk
 pwsh -File qa/android-smoke.ps1 -Adb adb -Serial emulator-5554
 ```
 
-El script abre únicamente el paquete de QA. Para cubrir interacción táctil,
+Elige un recorrido por ejecución según el APK instalado.
+
+| Opción         | Paquete Android           | Qué comprueba                                     |
+| -------------- | ------------------------- | ------------------------------------------------- |
+| Sin opción     | `com.aquabloom.mobile.qa` | Catálogo y datos sintéticos                       |
+| `-Session`     | `com.aquabloom.mobile.qa` | Inicio, restauración y cierre de sesión sintética |
+| `-ProductTabs` | `com.aquabloom.mobile`    | Área segura y toque de etiquetas de producto      |
+
+Para cubrir interacción táctil,
 TalkBack, texto al 150 % y 200 %, Ajustes, cámara, ubicación y reapertura del
 borrador sin red, sigue la [guía Android](../docs/sprint3-guia-android-franco.md)
 y contrasta con la [evidencia registrada](../docs/sprint3-evidencia-android-franco.md).
 La exportación JavaScript y axe no cubren esos casos ni certifican
 accesibilidad completa. iOS cuenta con revisión automatizada de configuración;
 la ejecución en un dispositivo iOS y con VoiceOver sigue pendiente.
+
+### Área segura de las pestañas en Android 16
+
+Instala el APK de producto que quieras comprobar en un emulador Android 16 aislado.
+En Ajustes del emulador, busca «Navegación del sistema». Selecciona
+**Navegación por gestos**, ejecuta el comando y repite con **Navegación con tres botones**.
+Usa una instalación sin sesión para que Perfil abra el formulario de ingreso.
+
+```powershell
+pwsh -File qa/android-smoke.ps1 -Adb adb -Serial emulator-5554 -ProductTabs
+```
+
+El comando arranca AquaBloom desde cero, obtiene el borde superior de la barra
+del sistema y mide la separación de cada botón y etiqueta en píxeles. Después
+toca el texto de Catálogo, Mapa, Inicio y Perfil, comprueba qué pantalla abre
+cada toque y verifica que la flecha del formulario vuelva al Panel general.
+El resultado incluye el modo detectado (`2` para gestos y `0` para tres botones)
+y la distancia de las pestañas al sistema. Un valor negativo indica superposición.
 
 ### Ciclo de sesión (AQU-313)
 
