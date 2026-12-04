@@ -10,11 +10,15 @@ ocultan errores HTTP, respuestas inválidas o cancelaciones. Un 401/403/404
 elimina la copia de esa consulta. Las pantallas indican el origen guardado y
 la fecha; al reconectar vuelven a consultar la API.
 
-La generación de caché cancela resultados tardíos al limpiar. Los cambios de
-identidad y el cierre de sesión borran lo persistido. Si la limpieza falla,
-se deshabilita la lectura/escritura para evitar reutilizar datos anteriores.
-No se guardan tokens ni perfiles. Los endpoints actuales son públicos y no
-tienen contexto de organización; este módulo no es caché de datos privados.
+La generación de caché cancela resultados tardíos al cambiar identidad,
+retirar una entrada rechazada (401/403/404) o limpiar. Los cambios de identidad
+cancelan operaciones pendientes sin borrar las copias particionadas por cuenta,
+mientras que el cierre de sesión explícito purga todo lo persistido. Si la
+limpieza o la retirada por rechazo falla, se deshabilita la lectura/escritura
+persistente hasta una limpieza exitosa para evitar reutilizar datos anteriores.
+No se guardan tokens ni perfiles. Los endpoints de catálogo son públicos; las
+estimaciones científicas usan su propio espacio particionado por API, cuenta,
+lago y alcance satelital.
 
 Web funciona sin persistencia. `pnpm run test:offline` verifica el motor SQLite
 real en Node; Jest verifica la integración de pantallas y autenticación.
