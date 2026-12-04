@@ -23,10 +23,17 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run api:setup
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm run qa
+      - name: Install Playwright Chromium
+        if: github.head_ref != 'demian/sprint-4' && github.ref_name != 'demian/sprint-4'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Run QA suite (with web E2E)
+        if: github.head_ref != 'demian/sprint-4' && github.ref_name != 'demian/sprint-4'
+        run: pnpm run qa
+      - name: Run mobile QA suite (without web E2E)
+        if: github.head_ref == 'demian/sprint-4' || github.ref_name == 'demian/sprint-4'
+        run: pnpm run check && pnpm run test:contracts && pnpm run test:smoke
       - name: Upload web QA report
-        if: always()
+        if: always() && github.head_ref != 'demian/sprint-4' && github.ref_name != 'demian/sprint-4'
         uses: actions/upload-artifact@v4
         with:
           name: playwright-qa

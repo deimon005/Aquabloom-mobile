@@ -123,3 +123,41 @@ export function lakeBounds(
       }
   return [west, south, east, north];
 }
+
+export type MapViewportPadding = {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+};
+
+const DEFAULT_MAP_PADDING = 40;
+const MIN_MAP_PADDING = 8;
+
+/** Computes camera fit padding scaled to the current map container size so compact viewports stay framed. */
+export function mapBoundsPadding(
+  viewport?: { width: number; height: number } | null,
+): MapViewportPadding {
+  if (!viewport || viewport.width <= 0 || viewport.height <= 0) {
+    return {
+      top: DEFAULT_MAP_PADDING,
+      right: DEFAULT_MAP_PADDING,
+      bottom: DEFAULT_MAP_PADDING,
+      left: DEFAULT_MAP_PADDING,
+    };
+  }
+  const vertical = Math.min(
+    DEFAULT_MAP_PADDING,
+    Math.max(MIN_MAP_PADDING, Math.floor(viewport.height * 0.12)),
+  );
+  const horizontal = Math.min(
+    DEFAULT_MAP_PADDING,
+    Math.max(MIN_MAP_PADDING, Math.floor(viewport.width * 0.1)),
+  );
+  return {
+    top: vertical,
+    right: horizontal,
+    bottom: vertical,
+    left: horizontal,
+  };
+}
