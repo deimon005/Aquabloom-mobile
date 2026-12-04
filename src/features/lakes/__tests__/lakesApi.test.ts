@@ -28,8 +28,35 @@ describe('cliente del catálogo de lagos', () => {
     ).resolves.toEqual(response);
 
     expect(request).toHaveBeenCalledWith(
-      '/lakes?text=Villarrica&region=Araucan%C3%ADa&page=1&limit=20',
+      '/lakes?text=Villarrica&region=Araucania&page=1&limit=20',
       { signal: controller.signal },
+    );
+  });
+
+  it('valida el contrato publicado del listado de Panguipulli incluyendo stations_count', async () => {
+    const publishedPanguipulliList: LakeListResponse = {
+      items: [
+        {
+          id: lakeId,
+          name: 'Lago Panguipulli',
+          region: 'Los Ríos',
+          status: 'active',
+          description: 'Fixture sintético de contrato publicado',
+          stations_count: 2,
+        },
+      ],
+      page: 1,
+      page_size: 20,
+      total: 1,
+    };
+    const request = jest.fn(async () => publishedPanguipulliList);
+
+    await expect(
+      fetchLakes({ search: 'Panguipulli' }, undefined, request),
+    ).resolves.toEqual(publishedPanguipulliList);
+    expect(request).toHaveBeenCalledWith(
+      '/lakes?text=Panguipulli&page=1&limit=20',
+      { signal: undefined },
     );
   });
 
@@ -60,8 +87,8 @@ describe('cliente del catálogo de lagos', () => {
         },
       ],
       page: 1,
-      page_size: 20,
-      total: 1,
+      page_size: 10,
+      total: 41,
     };
 
     await expect(
@@ -81,6 +108,14 @@ describe('cliente del catálogo de lagos', () => {
   it('rechaza respuestas de listado incompatibles con el contrato', async () => {
     await expect(
       fetchLakes({}, undefined, async () => ({ items: null })),
+    ).rejects.toThrow();
+    await expect(
+      fetchLakes({}, undefined, async () => ({
+        items: [{ id: 'no-es-uuid', name: 'Lago Panguipulli' }],
+        page: 1,
+        page_size: 20,
+        total: 1,
+      })),
     ).rejects.toThrow();
   });
 

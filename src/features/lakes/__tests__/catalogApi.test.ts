@@ -48,7 +48,6 @@ it('loads stations from the existing lake endpoint and preserves GeoJsonPoint an
   });
   expect(parseStationsForLake(lakeId, [station])).toEqual([station]);
 });
-
 it('serializes optional station status filtering using status_filter', async () => {
   const request = jest.fn(async () => []);
   await expect(
@@ -68,17 +67,32 @@ it('rejects detail from a different UUID, including when parsing cached data', a
   expect(() => parseLakeDetail(lakeId, differentLake)).toThrow('otro lago');
 });
 
-it('rejects malformed responses and stations belonging to another lake', async () => {
+it('rejects malformed responses, mismatched lake IDs and stations belonging to another lake', async () => {
   await expect(
     fetchLakeDetail(lakeId, undefined, async () => ({ name: 'bad' })),
   ).rejects.toThrow();
+  await expect(
+    fetchLakeDetail(lakeId, undefined, async () => ({
+      ...lake,
+      id: '99999999-9999-4999-8999-999999999999',
+    })),
+  ).rejects.toThrow('otro lago');
   await expect(
     fetchStations(lakeId, undefined, async () => [
       { ...station, lake_id: station.id },
     ]),
   ).rejects.toThrow('otro lago');
 });
-
+it('accepts published lake detail including optional stations_count and uppercase UUID normalization', async () => {
+  const detailWithCount = { ...lake, stations_count: 3 };
+  const request = jest.fn(async () => detailWithCount);
+  await expect(
+    fetchLakeDetail(lakeId.toUpperCase(), undefined, request),
+  ).resolves.toEqual(detailWithCount);
+  expect(request).toHaveBeenCalledWith('/lakes/' + lakeId, {
+    signal: undefined,
+  });
+});
 it('rejects invalid identifiers before making requests', async () => {
   const request = jest.fn();
   await expect(

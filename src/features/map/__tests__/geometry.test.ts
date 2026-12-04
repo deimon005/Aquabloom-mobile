@@ -1,7 +1,10 @@
 import {
   estimateFeatures,
-  lakeFeature,
+  LAKE_MAP_CAMERA_DURATION_MS,
+  LAKE_MAP_CAMERA_PADDING,
   lakeBounds,
+  lakeCameraBounds,
+  lakeFeature,
   stationFeatures,
 } from '../domain/geometry';
 import { lake, station } from '../../lakes/__tests__/fixtures';
@@ -77,13 +80,48 @@ it('preserves polygon holes and stable identifiers, and calculates camera bounds
   expect(feature?.id).toBe(lake.id);
   expect(lakeBounds(feature!)).toEqual([-72, -39, -71, -38]);
 });
-it('accepts multi-polygons', () => {
-  expect(
-    lakeFeature({
-      ...lake,
-      geom: { type: 'MultiPolygon', coordinates: [[ring], [ring]] },
-    })?.geometry.type,
-  ).toBe('MultiPolygon');
+it('preserves Panguipulli preliminary polygon vertex order and exact camera bounds', () => {
+  const panguipulliCoordinates = [
+    [
+      [-72.15, -39.75],
+      [-72.08, -39.75],
+      [-72.08, -39.68],
+      [-72.15, -39.68],
+      [-72.15, -39.75],
+    ],
+  ];
+  const feature = lakeFeature({
+    ...lake,
+    name: 'Lago Panguipulli',
+    geom: { type: 'Polygon', coordinates: panguipulliCoordinates },
+  });
+  expect(feature?.geometry.type).toBe('Polygon');
+  expect(feature?.geometry.coordinates).toEqual(panguipulliCoordinates);
+  expect(lakeBounds(feature!)).toEqual([-72.15, -39.75, -72.08, -39.68]);
+  expect(lakeCameraBounds(feature)).toEqual([-72.15, -39.75, -72.08, -39.68]);
+  expect(lakeCameraBounds(null)).toBeUndefined();
+  expect(LAKE_MAP_CAMERA_PADDING).toEqual({
+    top: 40,
+    bottom: 40,
+    left: 40,
+    right: 40,
+  });
+  expect(LAKE_MAP_CAMERA_DURATION_MS).toBe(500);
+});
+it('accepts multi-polygons and preserves 3D coordinates when present', () => {
+  const ring3d = [
+    [-72.15, -39.75, 130],
+    [-72.08, -39.75, 130],
+    [-72.08, -39.68, 130],
+    [-72.15, -39.75, 130],
+  ];
+  const feature = lakeFeature({
+    ...lake,
+    geom: { type: 'MultiPolygon', coordinates: [[ring], [ring3d]] },
+  });
+  expect(feature?.geometry.type).toBe('MultiPolygon');
+  expect(feature?.geometry.coordinates).toEqual([[ring], [ring3d]]);
+  expect(lakeBounds(feature!)).toEqual([-72.15, -39.75, -71, -38]);
 });
 it.each([
   {},

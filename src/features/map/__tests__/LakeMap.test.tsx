@@ -92,6 +92,83 @@ it('shows the captured position and includes it in the selected lake bounds', as
   expect(marker?.props.data.geometry.coordinates).toEqual([-72.5, -39.8]);
 });
 
+it('frames Panguipulli polygon with exact GeoJSON coordinates, fill/outline layers, and camera bounds when switching lakes', async () => {
+  const villarricaFeature = {
+    type: 'Feature' as const,
+    id: '44444444-4444-4444-8444-444444444444',
+    properties: {
+      id: '44444444-4444-4444-8444-444444444444',
+      name: 'Lago Villarrica',
+    },
+    geometry: {
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [-72.2, -39.7],
+          [-72.1, -39.7],
+          [-72.1, -39.6],
+          [-72.2, -39.6],
+          [-72.2, -39.7],
+        ],
+      ],
+    },
+  };
+  const panguipulliFeature = {
+    type: 'Feature' as const,
+    id: '55555555-5555-4555-8555-555555555555',
+    properties: {
+      id: '55555555-5555-4555-8555-555555555555',
+      name: 'Lago Panguipulli',
+    },
+    geometry: {
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [-72.15, -39.75],
+          [-72.08, -39.75],
+          [-72.08, -39.68],
+          [-72.15, -39.68],
+          [-72.15, -39.75],
+        ],
+      ],
+    },
+  };
+
+  const view = await render(<LakeMap feature={villarricaFeature} />);
+  expect(screen.getByTestId('map-camera').props.bounds).toEqual([
+    -72.2, -39.7, -72.1, -39.6,
+  ]);
+
+  await view.rerender(<LakeMap feature={panguipulliFeature} />);
+  const camera = screen.getByTestId('map-camera');
+  expect(camera.props.bounds).toEqual([-72.15, -39.75, -72.08, -39.68]);
+  expect(camera.props.padding).toEqual({
+    top: 40,
+    bottom: 40,
+    left: 40,
+    right: 40,
+  });
+  expect(camera.props.duration).toBe(500);
+
+  const lakeSource = screen
+    .getAllByTestId('map-source')
+    .find((source) => source.props.id === 'selected-lake');
+  expect(lakeSource?.props.data).toEqual(panguipulliFeature);
+
+  const layers = screen.getAllByTestId('map-layer');
+  expect(
+    layers.some(
+      (layer) => layer.props.id === 'lake-fill' && layer.props.type === 'fill',
+    ),
+  ).toBe(true);
+  expect(
+    layers.some(
+      (layer) =>
+        layer.props.id === 'lake-outline' && layer.props.type === 'line',
+    ),
+  ).toBe(true);
+});
+
 it('shows loading, accepts native success and recovers from a failed load', async () => {
   await render(<LakeMap />);
   expect(screen.getByText('Cargando mapa…')).toBeTruthy();
