@@ -31,9 +31,18 @@ function Get-UiNodes {
 
 function Wait-UiNode([scriptblock] $Match, [string] $Control = 'control esperado') {
   for ($attempt = 1; $attempt -le 6; $attempt++) {
-    $node = Get-UiNodes | Where-Object $Match | Select-Object -First 1
+    $nodes = Get-UiNodes
+    if ($nodes | Where-Object { $_.'resource-id' -eq 'android:id/aerr_wait' }) {
+      throw "Android mostró «La aplicación no responde» mientras se esperaba $Control."
+    }
+    $node = $nodes | Where-Object $Match | Select-Object -First 1
     if ($node) { return $node }
     Start-Sleep -Seconds 1
+  }
+  $focus = Invoke-DeviceShell dumpsys window displays | Select-String 'mCurrentFocus' |
+    Select-Object -First 1
+  if ($focus -match 'Application Not Responding') {
+    throw "Android bloqueó el recorrido mientras se esperaba $Control. $focus"
   }
   throw "No apareció en Android: $Control."
 }
@@ -104,6 +113,7 @@ function Test-ProductTabBar {
   Wait-UiNode { $_.package -eq $package -and $_.text -eq 'Panel general' } 'Panel general' |
     Out-Null
   [pscustomobject]@{
+    fontScale = (Invoke-DeviceShell settings get system font_scale) -join ''
     navigationMode = $mode
     systemBarTopPx = $systemBar.Top
     tabGapPx = $gaps
@@ -196,6 +206,9 @@ function Test-SessionLifecycle {
   } | ConvertTo-Json -Depth 4
 }
 
+if ((Invoke-DeviceShell getprop sys.boot_completed) -ne '1') {
+  throw 'Espera a que Android termine de arrancar antes de ejecutar el smoke.'
+}
 if ((Invoke-DeviceShell pm path $package) -notmatch '^package:') {
   throw "Instala el APK correspondiente a $package antes de ejecutar este smoke."
 }
