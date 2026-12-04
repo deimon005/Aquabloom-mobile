@@ -150,6 +150,35 @@ test('a late network response after logout cannot repopulate SQLite', async (t) 
   await assert.rejects(pending, { name: 'AbortError' });
   assert.equal(await cache.read('api/user/public', 'detail/1'), null);
 });
+test('restoring identity preserves SQLite snapshots and rejects work from the previous identity', async (t) => {
+  const f = fixture(t);
+  await query(f.cache);
+  const cache = f.reopen();
+  const previousVersion = cache.version();
+  let resolve;
+  const pending = query(cache, {
+    load: () =>
+      new Promise((done) => {
+        resolve = done;
+      }),
+  });
+  cache.invalidatePending();
+  resolve({ name: 'late response' });
+  await assert.rejects(pending, { name: 'AbortError' });
+  await cache.write(
+    'api/user/public',
+    'detail/1',
+    { name: 'stale write' },
+    previousVersion,
+  );
+  assert.deepEqual((await query(cache, { offline: true })).data, value);
+  await assert.rejects(
+    query(cache, { scope: 'api/other/public', offline: true }),
+    OfflineCacheMissError,
+  );
+  cache.invalidatePending();
+  assert.deepEqual((await query(cache, { offline: true })).data, value);
+});
 test('falls back only for transport failure and reports the stored timestamp', async (t) => {
   const { cache } = fixture(t, { now: () => 1234 });
   await query(cache);

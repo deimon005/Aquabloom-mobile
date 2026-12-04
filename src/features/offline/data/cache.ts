@@ -85,6 +85,9 @@ export function createCatalogCache(
   return {
     now,
     version: () => generation,
+    invalidatePending() {
+      generation += 1;
+    },
     clear() {
       generation += 1;
       return serial(async () => {

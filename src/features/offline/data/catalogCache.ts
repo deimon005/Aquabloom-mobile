@@ -9,9 +9,9 @@ let identity: string | null = null;
 export function setCatalogIdentity(userId: string | null) {
   if (identity === userId) return;
   identity = userId;
-  // clear() invalidates in-flight writes synchronously. The queued DELETE runs
-  // before any subsequent read/write; failure disables persistent cache access.
-  void catalogCache.clear().catch(() => undefined);
+  // Identity changes cancel old reads/writes, but do not erase scoped snapshots
+  // while restoring a session. Explicit logout still purges persistent cache.
+  catalogCache.invalidatePending();
 }
 export const clearCatalogCache = () => catalogCache.clear();
 

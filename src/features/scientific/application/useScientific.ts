@@ -66,7 +66,7 @@ export function useEstimates(
       return loadCachedCatalog({
         cache: catalogCache,
         scope: JSON.stringify([
-          env.apiUrl,
+          env.apiUrl ?? '',
           'scientific-estimates-v2',
           user.id,
           includeSatellite ? 'satellite' : 'historical',
