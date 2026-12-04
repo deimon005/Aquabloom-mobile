@@ -39,13 +39,13 @@ el emulador, con SecureStore nativo. El [transporte de QA](../src/infrastructure
 usa una cuenta sintética separada (`session-expiry-qa@example.test`) cuya
 sesión vence y cuya renovación se rechaza; las demás cuentas siguen renovando.
 
-| Comprobación en el APK | Resultado |
-| --- | --- |
-| Sin sesión, la observación privada pide iniciar sesión | passed |
-| Tras iniciar sesión se abre el formulario del lago solicitado | passed |
-| Al vencer, el formulario privado desaparece en el mismo proceso | passed |
-| Al volver a autenticar se abre la misma observación | passed |
-| La cuenta sintética queda cerrada al final | passed |
+| Comprobación en el APK                                          | Resultado |
+| --------------------------------------------------------------- | --------- |
+| Sin sesión, la observación privada pide iniciar sesión          | passed    |
+| Tras iniciar sesión se abre el formulario del lago solicitado   | passed    |
+| Al vencer, el formulario privado desaparece en el mismo proceso | passed    |
+| Al volver a autenticar se abre la misma observación             | passed    |
+| La cuenta sintética queda cerrada al final                      | passed    |
 
 Informe: [AQU-314-android-session-expiry.json](evidence/AQU-314-android-session-expiry.json)
 (API 37, x86_64, APK sha256 `6ca6d76d…b581`). Se repite con
