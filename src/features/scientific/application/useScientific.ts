@@ -4,6 +4,7 @@ import { loadCachedCatalog } from '../../offline/data/cache';
 import { catalogCache } from '../../offline/data/catalogCache';
 import { parseLakeEstimates } from '../data/dto/estimateDto';
 import type { EstimateRequestOptions } from '../data/estimatesApi';
+import { isActiveScientificJobStatus } from '../domain/job';
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { env } from '../../../config/env';
 import { useCurrentUser } from '../../auth/application/useCurrentUser';
@@ -11,8 +12,11 @@ import { isCatalogId } from '../../../domain/catalogId';
 import {
   loadEstimates,
   loadJob,
+  scientificJobOrganizationId,
   type ScientificSource,
 } from './scientificSource';
+
+export const SCIENTIFIC_JOB_POLL_INTERVAL_MS = 5_000;
 
 export function useEstimates(
   lakeId: string,
@@ -77,8 +81,17 @@ export function useEstimates(
         : undefined,
   };
 }
-export function useScientificJob(jobId: string, source: ScientificSource) {
+
+export function useScientificJob(
+  jobId: string,
+  source: ScientificSource,
+  organizationId: string | undefined = scientificJobOrganizationId,
+) {
   const { user } = useCurrentUser();
+  const normalizedOrganization =
+    source === 'live' && organizationId && isCatalogId(organizationId)
+      ? organizationId.toLowerCase()
+      : undefined;
   return useQuery({
     queryKey: [
       'scientific',
@@ -87,14 +100,25 @@ export function useScientificJob(jobId: string, source: ScientificSource) {
       source,
       'job',
       jobId.toLowerCase(),
+      normalizedOrganization,
     ],
-    // No published scientific-job route: only run queries in explicit demo mode.
-    enabled: Boolean(user) && isCatalogId(jobId) && source === 'demo',
-    networkMode: 'always',
-    queryFn: ({ signal }) => loadJob(source, jobId, signal),
+    enabled:
+      Boolean(user) &&
+      isCatalogId(jobId) &&
+      (source === 'demo' ||
+        (source === 'live' && Boolean(normalizedOrganization))),
+    gcTime: source === 'live' ? 0 : undefined,
+    networkMode: source === 'demo' ? 'always' : 'online',
+    queryFn: ({ signal }) =>
+      loadJob(source, jobId, signal, normalizedOrganization),
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
-    refetchInterval: false,
+    refetchInterval: ({ state }) => {
+      if (source !== 'live' || state.status === 'error') return false;
+      return state.data && isActiveScientificJobStatus(state.data.status)
+        ? SCIENTIFIC_JOB_POLL_INTERVAL_MS
+        : false;
+    },
   });
 }

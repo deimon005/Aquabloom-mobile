@@ -96,9 +96,7 @@ it('supports live estimates with include_satellite opt-in and shows unpublished 
   ).toBeTruthy();
   expect(screen.getByText('Fuente: Adquisición satelital')).toBeTruthy();
   expect(
-    screen.getByText(
-      /API publicada no incluye una ruta para consultar trabajos/,
-    ),
+    screen.getByText(/EXPO_PUBLIC_SCIENTIFIC_JOB_ORGANIZATION_ID/),
   ).toBeTruthy();
   expect(
     screen.queryByLabelText('Identificador UUID del trabajo científico'),
@@ -301,13 +299,11 @@ it('rejects a result missing from the selected lake and preserves the demo retur
   ).toEqual({ id: lakeId, demo: '1' });
 });
 
-it('shows accurate unpublished status on ScientificJobScreen in live mode without requesting remote jobs', async () => {
+it('shows accurate disabled status on ScientificJobScreen without organizationId and renders live job when organizationId is provided', async () => {
   jobs.mockReturnValue({ isPending: true });
-  await render(<ScientificJobScreen jobId={demoJobIds[1]} />);
+  const view = await render(<ScientificJobScreen jobId={demoJobIds[1]} />);
   expect(
-    screen.getByText(
-      /La API publicada no incluye una ruta para consultar trabajos/,
-    ),
+    screen.getByText(/EXPO_PUBLIC_SCIENTIFIC_JOB_ORGANIZATION_ID/),
   ).toBeTruthy();
   expect(screen.queryByText('Cargando trabajo…')).toBeNull();
   await fireEvent.press(
@@ -317,6 +313,28 @@ it('shows accurate unpublished status on ScientificJobScreen in live mode withou
     pathname: '/scientific/jobs/[jobId]',
     params: { jobId: demoJobIds[1], demo: '1' },
   });
+
+  jobs.mockReturnValue({
+    data: {
+      id: demoJobIds[1],
+      job_type: 'estimation',
+      status: 'running',
+      updated_at: null,
+    },
+    isPending: false,
+    isError: false,
+    isFetching: false,
+    refetch,
+  });
+  await view.rerender(
+    <ScientificJobScreen
+      jobId={demoJobIds[1]}
+      organizationId="33333333-3333-4333-8333-333333333333"
+    />,
+  );
+  expect(screen.getByText('Tipo: Estimación')).toBeTruthy();
+  expect(screen.getByText('Estado: En ejecución')).toBeTruthy();
+  expect(screen.getByText('Actualizado: No informado')).toBeTruthy();
 });
 
 it.each(scientificJobStatuses)(

@@ -1,15 +1,23 @@
 import { OfflineCacheMissError } from '../../offline/data/cache';
 import { ApiError } from '../../../infrastructure/http/http';
 import type { EstimatePoint, EstimateScope } from '../domain/estimate';
-import type { ScientificJobStatus } from '../domain/job';
+import type { ScientificJobStatus, ScientificJobType } from '../domain/job';
 
 export const jobLabels: Record<ScientificJobStatus, string> = {
+  pending: 'Pendiente',
   queued: 'En cola',
   running: 'En ejecución',
   completed: 'Completado',
   failed: 'Fallido',
   cancelled: 'Cancelado',
 };
+
+export const jobTypeLabels: Record<ScientificJobType, string> = {
+  training: 'Entrenamiento',
+  modeling: 'Modelado',
+  estimation: 'Estimación',
+};
+
 export function scopeLabel(scope: EstimateScope) {
   return scope === 'historical_and_satellite_points'
     ? 'Puntos históricos y adquisición satelital'
@@ -31,7 +39,9 @@ export function hasEstimateCoordinates(estimate: EstimatePoint) {
 }
 
 export function canRetryScientific(error: unknown) {
-  return !(error instanceof ApiError && [401, 403, 404].includes(error.status));
+  return !(
+    error instanceof ApiError && [401, 403, 404, 422].includes(error.status)
+  );
 }
 
 export function scientificError(error: unknown) {
@@ -41,6 +51,8 @@ export function scientificError(error: unknown) {
       return 'Tu sesión venció. Inicia sesión nuevamente.';
     if (error.status === 403)
       return 'No tienes permiso para consultar estos datos científicos.';
+    if (error.status === 422)
+      return 'La solicitud científica no es válida. Verifica los identificadores y el contexto de organización.';
     if ([408, 429, 500, 502, 503, 504].includes(error.status))
       return 'Servicio científico temporalmente no disponible. Puedes reintentar.';
     if (error.status === 404)

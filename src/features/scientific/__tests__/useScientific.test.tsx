@@ -4,7 +4,11 @@ import { Text } from 'react-native';
 import { render } from '@testing-library/react-native';
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useCurrentUser } from '../../auth/application/useCurrentUser';
-import { useEstimates, useScientificJob } from '../application/useScientific';
+import {
+  SCIENTIFIC_JOB_POLL_INTERVAL_MS,
+  useEstimates,
+  useScientificJob,
+} from '../application/useScientific';
 import {
   loadEstimates,
   loadJob,
@@ -30,6 +34,7 @@ jest.mock('../../auth/application/useCurrentUser', () => ({
 jest.mock('../application/scientificSource', () => ({
   loadEstimates: jest.fn(),
   loadJob: jest.fn(),
+  scientificJobOrganizationId: '33333333-3333-4333-8333-333333333333',
 }));
 jest.mock('../../../config/env', () => ({
   env: { apiUrl: 'https://api.example.test' },
@@ -38,6 +43,7 @@ jest.mock('../../../config/env', () => ({
 const query = useQuery as jest.Mock;
 const session = useCurrentUser as jest.Mock;
 const id = '11111111-1111-4111-8111-111111111111';
+const organizationId = '33333333-3333-4333-8333-333333333333';
 const emptyResponse = {
   items: [],
   model_status: 'experimental' as const,
@@ -48,13 +54,15 @@ function Probe({
   source,
   value = id,
   includeSatellite = false,
+  orgId,
 }: {
   source: ScientificSource;
   value?: string;
   includeSatellite?: boolean;
+  orgId?: string;
 }) {
   useEstimates(value, source, { includeSatellite });
-  useScientificJob(value, source);
+  useScientificJob(value, source, orgId);
   return <Text>Query probe</Text>;
 }
 
@@ -69,7 +77,7 @@ beforeEach(() => {
 });
 
 it.each(['demo', 'live'] as const)(
-  'keys %s estimates by API, user, source, identity and satellite opt-in, and only enables jobs in demo mode',
+  'keys %s estimates and jobs by API, user, source, identity and organization/satellite scope',
   async (source) => {
     await render(<Probe source={source} />);
     const options = query.mock.calls.map(([value]) => value);
@@ -89,21 +97,30 @@ it.each(['demo', 'live'] as const)(
       source,
       'job',
       id,
+      source === 'live' ? organizationId : undefined,
     ]);
     expect(options[0].enabled).toBe(true);
-    expect(options[1].enabled).toBe(source === 'demo');
-    expect(options[1].refetchInterval).toBe(false);
+    expect(options[1].enabled).toBe(true);
+    expect(options[1].gcTime).toBe(source === 'live' ? 0 : undefined);
     const controller = new AbortController();
     await options[0].queryFn({ signal: controller.signal });
     expect(loadEstimates).toHaveBeenCalledWith(source, id, controller.signal, {
       includeSatellite: false,
     });
-    if (source === 'demo') {
-      await options[1].queryFn({ signal: controller.signal });
-      expect(loadJob).toHaveBeenCalledWith(source, id, controller.signal);
-    }
+    await options[1].queryFn({ signal: controller.signal });
+    expect(loadJob).toHaveBeenCalledWith(
+      source,
+      id,
+      controller.signal,
+      source === 'live' ? organizationId : undefined,
+    );
   },
 );
+
+it('does not enable live job queries when organizationId is invalid or missing', async () => {
+  await render(<Probe source="live" orgId="invalid-org" />);
+  expect(query.mock.calls[1][0].enabled).toBe(false);
+});
 
 it('does not enable requests before a user session is available', async () => {
   session.mockReturnValue({ user: null });
@@ -190,7 +207,7 @@ it('uses a dated, account-, lake-, and satellite-scoped snapshot offline and ref
   });
 });
 
-it.each([401, 403, 422, 503])(
+it.each([401, 403, 404, 422, 503])(
   'does not expose stored results after HTTP %s',
   async (status) => {
     await render(<Probe source="live" />);
@@ -199,7 +216,7 @@ it.each([401, 403, 422, 503])(
     await expect(query.mock.calls[0][0].queryFn({})).rejects.toBe(error);
     expect(catalogCache.read).not.toHaveBeenCalled();
     expect(catalogCache.remove).toHaveBeenCalledTimes(
-      status === 401 || status === 403 ? 1 : 0,
+      status === 401 || status === 403 || status === 404 ? 1 : 0,
     );
   },
 );
@@ -213,4 +230,28 @@ it('uses the authorized snapshot if connectivity drops during a request', async 
   await expect(query.mock.calls[0][0].queryFn({})).resolves.toMatchObject({
     source: 'cache',
   });
+});
+
+it('polls active live jobs every 5s and stops for terminal statuses, errors, or demo mode', async () => {
+  await render(<Probe source="live" />);
+  const liveInterval = query.mock.calls[1][0].refetchInterval;
+  for (const status of ['pending', 'queued', 'running'] as const) {
+    expect(
+      liveInterval({ state: { status: 'success', data: { status } } }),
+    ).toBe(SCIENTIFIC_JOB_POLL_INTERVAL_MS);
+  }
+  for (const status of ['completed', 'failed', 'cancelled'] as const) {
+    expect(
+      liveInterval({ state: { status: 'success', data: { status } } }),
+    ).toBe(false);
+  }
+  expect(
+    liveInterval({ state: { status: 'error', data: { status: 'running' } } }),
+  ).toBe(false);
+
+  await render(<Probe source="demo" />);
+  const demoInterval = query.mock.calls[3][0].refetchInterval;
+  expect(
+    demoInterval({ state: { status: 'success', data: { status: 'running' } } }),
+  ).toBe(false);
 });

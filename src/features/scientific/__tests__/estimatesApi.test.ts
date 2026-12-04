@@ -1,3 +1,4 @@
+import { ApiError } from '../../../infrastructure/http/http';
 import { fetchLakeEstimates } from '../data/estimatesApi';
 import { parseLakeEstimates } from '../data/dto/estimateDto';
 
@@ -69,6 +70,17 @@ it('maps the published response conservatively, strips unmapped fields, and supp
   );
 });
 
+it('accepts an empty estimate list as a valid Gateway response', async () => {
+  const empty = {
+    items: [],
+    model_status: 'experimental' as const,
+    scope: 'historical_dataset_points' as const,
+  };
+  await expect(
+    fetchLakeEstimates(lakeId, undefined, async () => empty),
+  ).resolves.toEqual(empty);
+});
+
 it('acepta un resultado sin coordenadas sin inventarlas', () => {
   const response = parseLakeEstimates(lakeId, {
     items: [{ ...estimate, latitude: null, longitude: null }],
@@ -79,7 +91,8 @@ it('acepta un resultado sin coordenadas sin inventarlas', () => {
   expect(response.items[0].longitude).toBeNull();
 });
 
-it('rechaza respuestas inválidas, sin alcance/estado o de otro lago', () => {
+it('rechaza respuestas inválidas, vacías sin esquema, sin alcance/estado o de otro lago', () => {
+  expect(() => parseLakeEstimates(lakeId, {})).toThrow();
   expect(() =>
     parseLakeEstimates(lakeId, {
       items: [{ ...estimate, unit: '' }],
@@ -116,6 +129,17 @@ it('rechaza respuestas inválidas, sin alcance/estado o de otro lago', () => {
     }),
   ).toThrow('otro lago');
 });
+
+it.each([401, 403, 404, 422, 503])(
+  'preserves HTTP %s rejections from the estimates endpoint',
+  async (status) => {
+    await expect(
+      fetchLakeEstimates(lakeId, undefined, async () => {
+        throw new ApiError(status, 'rechazo');
+      }),
+    ).rejects.toMatchObject({ status });
+  },
+);
 
 it('rechaza identificadores inválidos antes de solicitar datos', async () => {
   const request = jest.fn();
