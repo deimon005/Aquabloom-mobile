@@ -457,3 +457,32 @@ it('blocks finalization when the selected photograph cannot be previewed', async
     screen.getByRole('button', { name: 'Finalizar observación' }),
   ).toBeEnabled();
 });
+
+it('allows finalization when the selected photo preview recovers at the same URI', async () => {
+  await fixture();
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Tomar fotografía' }),
+  );
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Capturar ubicación' }),
+  );
+
+  const preview = screen.getByLabelText(
+    'Vista previa de la fotografía de terreno',
+  );
+  await fireEvent(preview, 'error');
+  expect(
+    screen.getByRole('button', { name: 'Finalizar observación' }),
+  ).toBeDisabled();
+
+  await fireEvent(preview, 'load');
+
+  expect(
+    screen.queryByText(
+      'La fotografía no está disponible para vista previa. Reemplázala antes de completar la observación.',
+    ),
+  ).toBeNull();
+  expect(
+    screen.getByRole('button', { name: 'Finalizar observación' }),
+  ).toBeEnabled();
+});

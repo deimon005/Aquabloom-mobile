@@ -8,12 +8,14 @@ export function PhotoPreview({
   busy,
   onCapture,
   onUnavailable,
+  onAvailable,
   children,
 }: {
   uri: string | null;
   busy: boolean;
   onCapture: () => void;
   onUnavailable: (uri: string) => void;
+  onAvailable: (uri: string) => void;
   children?: ReactNode;
 }) {
   const [failedUri, setFailedUri] = useState<string | null>(null);
@@ -34,6 +36,7 @@ export function PhotoPreview({
             resizeMode="contain"
             onLoad={() => {
               setFailedUri((previous) => (previous === uri ? null : previous));
+              onAvailable(uri);
             }}
             onError={() => {
               setFailedUri(uri);

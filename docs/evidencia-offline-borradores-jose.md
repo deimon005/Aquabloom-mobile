@@ -43,7 +43,7 @@ bloque científico (`AQU-338–340`) y las tareas asignadas a otros integrantes
 | [AQU-327](https://linear.app/aquabloom/issue/AQU-327) | La segunda cuenta no accede a los archivos de la primera y la primera recupera pendientes | **Aprobado** en APK release `v1`: al cambiar de `franco@example.test` (`33333333…`) a `session-expiry-qa@example.test` (`44444444…`) se muestran `0` borradores; cuenta B guarda su propio borrador (`QA327-CUENTA-B`, UUID `b75524d2-c17b-4864-b59d-a17411448e45`); al volver, cuenta A recupera solo su borrador (`06`, `07`)                                                                  | `nativePhotoStorage.ts`, `nativePhotoStorage.test.ts`, `ObservationScreen.test.tsx`, `e2e/observations.spec.ts` (web)                                                                              | PR #5 (`native-apk-upgrade.json`, `native-restart-offline.json`)                                                                                                                                                                      |
 | [AQU-328](https://linear.app/aquabloom/issue/AQU-328) | Editar conserva el UUID y eliminar retira solo el borrador elegido y su foto              | **Aprobado** en APK release `v1` + auditoría de disco: segundo borrador (`QA328-DESCARTABLE`) editado a `QA328-EDITADO` con reemplazo de foto; `Conservar borrador` cancela sin perderlo; `Confirmar eliminación` retira solo `QA328-EDITADO` y deja `0` archivos huérfanos en `observation-photos-v1/` (`04`)                                                                                   | `scripts/observation-store.test.mjs`, `ObservationScreen.test.tsx`, `e2e/observations.spec.ts` (web)                                                                                               | PR #5 (`native-apk-upgrade.json`, `native-restart-offline.json`) y [AQU-288](https://linear.app/aquabloom/issue/AQU-288)                                                                                                              |
 | [AQU-337](https://linear.app/aquabloom/issue/AQU-337) | La reconexión durante la edición conserva campos, fotos, UUID y estado local              | **Aprobado** en APK release `v1`: edición sin guardar (`QA337-EDICION-RECONEXION`) en modo avión → desactivar modo avión (`airplane_mode_on=0`) → refresco de catálogo sin perder nota/foto/GPS → guardado posterior deja 1 solo borrador (`05`)                                                                                                                                                 | `ObservationScreen.test.tsx`, `e2e/observations.spec.ts` (web)                                                                                                                                     | PR #5 (`docs/cierre-jose-sprint3.md`: verificación previa en componente RN)                                                                                                                                                           |
-| [AQU-349](https://linear.app/aquabloom/issue/AQU-349) | Pasan guardado, recuperación, edición, eliminación y foto faltante en el candidato        | **Aprobado** sobre los APK de `eb93c67` (`v1`, `v2`, `v3-inspect`) con `0` bloqueos fatales (`FATAL EXCEPTION = 0`) en `adb-logcat-filtered.log`                                                                                                                                                                                                                                                 | Suite completa Jest, `scripts/observation-store.test.mjs` y `e2e/observations.spec.ts` (web)                                                                                                       | PR #5 (`native-apk-upgrade.json` 8/8, `native-restart-offline.json` 8/8)                                                                                                                                                              |
+| [AQU-349](https://linear.app/aquabloom/issue/AQU-349) | Pasan guardado, recuperación, edición, eliminación y foto faltante en el candidato        | **Aprobado** sobre los APK de `eb93c67` (`v1`, `v2`, `v3-inspect`): `0` fatal atribuidos al proceso de la app; 7 del `UiAutomationService` del arnés, clasificados por PID y traza en `adb-logcat-filtered.log`                                                                                                                                                                                  | Suite completa Jest, `scripts/observation-store.test.mjs` y `e2e/observations.spec.ts` (web)                                                                                                       | PR #5 (`native-apk-upgrade.json` 8/8, `native-restart-offline.json` 8/8)                                                                                                                                                              |
 | [AQU-350](https://linear.app/aquabloom/issue/AQU-350) | Al actualizar el APK se conservan campos, fotos y propiedad por cuenta                    | **Aprobado** mediante `adb install -r` de APK release `v1` (`versionCode=1`, `5d2e5150…`) → APK release `v2` (`versionCode=2`, `bd629b53…`) en modo avión: SQLite `user_version=2`, 2 filas multi-cuenta, campos, GPS y fotos intactas (`08`)                                                                                                                                                    | `scripts/observation-store.test.mjs` (migración transaccional `v1 -> v2` y reapertura multi-cuenta)                                                                                                | PR #5 (`jose-qa-v1.apk -> jose-qa-v2.apk`, 8/8)                                                                                                                                                                                       |
 | [AQU-351](https://linear.app/aquabloom/issue/AQU-351) | Repetir protección al cambiar de cuenta y recuperación al volver                          | **Aprobado** en APK release `v2` tras actualización: cambio `franco@example.test -> session-expiry-qa@example.test` recupera solo `QA327-CUENTA-B` (1 borrador) y regreso recupera solo `QA337-EDICION-RECONEXION` (1 borrador) (`09`)                                                                                                                                                           | `nativePhotoStorage.test.ts`, `scripts/observation-store.test.mjs`, `ObservationScreen.test.tsx`, `e2e/observations.spec.ts` (web)                                                                 | PR #5 (`native-apk-upgrade.json`, `native-restart-offline.json`)                                                                                                                                                                      |
 | [AQU-352](https://linear.app/aquabloom/issue/AQU-352) | Registrar pasos, capturas, resultados y defectos con enlace al APK y AQU-288              | **Aprobado**: evidencia nativa reproducible en [`qa/evidence/aqu-315-352-android-2026-12-04/`](../qa/evidence/aqu-315-352-android-2026-12-04/manifest.json) (11 capturas, informe JSON, log ADB filtrado y hashes SHA-256)                                                                                                                                                                       | Este documento, [`qa/README.md`](../qa/README.md), [`qa/android-offline-drafts.ps1`](../qa/android-offline-drafts.ps1) y [`qa/inspect-android-drafts-db.mjs`](../qa/inspect-android-drafts-db.mjs) | [PR #5](https://github.com/deimon005/Aquabloom-mobile/pull/5), [entrega en borrador](https://github.com/deimon005/Aquabloom-mobile/releases/tag/untagged-b744ce236176ac18ddca), [AQU-288](https://linear.app/aquabloom/issue/AQU-288) |
@@ -77,8 +77,10 @@ bloque científico (`AQU-338–340`) y las tareas asignadas a otros integrantes
   - Manifiesto de integridad (SHA-256 y tamaños de APKs, JSON, log ADB y 11
     capturas):
     [`manifest.json`](../qa/evidence/aqu-315-352-android-2026-12-04/manifest.json)
-  - Log ADB filtrado y saneado (508 líneas, `0` `FATAL EXCEPTION` para
-    `com.aquabloom.mobile.qa`, sin tokens ni contraseñas):
+  - Log ADB filtrado y saneado (508 líneas): 7 eventos `FATAL EXCEPTION` fueron
+    correlacionados con sus PID y la traza `UiAutomationService` del arnés;
+    ninguno correspondió al proceso `com.aquabloom.mobile.qa`. Sin tokens ni
+    contraseñas:
     [`adb-logcat-filtered.log`](../qa/evidence/aqu-315-352-android-2026-12-04/adb-logcat-filtered.log)
   - Capturas Android reales (`1080×2400`):
     - [`01-aqu315-325-guardado-offline-1.png`](../qa/evidence/aqu-315-352-android-2026-12-04/01-aqu315-325-guardado-offline-1.png)
@@ -92,6 +94,25 @@ bloque científico (`AQU-338–340`) y las tareas asignadas a otros integrantes
     - [`09-aqu351-post-upgrade-aislamiento.png`](../qa/evidence/aqu-315-352-android-2026-12-04/09-aqu351-post-upgrade-aislamiento.png)
     - [`10-aqu326-foto-faltante-campos-conservados.png`](../qa/evidence/aqu-315-352-android-2026-12-04/10-aqu326-foto-faltante-campos-conservados.png)
     - [`11-aqu326-foto-reemplazada-guardada.png`](../qa/evidence/aqu-315-352-android-2026-12-04/11-aqu326-foto-reemplazada-guardada.png)
+
+## Procedencia del arnés y APKs
+
+Los APK QA de la corrida se compilaron desde el commit de producto
+[`eb93c67f86e563748ef6562e51a38e09d47cd209`](https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209).
+El arnés que ejecutó y registró la corrida corresponde al commit
+[`3e5d5e4`](https://github.com/deimon005/Aquabloom-mobile/commit/3e5d5e4), separado del
+código usado para compilar los APK. Los valores completos se conservan en el
+informe y el manifiesto; nunca se infiere el commit de compilación desde el
+checkout del arnés.
+
+Los APK no están alojados en el repositorio. Para regenerarlos desde el commit
+de producto, sigue los pasos de compilación nativa de abajo y compara los
+metadatos y SHA-256 obtenidos con los registrados en
+[`manifest.json`](../qa/evidence/aqu-315-352-android-2026-12-04/manifest.json).
+El comando Gradle usado fue
+`./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon`;
+los tres APK se generaron con `EXPO_PUBLIC_AQUABLOOM_QA=1` en un checkout
+temporal de ese commit. El `versionCode` fue 1, 2 y 3 respectivamente.
 
 ## Defectos detectados y correcciones
 
@@ -139,6 +160,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File qa/android-offline-drafts.ps
   -ApkV1 C:\ruta\aquabloom-qa-v1-eb93c67.apk `
   -ApkV2 C:\ruta\aquabloom-qa-v2-eb93c67.apk `
   -ApkV3Inspect C:\ruta\aquabloom-qa-v3-inspect-eb93c67.apk `
+  -ApkBuildCommitV1 eb93c67f86e563748ef6562e51a38e09d47cd209 `
+  -ApkBuildCommitV2 eb93c67f86e563748ef6562e51a38e09d47cd209 `
+  -ApkBuildCommitV3Inspect eb93c67f86e563748ef6562e51a38e09d47cd209 `
+  -ApkBuildUrlV1 https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209 `
+  -ApkBuildUrlV2 https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209 `
+  -ApkBuildUrlV3Inspect https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209 `
   -EvidenceDir test-results/android-offline-drafts `
   -CleanInstall
 ```
@@ -147,17 +174,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File qa/android-offline-drafts.ps
 
 ### A. Ejecución nativa Android (`eb93c67`, 4 de diciembre de 2026)
 
-| Comprobación nativa Android                                     | APK / Build                             | Resultado                                                                                               |
-| --------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Instalación limpia + SHA-256 + doble guardado offline (AQU-315) | `v1` release (`debuggable=false`)       | Aprobado (`airplane_mode_on=1`, 1 borrador, UUID único `d6e5ced9-e837-498f-bf09-6bcb47c91bc0`)          |
-| Reinicio en frío en modo avión y recuperación (AQU-316 / 325)   | `v1` release (`debuggable=false`)       | Aprobado (`am force-stop`, nota, foto virtual, GPS `-39.64/-72.33` y estado pendiente recuperados)      |
-| Edición + reemplazo de foto + eliminación selectiva (AQU-328)   | `v1` release + auditoría disco `v3`     | Aprobado (`Conservar borrador` preserva; `Confirmar eliminación` borra solo elegido, `0` huérfanos)     |
-| Edición offline sin guardar → reconexión → guardado (AQU-337)   | `v1` release (`debuggable=false`)       | Aprobado (`airplane_mode_on=1 -> 0`, campos/foto/GPS preservados sin duplicar borrador)                 |
-| Aislamiento multi-cuenta A → B → A (AQU-327)                    | `v1` release (`debuggable=false`)       | Aprobado (`session-expiry-qa@example.test` ve 0 ajenos y guarda propio; `franco@example.test` recupera) |
-| Actualización in-place `adb install -r` `v1 -> v2` (AQU-350)    | `v1 -> v2` release (`versionCode 1->2`) | Aprobado en modo avión: SQLite `user_version=2`, 2 filas multi-cuenta y fotos preservadas               |
-| Repetición de aislamiento tras actualizar (AQU-351)             | `v2` release (`debuggable=false`)       | Aprobado (cuenta B ve solo su borrador; cuenta A recupera solo su borrador)                             |
-| Foto faltante en disco → reemplazo sin cambiar UUID (AQU-326)   | `v3-inspect` (`debuggable=true`)        | Aprobado (alerta roja, `Finalizar observación` deshabilitado, reemplazo conserva UUID exacto)           |
-| Estabilidad de proceso (logcat ADB filtrado)                    | `v1`, `v2`, `v3-inspect`                | Aprobado (`0` `FATAL EXCEPTION` para `com.aquabloom.mobile.qa` en 508 líneas filtradas)                 |
+| Comprobación nativa Android                                     | APK / Build                             | Resultado                                                                                                    |
+| --------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Instalación limpia + SHA-256 + doble guardado offline (AQU-315) | `v1` release (`debuggable=false`)       | Aprobado (`airplane_mode_on=1`, 1 borrador, UUID único `d6e5ced9-e837-498f-bf09-6bcb47c91bc0`)               |
+| Reinicio en frío en modo avión y recuperación (AQU-316 / 325)   | `v1` release (`debuggable=false`)       | Aprobado (`am force-stop`, nota, foto virtual, GPS `-39.64/-72.33` y estado pendiente recuperados)           |
+| Edición + reemplazo de foto + eliminación selectiva (AQU-328)   | `v1` release + auditoría disco `v3`     | Aprobado (`Conservar borrador` preserva; `Confirmar eliminación` borra solo elegido, `0` huérfanos)          |
+| Edición offline sin guardar → reconexión → guardado (AQU-337)   | `v1` release (`debuggable=false`)       | Aprobado (`airplane_mode_on=1 -> 0`, campos/foto/GPS preservados sin duplicar borrador)                      |
+| Aislamiento multi-cuenta A → B → A (AQU-327)                    | `v1` release (`debuggable=false`)       | Aprobado (`session-expiry-qa@example.test` ve 0 ajenos y guarda propio; `franco@example.test` recupera)      |
+| Actualización in-place `adb install -r` `v1 -> v2` (AQU-350)    | `v1 -> v2` release (`versionCode 1->2`) | Aprobado en modo avión: SQLite `user_version=2`, 2 filas multi-cuenta y fotos preservadas                    |
+| Repetición de aislamiento tras actualizar (AQU-351)             | `v2` release (`debuggable=false`)       | Aprobado (cuenta B ve solo su borrador; cuenta A recupera solo su borrador)                                  |
+| Foto faltante en disco → reemplazo sin cambiar UUID (AQU-326)   | `v3-inspect` (`debuggable=true`)        | Aprobado (alerta roja, `Finalizar observación` deshabilitado, reemplazo conserva UUID exacto)                |
+| Estabilidad de proceso (logcat ADB filtrado)                    | `v1`, `v2`, `v3-inspect`                | Aprobado (`0` fatal de la app; 7 fatal del servicio UiAutomationService del arnés, atribuidos por PID/traza) |
 
 ### B. Verificaciones automatizadas no nativas (Node / Jest / Playwright web)
 

@@ -4,6 +4,12 @@
   [string] $ApkV1 = '',
   [string] $ApkV2 = '',
   [string] $ApkV3Inspect = '',
+  [string] $ApkBuildCommitV1 = '',
+  [string] $ApkBuildCommitV2 = '',
+  [string] $ApkBuildCommitV3Inspect = '',
+  [string] $ApkBuildUrlV1 = '',
+  [string] $ApkBuildUrlV2 = '',
+  [string] $ApkBuildUrlV3Inspect = '',
   [string] $EvidenceDir = 'test-results/android-offline-drafts',
   [switch] $CleanInstall
 )
@@ -62,6 +68,73 @@ function Invoke-DeviceShell {
 
 function Get-FileSha256([string] $Path) {
   return (Get-FileHash -Algorithm SHA256 $Path).Hash.ToLower()
+}
+
+function Get-FatalCrashSummary([string[]] $Lines, [string] $TargetPackage) {
+  $processByPid = @{}
+  foreach ($line in $Lines) {
+    if ($line -match 'Start proc\s+(\d+):([^/\s]+)') {
+      $processByPid[$Matches[1]] = $Matches[2]
+    }
+    if ($line -match 'Process:\s*([^,]+),\s*PID:\s*(\d+)') {
+      $processByPid[$Matches[2]] = $Matches[1].Trim()
+    }
+  }
+
+  $incidents = @()
+  for ($index = 0; $index -lt $Lines.Count; $index++) {
+    if ($Lines[$index] -notmatch 'FATAL EXCEPTION') { continue }
+
+    $header = $Lines[$index]
+    $processId = if ($header -match 'AndroidRuntime\(\s*(\d+)\)') {
+      $Matches[1]
+    } elseif ($header -match '\bPID:\s*(\d+)') {
+      $Matches[1]
+    } else {
+      $null
+    }
+    $block = [System.Collections.Generic.List[string]]::new()
+    $block.Add($header)
+    for ($next = $index + 1; $next -lt $Lines.Count; $next++) {
+      if ($Lines[$next] -match 'FATAL EXCEPTION') { break }
+      $block.Add($Lines[$next])
+      if ($Lines[$next] -match "Couldn't report crash") { break }
+    }
+
+    $process = if ($processId -and $processByPid.ContainsKey($processId)) {
+      [string]$processByPid[$processId]
+    } else {
+      $null
+    }
+    $blockText = $block -join "`n"
+    $classification = if ($process -eq $TargetPackage) {
+      'app'
+    } elseif ($process -and $process -ne $TargetPackage) {
+      'harness_or_system'
+    } elseif ($blockText -match 'UiAutomationService|com\.android\.commands\.uiautomator') {
+      'harness_or_system'
+    } else {
+      'unattributed'
+    }
+    $incidents += [ordered]@{
+      pid = $processId
+      process = $process
+      classification = $classification
+      summary = (($block | Where-Object { $_ -match 'FATAL EXCEPTION|java\.[\w.]+Exception|Process:' } | Select-Object -First 3) -join ' | ')
+    }
+  }
+
+  return [ordered]@{
+    appCount = @($incidents | Where-Object classification -eq 'app').Count
+    harnessOrSystemCount = @($incidents | Where-Object classification -eq 'harness_or_system').Count
+    unattributedCount = @($incidents | Where-Object classification -eq 'unattributed').Count
+    incidents = $incidents
+  }
+}
+
+function Write-Utf8Lf([string] $Path, [string] $Content) {
+  $normalized = $Content.Replace("`r`n", "`n").Replace("`r", "`n")
+  [System.IO.File]::WriteAllText($Path, $normalized, [System.Text.UTF8Encoding]::new($false))
 }
 
 function Get-InstalledApkInfo {
@@ -476,6 +549,17 @@ function Get-ManagedPhotoFiles {
 $report = [ordered]@{
   group = 'AQU-315, AQU-316, AQU-325, AQU-326, AQU-327, AQU-328, AQU-337, AQU-349, AQU-350, AQU-351, AQU-352'
   executedAtUtc = [DateTime]::UtcNow.ToString('o')
+  runnerCommit = ((git -C $repoRoot rev-parse HEAD) -join '').Trim()
+  apkBuildCommits = [ordered]@{
+    v1 = $ApkBuildCommitV1
+    v2 = $ApkBuildCommitV2
+    v3Inspect = $ApkBuildCommitV3Inspect
+  }
+  apkBuildUrls = [ordered]@{
+    v1 = $ApkBuildUrlV1
+    v2 = $ApkBuildUrlV2
+    v3Inspect = $ApkBuildUrlV3Inspect
+  }
   device = [ordered]@{
     serial = $Serial
     model = ((Invoke-DeviceShell getprop ro.product.model) -join '').Trim()
@@ -515,6 +599,8 @@ try {
       throw "SHA-256 de APK v1 instalado ($($installedV1.sha256)) no coincide con el archivo ($hostV1Sha)."
     }
     $report.apks['v1'] = $installedV1
+    $report.apks['v1']['buildCommit'] = $ApkBuildCommitV1
+    $report.apks['v1']['buildUrl'] = $ApkBuildUrlV1
   } else {
     Grant-QaPermissions
     $report.apks['v1'] = Get-InstalledApkInfo
@@ -759,6 +845,8 @@ try {
       throw "AQU-350 fallo: APK v2 no coincide o versionCode no incrementó."
     }
     $report.apks['v2'] = $installedV2
+    $report.apks['v2']['buildCommit'] = $ApkBuildCommitV2
+    $report.apks['v2']['buildUrl'] = $ApkBuildUrlV2
 
     # Open in airplane mode after v1 -> v2 upgrade as Account A
     Open-QaDeepLink "lakes/$qaLakeId/observations"
@@ -822,6 +910,8 @@ try {
       throw "APK v3-inspect no coincide o no es debuggable."
     }
     $report.apks['v3Inspect'] = $installedV3
+    $report.apks['v3Inspect']['buildCommit'] = $ApkBuildCommitV3Inspect
+    $report.apks['v3Inspect']['buildUrl'] = $ApkBuildUrlV3Inspect
 
     # Audit SQLite DB + managed photo files preserved from v1 -> v2 -> v3
     $dbBefore = Pull-AndInspectSqliteDb 'before-aqu326'
@@ -924,32 +1014,39 @@ try {
     $report.checks['AQU-328'].status -eq 'passed' -and
     $report.checks['AQU-337'].status -eq 'passed'
   )
-  $report.checks['AQU-349'] = [ordered]@{
-    status = if ($corePassed) { 'passed' } else { 'partial' }
-    note = 'Regresión nativa de guardado, recuperación offline, edición, eliminación selectiva, reconexión, aislamiento y foto faltante.'
-  }
-
   # Capture sanitized ADB logcat excerpt (errors/crashes check)
   $logcatFile = Join-Path $EvidenceDirAbs 'adb-logcat-filtered.log'
   $rawLogRes = Invoke-AdbQuiet logcat -d -v time ReactNativeJS:V AndroidRuntime:E ActivityManager:I '*:S'
   $sanitizedLog = $rawLogRes.Lines | Where-Object {
     $_ -notmatch 'Bearer\s+|access_token|refresh_token|password'
   }
-  Set-Content -Encoding utf8 -Path $logcatFile -Value $sanitizedLog
-  $fatalCrashLines = @($sanitizedLog | Where-Object { $_ -match 'FATAL EXCEPTION' -and $_ -match $package })
+  Write-Utf8Lf $logcatFile (($sanitizedLog -join "`n") + "`n")
+  $fatalSummary = Get-FatalCrashSummary $sanitizedLog $package
   $report.adbLog = [ordered]@{
     file = 'adb-logcat-filtered.log'
     lineCount = @($sanitizedLog).Count
-    fatalCrashCountForPackage = $fatalCrashLines.Count
+    fatalCrashCountForPackage = $fatalSummary.appCount
+    harnessOrSystemFatalCount = $fatalSummary.harnessOrSystemCount
+    unattributedFatalCount = $fatalSummary.unattributedCount
+    fatalIncidents = $fatalSummary.incidents
     sha256 = Get-FileSha256 $logcatFile
+  }
+  $report.checks['AQU-349'] = [ordered]@{
+    status = if ($corePassed -and $fatalSummary.appCount -eq 0 -and $fatalSummary.unattributedCount -eq 0) { 'passed' } else { 'partial' }
+    note = 'Aprobado solo si las regresiones funcionales pasan, no hay FATAL EXCEPTION atribuido al paquete y todas las excepciones del arnés/sistema se distinguen por PID o por la traza UiAutomationService.'
+    appFatalCount = $fatalSummary.appCount
+    harnessOrSystemFatalCount = $fatalSummary.harnessOrSystemCount
+    unattributedFatalCount = $fatalSummary.unattributedCount
   }
 
   $reportPath = Join-Path $EvidenceDirAbs 'native-android-qa-report.json'
-  $report | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 -Path $reportPath
+  Write-Utf8Lf $reportPath ($report | ConvertTo-Json -Depth 8)
 
   $manifest = [ordered]@{
     generatedAtUtc = [DateTime]::UtcNow.ToString('o')
-    baseCommit = ((git -C $repoRoot rev-parse HEAD) -join '').Trim()
+    runnerCommit = $report.runnerCommit
+    apkBuildCommits = $report.apkBuildCommits
+    apkBuildUrls = $report.apkBuildUrls
     device = $report.device
     apks = $report.apks
     artifacts = @(
@@ -972,7 +1069,7 @@ try {
     })
   }
   $manifestPath = Join-Path $EvidenceDirAbs 'manifest.json'
-  $manifest | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 -Path $manifestPath
+  Write-Utf8Lf $manifestPath ($manifest | ConvertTo-Json -Depth 8)
 
   $report | ConvertTo-Json -Depth 8
 } finally {
