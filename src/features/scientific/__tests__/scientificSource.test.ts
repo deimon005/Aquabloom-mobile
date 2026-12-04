@@ -5,10 +5,12 @@ import {
   demoJobIds,
   loadEstimates,
   loadJob,
+  scientificJobSource,
   scientificSource,
 } from '../application/scientificSource';
 import { ApiError } from '../../../infrastructure/http/http';
 import {
+  canRetryScientific,
   metadata,
   scientificError,
 } from '../presentation/scientificPresentation';
@@ -23,60 +25,133 @@ jest.mock('../data/jobsApi', () => ({
 }));
 
 const lakeId = '11111111-1111-4111-8111-111111111111';
+const organizationId = '33333333-3333-4333-8333-333333333333';
 
-function resolveSourceWithEnv(
-  flag: string | undefined,
-  qaEnabled: boolean,
-  demo?: unknown,
-) {
-  const previous = process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED;
+function resolveSourcesWithEnv({
+  flag,
+  orgId,
+  propOrgId,
+  qaEnabled,
+  demo,
+}: {
+  flag?: string;
+  orgId?: string;
+  propOrgId?: string;
+  qaEnabled: boolean;
+  demo?: unknown;
+}) {
+  const prevFlag = process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED;
+  const prevOrg = process.env.EXPO_PUBLIC_SCIENTIFIC_JOB_ORGANIZATION_ID;
   try {
     if (flag === undefined)
       delete process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED;
     else process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED = flag;
+    if (orgId === undefined)
+      delete process.env.EXPO_PUBLIC_SCIENTIFIC_JOB_ORGANIZATION_ID;
+    else process.env.EXPO_PUBLIC_SCIENTIFIC_JOB_ORGANIZATION_ID = orgId;
 
     jest.doMock('../../../config/androidQa', () => ({
       androidQa: qaEnabled,
     }));
 
-    let result: ReturnType<typeof scientificSource> = 'disabled';
+    let estimatesSource: ReturnType<typeof scientificSource> = 'disabled';
+    let jobSource: ReturnType<typeof scientificJobSource> = 'disabled';
     jest.isolateModules(() => {
       const mod = jest.requireActual<
         typeof import('../application/scientificSource')
       >('../application/scientificSource');
-      result = mod.scientificSource(demo);
+      estimatesSource = mod.scientificSource(demo);
+      jobSource = mod.scientificJobSource(demo, propOrgId);
     });
-    return result;
+    return { estimatesSource, jobSource };
   } finally {
     jest.dontMock('../../../config/androidQa');
-    if (previous === undefined)
+    if (prevFlag === undefined)
       delete process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED;
-    else process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED = previous;
+    else process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED = prevFlag;
+    if (prevOrg === undefined)
+      delete process.env.EXPO_PUBLIC_SCIENTIFIC_JOB_ORGANIZATION_ID;
+    else process.env.EXPO_PUBLIC_SCIENTIFIC_JOB_ORGANIZATION_ID = prevOrg;
   }
 }
 
 beforeEach(() => jest.clearAllMocks());
 
-it('enables live estimates by default, allows explicit false opt-out, and keeps Android QA disabled', () => {
+it('enables live estimates by default, gates live jobs on valid organization UUID, and keeps Android QA / disabled flag respected', () => {
   expect(scientificSource(undefined)).toBe('live');
   expect(scientificSource(['1'])).toBe('live');
   expect(scientificSource('1')).toBe('demo');
-  expect(resolveSourceWithEnv(undefined, false)).toBe('live');
-  expect(resolveSourceWithEnv('true', false)).toBe('live');
-  expect(resolveSourceWithEnv('false', false)).toBe('disabled');
-  expect(resolveSourceWithEnv(undefined, true)).toBe('disabled');
-  expect(resolveSourceWithEnv('true', true)).toBe('disabled');
-  expect(resolveSourceWithEnv('false', true, '1')).toBe('demo');
+  expect(scientificJobSource('1')).toBe('demo');
+  expect(scientificJobSource(undefined, organizationId)).toBe('live');
+
+  expect(resolveSourcesWithEnv({ qaEnabled: false })).toEqual({
+    estimatesSource: 'live',
+    jobSource: 'disabled',
+  });
+  expect(
+    resolveSourcesWithEnv({
+      flag: 'true',
+      orgId: organizationId,
+      qaEnabled: false,
+    }),
+  ).toEqual({
+    estimatesSource: 'live',
+    jobSource: 'live',
+  });
+  expect(
+    resolveSourcesWithEnv({
+      orgId: 'not-a-uuid',
+      qaEnabled: false,
+    }),
+  ).toEqual({
+    estimatesSource: 'live',
+    jobSource: 'disabled',
+  });
+  // Explicit organizationId prop cannot bypass EXPO_PUBLIC_SCIENTIFIC_API_ENABLED=false or androidQa.
+  expect(
+    resolveSourcesWithEnv({
+      flag: 'false',
+      orgId: organizationId,
+      propOrgId: organizationId,
+      qaEnabled: false,
+    }),
+  ).toEqual({
+    estimatesSource: 'disabled',
+    jobSource: 'disabled',
+  });
+  expect(
+    resolveSourcesWithEnv({
+      flag: 'true',
+      orgId: organizationId,
+      propOrgId: organizationId,
+      qaEnabled: true,
+    }),
+  ).toEqual({
+    estimatesSource: 'disabled',
+    jobSource: 'disabled',
+  });
+  expect(
+    resolveSourcesWithEnv({
+      flag: 'false',
+      qaEnabled: true,
+      demo: '1',
+    }),
+  ).toEqual({
+    estimatesSource: 'demo',
+    jobSource: 'demo',
+  });
 });
 
-it('keeps disabled and live job routes quiet and never silently substitutes demo data', async () => {
+it('keeps disabled and unconfigured live job routes quiet and never silently substitutes demo data', async () => {
   await expect(loadEstimates('disabled', lakeId)).rejects.toThrow(
     'deshabilitada',
   );
   await expect(loadJob('disabled', demoJobIds[0])).rejects.toThrow(
     'deshabilitada',
   );
-  await expect(loadJob('live', demoJobIds[0])).rejects.toThrow('no incluye');
+  await expect(
+    loadJob('live', demoJobIds[0], undefined, undefined),
+  ).rejects.toThrow('contexto de organización');
   expect(fetchLakeEstimates).not.toHaveBeenCalled();
   expect(fetchScientificJob).not.toHaveBeenCalled();
 });
@@ -107,7 +182,7 @@ it.each(scientificJobStatuses)(
   },
 );
 
-it('calls live estimates adapter explicitly with AbortSignal and include_satellite opt-in without calling live jobs', async () => {
+it('calls live estimates and job adapters explicitly with AbortSignal, include_satellite opt-in, and organizationId', async () => {
   const controller = new AbortController();
   await loadEstimates('live', lakeId, controller.signal);
   expect(fetchLakeEstimates).toHaveBeenCalledWith(lakeId, controller.signal);
@@ -121,7 +196,13 @@ it('calls live estimates adapter explicitly with AbortSignal and include_satelli
     undefined,
     { includeSatellite: true },
   );
-  expect(fetchScientificJob).not.toHaveBeenCalled();
+
+  await loadJob('live', demoJobIds[0], controller.signal, organizationId);
+  expect(fetchScientificJob).toHaveBeenCalledWith(
+    demoJobIds[0],
+    organizationId,
+    controller.signal,
+  );
 });
 
 it('rejects malformed ids, unknown demo jobs and cancelled reads', async () => {
@@ -133,20 +214,22 @@ it('rejects malformed ids, unknown demo jobs and cancelled reads', async () => {
     loadEstimates('live', lakeId, controller.signal),
   ).rejects.toThrow('cancelada');
   await expect(
-    loadJob('live', demoJobIds[0], controller.signal),
+    loadJob('live', demoJobIds[0], controller.signal, organizationId),
   ).rejects.toThrow('cancelada');
   expect(fetchLakeEstimates).not.toHaveBeenCalled();
   expect(fetchScientificJob).not.toHaveBeenCalled();
 });
 
-it.each([401, 403, 404, 500])(
-  'hides raw server traces for status %s',
+it.each([401, 403, 404, 422, 500, 503])(
+  'hides raw server traces for status %s and classifies retryability',
   (status) => {
-    expect(
-      scientificError(new ApiError(status, 'SQL password=secret')),
-    ).not.toContain('secret');
+    const error = new ApiError(status, 'SQL password=secret');
+    expect(scientificError(error)).not.toContain('secret');
     expect(scientificError(new Error('private stack'))).not.toContain(
       'private',
+    );
+    expect(canRetryScientific(error)).toBe(
+      ![401, 403, 404, 422].includes(status),
     );
   },
 );

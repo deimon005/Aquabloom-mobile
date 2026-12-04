@@ -2,14 +2,22 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { ScientificSource } from '../application/scientificSource';
 import { tokens } from '../../../theme/tokens';
 
-export function ScientificNotice({ source }: { source: ScientificSource }) {
+export function ScientificNotice({
+  source,
+  disabledReason = 'config',
+}: {
+  source: ScientificSource;
+  disabledReason?: 'config' | 'organization';
+}) {
   return (
     <View style={styles.notice}>
       <Text accessibilityRole="header" style={styles.heading}>
         {source === 'demo'
           ? 'DEMOSTRACIÓN LOCAL · Datos sintéticos. Sin consulta al servidor; no son resultados ambientales reales.'
           : source === 'disabled'
-            ? 'Consulta científica remota deshabilitada en esta configuración.'
+            ? disabledReason === 'organization'
+              ? 'Consulta remota de trabajos científicos sin organización configurada · No se realizan solicitudes al servidor.'
+              : 'Consulta científica remota deshabilitada en esta configuración.'
             : 'Estimaciones experimentales de la API · No constituyen mediciones validadas ni acreditan agua segura.'}
       </Text>
       <Text style={styles.body}>

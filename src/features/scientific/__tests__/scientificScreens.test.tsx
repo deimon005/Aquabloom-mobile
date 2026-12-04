@@ -12,7 +12,7 @@ import {
   demoEstimateId,
 } from '../application/scientificSource';
 import { scientificJobStatuses } from '../domain/job';
-import { ApiError } from '../../../infrastructure/http/http';
+import { ApiError, NetworkError } from '../../../infrastructure/http/http';
 import type { EstimatePoint } from '../domain/estimate';
 
 jest.mock('../application/useScientific');
@@ -69,7 +69,7 @@ it('requires explicit opt-in to demo and shows no synthetic result in disabled m
   });
 });
 
-it('supports live estimates with include_satellite opt-in and shows unpublished job status without live job requests', async () => {
+it('supports live estimates with include_satellite opt-in and safe job context notice without leaking env names', async () => {
   estimates.mockReturnValue({
     data: {
       items: [
@@ -96,10 +96,11 @@ it('supports live estimates with include_satellite opt-in and shows unpublished 
   ).toBeTruthy();
   expect(screen.getByText('Fuente: Adquisición satelital')).toBeTruthy();
   expect(
-    screen.getByText(
-      /API publicada no incluye una ruta para consultar trabajos/,
-    ),
+    screen.getByText(/requiere un contexto de organización autorizado/),
   ).toBeTruthy();
+  expect(
+    screen.queryByText(/EXPO_PUBLIC_SCIENTIFIC_JOB_ORGANIZATION_ID/),
+  ).toBeNull();
   expect(
     screen.queryByLabelText('Identificador UUID del trabajo científico'),
   ).toBeNull();
@@ -189,6 +190,33 @@ it('hides stale results on failure, reports permission safely and omits retry', 
   expect(screen.queryByText('Valor: 4.2 mg/m³')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
   expect(refetch).not.toHaveBeenCalled();
+});
+
+it('reports 422 validation rejection without retry and keeps schema errors retryable without raw details', async () => {
+  estimates.mockReturnValue({
+    isError: true,
+    error: new ApiError(422, 'raw pydantic detail'),
+    refetch,
+  });
+  const view = await render(<EstimatesScreen lakeId={lakeId} />);
+  expect(screen.getByText(/La solicitud científica no es válida/)).toBeTruthy();
+  expect(screen.queryByText('raw pydantic detail')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+
+  estimates.mockReturnValue({
+    isError: true,
+    error: new Error('ZodError: invalid_type at items'),
+    refetch,
+  });
+  await view.rerender(<EstimatesScreen lakeId={lakeId} />);
+  expect(
+    screen.getByText(
+      'No pudimos consultar los datos científicos. Reintenta; no se muestran resultados inventados.',
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText(/ZodError/)).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+  expect(refetch).toHaveBeenCalledTimes(1);
 });
 
 it('separates a temporary failure from an empty list and allows retry', async () => {
@@ -301,14 +329,17 @@ it('rejects a result missing from the selected lake and preserves the demo retur
   ).toEqual({ id: lakeId, demo: '1' });
 });
 
-it('shows accurate unpublished status on ScientificJobScreen in live mode without requesting remote jobs', async () => {
+it('shows accurate disabled status on ScientificJobScreen without organizationId and renders live job when organizationId is provided', async () => {
   jobs.mockReturnValue({ isPending: true });
-  await render(<ScientificJobScreen jobId={demoJobIds[1]} />);
+  const view = await render(<ScientificJobScreen jobId={demoJobIds[1]} />);
+  expect(screen.getByText(/sin organización configurada/)).toBeTruthy();
   expect(
-    screen.getByText(
-      /La API publicada no incluye una ruta para consultar trabajos/,
-    ),
+    screen.getByText(/requiere un contexto de organización autorizado/),
   ).toBeTruthy();
+  expect(screen.queryByText(/deshabilitada en esta configuración/i)).toBeNull();
+  expect(
+    screen.queryByText(/EXPO_PUBLIC_SCIENTIFIC_JOB_ORGANIZATION_ID/),
+  ).toBeNull();
   expect(screen.queryByText('Cargando trabajo…')).toBeNull();
   await fireEvent.press(
     screen.getByRole('button', { name: 'Ver trabajo de demostración' }),
@@ -317,6 +348,54 @@ it('shows accurate unpublished status on ScientificJobScreen in live mode withou
     pathname: '/scientific/jobs/[jobId]',
     params: { jobId: demoJobIds[1], demo: '1' },
   });
+
+  jobs.mockReturnValue({
+    data: {
+      id: demoJobIds[1],
+      job_type: 'estimation',
+      status: 'running',
+      updated_at: null,
+    },
+    isPending: false,
+    isError: false,
+    isFetching: false,
+    refetch,
+  });
+  await view.rerender(
+    <ScientificJobScreen
+      jobId={demoJobIds[1]}
+      organizationId="33333333-3333-4333-8333-333333333333"
+    />,
+  );
+  expect(screen.getByText('Tipo: Estimación')).toBeTruthy();
+  expect(screen.getByText('Estado: En ejecución')).toBeTruthy();
+  expect(screen.getByText('Actualizado: No informado')).toBeTruthy();
+});
+
+it('shows config-disabled status on ScientificJobScreen without claiming organization is required when API is disabled', async () => {
+  jest.replaceProperty(scientificSourceModule, 'scientificApiEnabled', false);
+  jest
+    .spyOn(scientificSourceModule, 'scientificJobSource')
+    .mockReturnValue('disabled');
+  await render(
+    <ScientificJobScreen
+      jobId={demoJobIds[1]}
+      organizationId="33333333-3333-4333-8333-333333333333"
+    />,
+  );
+  expect(
+    screen.getByText(
+      'Consulta científica remota deshabilitada en esta configuración.',
+    ),
+  ).toBeTruthy();
+  expect(
+    screen.getByText(
+      'La consulta científica remota está deshabilitada en esta configuración.',
+    ),
+  ).toBeTruthy();
+  expect(
+    screen.queryByText(/requiere un contexto de organización autorizado/),
+  ).toBeNull();
 });
 
 it.each(scientificJobStatuses)(
@@ -390,6 +469,106 @@ it('supports job pending/error states and never renders a stale job after an aut
     screen.getByText('Tu sesión venció. Inicia sesión nuevamente.'),
   ).toBeTruthy();
   expect(screen.queryByText('Estado: En ejecución')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+});
+
+it('shows paused states on ScientificJobScreen without data, on offline retry, and with last-known data', async () => {
+  const organizationId = '33333333-3333-4333-8333-333333333333';
+  jobs.mockReturnValue({
+    isPending: true,
+    isPaused: true,
+    isError: false,
+    isFetching: false,
+    refetch,
+  });
+  const view = await render(
+    <ScientificJobScreen
+      jobId={demoJobIds[1]}
+      organizationId={organizationId}
+    />,
+  );
+  expect(
+    screen.getByText(
+      'Sin conexión. La consulta del trabajo continuará al recuperar internet.',
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText('Cargando trabajo…')).toBeNull();
+
+  // Paused retry after a retryable NetworkError should show waiting-for-connection instead of error retry.
+  jobs.mockReturnValue({
+    isPending: false,
+    isPaused: true,
+    isError: true,
+    error: new NetworkError(),
+    isFetching: false,
+    refetch,
+  });
+  await view.rerender(
+    <ScientificJobScreen
+      jobId={demoJobIds[1]}
+      organizationId={organizationId}
+    />,
+  );
+  expect(
+    screen.getByText(
+      'Sin conexión. La consulta del trabajo continuará al recuperar internet.',
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+
+  // Non-retryable client rejections must stay in error even if paused is reported.
+  jobs.mockReturnValue({
+    isPending: false,
+    isPaused: true,
+    isError: true,
+    error: new ApiError(403, 'forbidden'),
+    isFetching: false,
+    refetch,
+  });
+  await view.rerender(
+    <ScientificJobScreen
+      jobId={demoJobIds[1]}
+      organizationId={organizationId}
+    />,
+  );
+  expect(
+    screen.getByText(
+      'No tienes permiso para consultar estos datos científicos.',
+    ),
+  ).toBeTruthy();
+
+  // Paused with previously fetched data keeps rendering the last job state and disables refresh.
+  jobs.mockReturnValue({
+    data: {
+      id: demoJobIds[1],
+      job_type: 'estimation',
+      status: 'running',
+      updated_at: '2026-10-21T12:35:00Z',
+    },
+    isPending: false,
+    isPaused: true,
+    isError: false,
+    isFetching: false,
+    refetch,
+  });
+  await view.rerender(
+    <ScientificJobScreen
+      jobId={demoJobIds[1]}
+      organizationId={organizationId}
+    />,
+  );
+  expect(
+    screen.getByText(
+      'Sin conexión. El estado mostrado corresponde a la última consulta.',
+    ),
+  ).toBeTruthy();
+  expect(screen.getByText('Estado: En ejecución')).toBeTruthy();
+  const refreshButton = screen.getByRole('button', {
+    name: 'Actualizar estado del trabajo',
+  });
+  expect(refreshButton.props.accessibilityState?.disabled).toBe(true);
+  await fireEvent.press(refreshButton);
+  expect(refetch).not.toHaveBeenCalled();
 });
 
 it('rejects malformed detail/job links before rendering data', async () => {

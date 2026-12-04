@@ -4,7 +4,12 @@ import { Text } from 'react-native';
 import { render } from '@testing-library/react-native';
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useCurrentUser } from '../../auth/application/useCurrentUser';
-import { useEstimates, useScientificJob } from '../application/useScientific';
+import {
+  SCIENTIFIC_JOB_MAX_POLL_UPDATES,
+  SCIENTIFIC_JOB_POLL_INTERVAL_MS,
+  useEstimates,
+  useScientificJob,
+} from '../application/useScientific';
 import {
   loadEstimates,
   loadJob,
@@ -27,10 +32,17 @@ jest.mock('../../offline/data/catalogCache', () => ({
 jest.mock('../../auth/application/useCurrentUser', () => ({
   useCurrentUser: jest.fn(),
 }));
-jest.mock('../application/scientificSource', () => ({
-  loadEstimates: jest.fn(),
-  loadJob: jest.fn(),
-}));
+jest.mock('../application/scientificSource', () => {
+  const actual = jest.requireActual<
+    typeof import('../application/scientificSource')
+  >('../application/scientificSource');
+  return {
+    ...actual,
+    loadEstimates: jest.fn(),
+    loadJob: jest.fn(),
+    scientificJobOrganizationId: '33333333-3333-4333-8333-333333333333',
+  };
+});
 jest.mock('../../../config/env', () => ({
   env: { apiUrl: 'https://api.example.test' },
 }));
@@ -38,6 +50,7 @@ jest.mock('../../../config/env', () => ({
 const query = useQuery as jest.Mock;
 const session = useCurrentUser as jest.Mock;
 const id = '11111111-1111-4111-8111-111111111111';
+const organizationId = '33333333-3333-4333-8333-333333333333';
 const emptyResponse = {
   items: [],
   model_status: 'experimental' as const,
@@ -48,13 +61,15 @@ function Probe({
   source,
   value = id,
   includeSatellite = false,
+  orgId,
 }: {
   source: ScientificSource;
   value?: string;
   includeSatellite?: boolean;
+  orgId?: string;
 }) {
   useEstimates(value, source, { includeSatellite });
-  useScientificJob(value, source);
+  useScientificJob(value, source, orgId);
   return <Text>Query probe</Text>;
 }
 
@@ -69,7 +84,7 @@ beforeEach(() => {
 });
 
 it.each(['demo', 'live'] as const)(
-  'keys %s estimates by API, user, source, identity and satellite opt-in, and only enables jobs in demo mode',
+  'keys %s estimates and jobs by API, user, source, identity and organization/satellite scope',
   async (source) => {
     await render(<Probe source={source} />);
     const options = query.mock.calls.map(([value]) => value);
@@ -89,21 +104,41 @@ it.each(['demo', 'live'] as const)(
       source,
       'job',
       id,
+      source === 'live' ? organizationId : undefined,
     ]);
     expect(options[0].enabled).toBe(true);
-    expect(options[1].enabled).toBe(source === 'demo');
-    expect(options[1].refetchInterval).toBe(false);
+    expect(options[1].enabled).toBe(true);
+    expect(options[1].gcTime).toBe(source === 'live' ? 0 : undefined);
+    expect(options[1].networkMode).toBe(
+      source === 'live' ? 'online' : 'always',
+    );
     const controller = new AbortController();
     await options[0].queryFn({ signal: controller.signal });
     expect(loadEstimates).toHaveBeenCalledWith(source, id, controller.signal, {
       includeSatellite: false,
     });
-    if (source === 'demo') {
-      await options[1].queryFn({ signal: controller.signal });
-      expect(loadJob).toHaveBeenCalledWith(source, id, controller.signal);
-    }
+    await options[1].queryFn({ signal: controller.signal });
+    expect(loadJob).toHaveBeenCalledWith(
+      source,
+      id,
+      controller.signal,
+      source === 'live' ? organizationId : undefined,
+    );
   },
 );
+
+it('isolates job queries across organizations and disables invalid or missing organizationId', async () => {
+  const otherOrg = '44444444-4444-4444-8444-444444444444';
+  const view = await render(<Probe source="live" orgId="invalid-org" />);
+  expect(query.mock.calls[1][0].enabled).toBe(false);
+
+  await view.rerender(
+    <Probe source="live" orgId={` ${otherOrg.toUpperCase()} `} />,
+  );
+  const validOptions = query.mock.calls.at(-1)![0];
+  expect(validOptions.enabled).toBe(true);
+  expect(validOptions.queryKey[6]).toBe(otherOrg);
+});
 
 it('does not enable requests before a user session is available', async () => {
   session.mockReturnValue({ user: null });
@@ -190,7 +225,7 @@ it('uses a dated, account-, lake-, and satellite-scoped snapshot offline and ref
   });
 });
 
-it.each([401, 403, 422, 503])(
+it.each([401, 403, 404, 422, 503])(
   'does not expose stored results after HTTP %s',
   async (status) => {
     await render(<Probe source="live" />);
@@ -199,7 +234,7 @@ it.each([401, 403, 422, 503])(
     await expect(query.mock.calls[0][0].queryFn({})).rejects.toBe(error);
     expect(catalogCache.read).not.toHaveBeenCalled();
     expect(catalogCache.remove).toHaveBeenCalledTimes(
-      status === 401 || status === 403 ? 1 : 0,
+      status === 401 || status === 403 || status === 404 ? 1 : 0,
     );
   },
 );
@@ -214,3 +249,169 @@ it('uses the authorized snapshot if connectivity drops during a request', async 
     source: 'cache',
   });
 });
+
+it('polls active live jobs every 5s and stops for terminal statuses, errors, the update limit, or demo mode', async () => {
+  await render(<Probe source="live" />);
+  const liveInterval = query.mock.calls[1][0].refetchInterval;
+  for (const status of ['pending', 'queued', 'running'] as const) {
+    expect(
+      liveInterval({
+        state: { status: 'success', data: { status }, dataUpdateCount: 1 },
+      }),
+    ).toBe(SCIENTIFIC_JOB_POLL_INTERVAL_MS);
+  }
+  expect(
+    liveInterval({
+      state: {
+        status: 'success',
+        data: { status: 'running' },
+        dataUpdateCount: SCIENTIFIC_JOB_MAX_POLL_UPDATES - 1,
+      },
+    }),
+  ).toBe(SCIENTIFIC_JOB_POLL_INTERVAL_MS);
+  expect(
+    liveInterval({
+      state: {
+        status: 'success',
+        data: { status: 'running' },
+        dataUpdateCount: SCIENTIFIC_JOB_MAX_POLL_UPDATES,
+      },
+    }),
+  ).toBe(false);
+  for (const status of ['completed', 'failed', 'cancelled'] as const) {
+    expect(
+      liveInterval({
+        state: { status: 'success', data: { status }, dataUpdateCount: 1 },
+      }),
+    ).toBe(false);
+  }
+  expect(
+    liveInterval({
+      state: {
+        status: 'error',
+        data: { status: 'running' },
+        dataUpdateCount: 1,
+      },
+    }),
+  ).toBe(false);
+
+  await render(<Probe source="demo" />);
+  const demoInterval = query.mock.calls[3][0].refetchInterval;
+  expect(
+    demoInterval({
+      state: {
+        status: 'success',
+        data: { status: 'running' },
+        dataUpdateCount: 1,
+      },
+    }),
+  ).toBe(false);
+});
+
+it('recovers live jobs on reconnect after NetworkError and refreshes active jobs without retrying rejections or terminal jobs', async () => {
+  await render(<Probe source="live" />);
+  const liveReconnect = query.mock.calls[1][0].refetchOnReconnect;
+  expect(
+    liveReconnect({ state: { status: 'error', error: new NetworkError() } }),
+  ).toBe(true);
+  for (const status of [401, 403, 404, 422, 503]) {
+    expect(
+      liveReconnect({
+        state: { status: 'error', error: new ApiError(status, 'detail') },
+      }),
+    ).toBe(false);
+  }
+  expect(
+    liveReconnect({
+      state: { status: 'error', error: new Error('ZodError: invalid') },
+    }),
+  ).toBe(false);
+  for (const status of ['pending', 'queued', 'running'] as const) {
+    expect(
+      liveReconnect({ state: { status: 'success', data: { status } } }),
+    ).toBe('always');
+  }
+  for (const status of ['completed', 'failed', 'cancelled'] as const) {
+    expect(
+      liveReconnect({ state: { status: 'success', data: { status } } }),
+    ).toBe(false);
+  }
+
+  await render(<Probe source="demo" />);
+  const demoReconnect = query.mock.calls[3][0].refetchOnReconnect;
+  expect(
+    demoReconnect({ state: { status: 'error', error: new NetworkError() } }),
+  ).toBe(false);
+});
+
+it.each([
+  { qaEnabled: true, flag: undefined },
+  { qaEnabled: false, flag: 'false' },
+] as const)(
+  'disables live estimates and job queries when androidQa=$qaEnabled or flag=$flag even if live source and organizationId are passed directly',
+  async ({ qaEnabled, flag }) => {
+    const prevFlag = process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED;
+    try {
+      if (flag === undefined)
+        delete process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED;
+      else process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED = flag;
+
+      jest.doMock('../../../config/androidQa', () => ({
+        androidQa: qaEnabled,
+      }));
+      jest.dontMock('../application/scientificSource');
+      jest.doMock('../../../providers/ConnectivityProvider', () => ({
+        useConnectivity: () => 'online',
+      }));
+
+      let IsolatedProbe!: typeof Probe;
+      jest.isolateModules(() => {
+        const mod = jest.requireActual<
+          typeof import('../application/useScientific')
+        >('../application/useScientific');
+        IsolatedProbe = function Isolated({
+          source,
+          value = id,
+          includeSatellite = false,
+          orgId,
+        }: {
+          source: ScientificSource;
+          value?: string;
+          includeSatellite?: boolean;
+          orgId?: string;
+        }) {
+          mod.useEstimates(value, source, { includeSatellite });
+          mod.useScientificJob(value, source, orgId);
+          return <Text>Query probe</Text>;
+        };
+      });
+
+      query.mockClear();
+      await render(<IsolatedProbe source="live" orgId={organizationId} />);
+      expect(query.mock.calls[0][0].enabled).toBe(false);
+      expect(query.mock.calls[1][0].enabled).toBe(false);
+      expect(query.mock.calls[1][0].queryKey[6]).toBeUndefined();
+
+      await render(<IsolatedProbe source="demo" orgId={organizationId} />);
+      expect(query.mock.calls[2][0].enabled).toBe(true);
+      expect(query.mock.calls[3][0].enabled).toBe(true);
+    } finally {
+      jest.dontMock('../../../config/androidQa');
+      jest.dontMock('../../../providers/ConnectivityProvider');
+      jest.doMock('../application/scientificSource', () => {
+        const actual = jest.requireActual<
+          typeof import('../application/scientificSource')
+        >('../application/scientificSource');
+        return {
+          ...actual,
+          loadEstimates,
+          loadJob,
+          scientificJobOrganizationId: organizationId,
+        };
+      });
+      if (prevFlag === undefined)
+        delete process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED;
+      else process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED = prevFlag;
+    }
+  },
+);

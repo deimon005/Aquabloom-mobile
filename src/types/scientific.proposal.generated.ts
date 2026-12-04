@@ -2,14 +2,14 @@
 // Fuente: ./contracts/scientific.proposal.openapi.json
 
 export interface paths {
-  '/lakes/{lake_id}/estimates': {
+  '/executions/{job_id}': {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    get: operations['listLakeEstimates'];
+    get: operations['getScientificJob'];
     put?: never;
     post?: never;
     delete?: never;
@@ -18,14 +18,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/scientific/jobs/{job_id}': {
+  '/lakes/{lake_id}/estimates': {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    get: operations['getScientificJob'];
+    get: operations['listLakeEstimates'];
     put?: never;
     post?: never;
     delete?: never;
@@ -74,16 +74,43 @@ export interface components {
       variable: string;
       warnings: string[];
     };
-    ScientificJob: {
+    JobStatus: {
+      /** Format: date-time */
+      completed_at?: string | null;
+      config: {
+        [key: string]: unknown;
+      };
+      /** Format: date-time */
+      created_at: string;
+      /** Format: uuid */
+      dataset_version_id?: string | null;
       error_message?: string | null;
       /** Format: uuid */
-      id: string;
-      progress?: number | null;
-      /** @enum {string} */
-      status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
+      job_id: string;
+      job_type: components['schemas']['ScientificJobType'];
+      /** Format: uuid */
+      model_version_id?: string | null;
+      /** Format: uuid */
+      requested_by?: string | null;
+      result?: {
+        [key: string]: unknown;
+      } | null;
+      /** Format: uuid */
+      scene_id?: string | null;
       /** Format: date-time */
-      updated_at: string;
+      started_at?: string | null;
+      status: components['schemas']['ScientificJobStatusEnum'];
+      traceability_evidence?: {
+        [key: string]: unknown;
+      } | null;
+      /** Format: date-time */
+      updated_at?: string | null;
     };
+    /** @enum {string} */
+    ScientificJobStatusEnum:
+      'pending' | 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
+    /** @enum {string} */
+    ScientificJobType: 'training' | 'modeling' | 'estimation';
   };
   responses: never;
   parameters: never;
@@ -93,6 +120,65 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getScientificJob: {
+    parameters: {
+      query?: never;
+      header: {
+        'X-Organization-ID': string;
+      };
+      path: {
+        job_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Estado y resultado de un trabajo científico */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['JobStatus'];
+        };
+      };
+      /** @description Usuario no autenticado o token inválido */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Sin membresía activa en la organización solicitada */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Trabajo no encontrado en la organización indicada */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error de validación */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Servicio de base de datos no disponible */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   listLakeEstimates: {
     parameters: {
       query?: {
@@ -129,7 +215,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Lago inexistente */
+      /** @description Lago inexistente o inactivo */
       404: {
         headers: {
           [name: string]: unknown;
@@ -138,56 +224,6 @@ export interface operations {
       };
       /** @description Error de validación */
       422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Servicio no disponible */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  getScientificJob: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        job_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Estado de un trabajo existente (propuesta) */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ScientificJob'];
-        };
-      };
-      /** @description Sesión no válida */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Sin permiso de consulta */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Trabajo inexistente */
-      404: {
         headers: {
           [name: string]: unknown;
         };
