@@ -95,6 +95,43 @@ cada toque y verifica que la flecha del formulario vuelva al Panel general.
 El resultado incluye el modo detectado (`2` para gestos y `0` para tres botones)
 y la distancia de las pestañas al sistema. Un valor negativo indica superposición.
 
+### Ciclo de sesión (AQU-313)
+
+Usa un emulador de pruebas desbloqueado con una instalación del APK de QA
+sin sesión iniciada. Desde PowerShell 7, con Android SDK y Java 21 configurados,
+genera el APK de este checkout y ejecuta el recorrido:
+
+```powershell
+$env:CI = 'false'
+$env:EXPO_NO_DOTENV = '1'
+$env:EXPO_PUBLIC_AQUABLOOM_QA = '1'
+pnpm exec expo prebuild --platform android --no-install
+Push-Location android
+.\gradlew.bat :app:assembleRelease '-PreactNativeArchitectures=x86_64'
+Pop-Location
+adb -s emulator-5554 install -r android/app/build/outputs/apk/release/app-release.apk
+New-Item -ItemType Directory -Force test-results | Out-Null
+./qa/android-smoke.ps1 -Adb adb -Serial emulator-5554 -Session |
+  Set-Content -Encoding utf8 test-results/android-session.json
+```
+
+Expo vuelve a generar el bundle de Metro desde una caché limpia con `CI=false`
+cuando Gradle lo empaqueta. Si el APK ya se compiló con otro perfil en ese
+checkout, ejecuta `expo prebuild --clean` en una copia de trabajo de QA para
+regenerar el proyecto Android. En Windows, usa una ruta de checkout corta si
+CMake supera el límite de rutas. El recorrido usa la cuenta sintética del APK y
+Expo SecureStore en Android. Comprueba que Perfil pide inicio de sesión, que
+reaparece la cuenta al abrir un nuevo proceso y que vuelve a pedir acceso tras
+cerrar la sesión y reiniciar. Deja la cuenta de prueba con la sesión cerrada.
+
+El [E2E web](../e2e/session-lifecycle.spec.ts) usa un Gateway simulado y
+verifica que la recarga descarta la sesión y que el cierre llama a `/auth/logout`.
+La [prueba de integración del cliente Gateway](../src/infrastructure/__tests__/gatewayAuth.test.ts)
+comprueba persistencia y revocación con SecureStore simulado. El flujo
+[UI review](../.github/workflows/ui-review.yml) ejecuta Jest y Playwright y
+adjunta sus reportes en el artefacto `ui-review`. La ejecución Android se
+realiza en el emulador por separado.
+
 ## Resultado de la ejecución del 30 de noviembre de 2026
 
 | Verificación                        | Resultado                                                                                                |
