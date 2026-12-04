@@ -1,11 +1,17 @@
+import { useEffect, useMemo, useRef } from 'react';
 import { useConnectivity } from '../../../providers/ConnectivityProvider';
 import { ApiError, NetworkError } from '../../../infrastructure/http/http';
 import { loadCachedCatalog } from '../../offline/data/cache';
 import { catalogCache } from '../../offline/data/catalogCache';
 import { parseLakeEstimates } from '../data/dto/estimateDto';
 import type { EstimateRequestOptions } from '../data/estimatesApi';
-import { isActiveScientificJobStatus } from '../domain/job';
-import { onlineManager, useQuery } from '@tanstack/react-query';
+import { isActiveScientificJobStatus, type ScientificJob } from '../domain/job';
+import {
+  onlineManager,
+  useQuery,
+  useQueryClient,
+  type Query,
+} from '@tanstack/react-query';
 import { env } from '../../../config/env';
 import { useCurrentUser } from '../../auth/application/useCurrentUser';
 import { isCatalogId } from '../../../domain/catalogId';
@@ -92,35 +98,84 @@ export function useScientificJob(
   jobId: string,
   source: ScientificSource,
   organizationId: string | undefined = scientificJobOrganizationId,
+  options: { focused?: boolean } = {},
 ) {
   const { user } = useCurrentUser();
+  const queryClient = useQueryClient();
+  const isFocused = options.focused ?? true;
   const normalizedOrganization =
     source === 'live' && scientificApiEnabled
       ? normalizeOrganizationId(organizationId)
       : undefined;
+  const queryKey = useMemo(
+    () =>
+      [
+        'scientific',
+        env.apiUrl,
+        user?.id,
+        source,
+        'job',
+        jobId.toLowerCase(),
+        normalizedOrganization,
+      ] as const,
+    [jobId, normalizedOrganization, source, user?.id],
+  );
+  const baseEnabled =
+    Boolean(user) &&
+    isCatalogId(jobId) &&
+    (source === 'demo' ||
+      (source === 'live' && Boolean(normalizedOrganization)));
+  const enabled = !baseEnabled
+    ? false
+    : isFocused
+      ? true
+      : (query: Query<ScientificJob>) =>
+          query.state.status === 'error' || query.state.data !== undefined;
+
+  const prevFocusedRef = useRef(isFocused);
+  useEffect(() => {
+    const wasFocused = prevFocusedRef.current;
+    prevFocusedRef.current = isFocused;
+    if (wasFocused && !isFocused) {
+      void queryClient.cancelQueries({ queryKey, exact: true });
+      return;
+    }
+    if (!wasFocused && isFocused && source === 'live' && baseEnabled) {
+      const state = queryClient.getQueryState<ScientificJob>(queryKey);
+      const isPendingInitial =
+        !state || (state.status === 'pending' && state.data === undefined);
+      const isActiveJob =
+        state?.status === 'success' &&
+        state.data !== undefined &&
+        isActiveScientificJobStatus(state.data.status) &&
+        state.dataUpdateCount < SCIENTIFIC_JOB_MAX_POLL_UPDATES;
+      if (isPendingInitial || isActiveJob) {
+        void queryClient.refetchQueries(
+          { queryKey, exact: true, type: 'active' },
+          { cancelRefetch: false },
+        );
+      }
+    }
+  }, [baseEnabled, isFocused, queryClient, queryKey, source]);
+
   return useQuery({
-    queryKey: [
-      'scientific',
-      env.apiUrl,
-      user?.id,
-      source,
-      'job',
-      jobId.toLowerCase(),
-      normalizedOrganization,
-    ],
-    enabled:
-      Boolean(user) &&
-      isCatalogId(jobId) &&
-      (source === 'demo' ||
-        (source === 'live' && Boolean(normalizedOrganization))),
+    queryKey,
+    enabled,
     gcTime: source === 'live' ? 0 : undefined,
     networkMode: source === 'demo' ? 'always' : 'online',
     queryFn: ({ signal }) =>
       loadJob(source, jobId, signal, normalizedOrganization),
     retry: false,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: (query) => {
+      if (source !== 'live' || !isFocused) return false;
+      return query.state.data &&
+        isActiveScientificJobStatus(query.state.data.status) &&
+        query.state.dataUpdateCount < SCIENTIFIC_JOB_MAX_POLL_UPDATES
+        ? 'always'
+        : false;
+    },
     refetchOnReconnect: (query) => {
-      if (source !== 'live') return false;
+      if (source !== 'live' || !isFocused) return false;
       if (query.state.status === 'error') {
         return query.state.error instanceof NetworkError;
       }
@@ -131,6 +186,7 @@ export function useScientificJob(
     },
     refetchInterval: ({ state }) => {
       if (
+        !isFocused ||
         source !== 'live' ||
         state.status === 'error' ||
         state.dataUpdateCount >= SCIENTIFIC_JOB_MAX_POLL_UPDATES
