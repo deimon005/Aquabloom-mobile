@@ -83,3 +83,39 @@ Por ello, la evidencia local previa confirma parcialmente la coincidencia en lis
 ## 5. Pendientes para cerrar AQU-346
 
 1. **Contraste real con payload del Gateway Kubero y verificación nativa de marcador/ficha:** el payload real del Gateway no está disponible en estas pruebas basadas en fixtures ni se verificó nativamente el marcador ni la ficha (`EstimateInfoSheet` / `EstimateDetail`) sobre un APK compilado con estos cambios. Falta validar en vivo sobre `https://api-aquabloom-sur.inf.uct.cl/api/v1` (y en build Android) que UUID, coordenadas, valor y unidad de un resultado real del Gateway coinciden exactamente con el marcador en `LakeMap`, la ficha `EstimateInfoSheet` al tocar dicho marcador, la tarjeta en `EstimatesScreen` y `EstimateDetail`.
+
+---
+
+## 6. Seguimiento post-PR #34: accesibilidad de marcadores de estimación y endurecimiento de `onPress`
+
+**Base sincronizada:** `demian/sprint-4` sincronizada por _fast-forward_ con `deimon005/main` en [`22a4ed2`](https://github.com/deimon005/Aquabloom-mobile/commit/22a4ed2bacd3cf0a2e5478971c49bd2365eb2922) (merge de [PR #34](https://github.com/deimon005/Aquabloom-mobile/pull/34)).
+
+### 6.1 Cambios de seguimiento incluidos
+
+- [`src/features/map/presentation/MapScreen.tsx`](../../src/features/map/presentation/MapScreen.tsx):
+  - Expone controles accesibles (`AppButton` con `accessibilityLabel="Seleccionar estimación ${pointId}"` y etiqueta visible `Estimación: ${pointId}`) en la barra horizontal del mapa solo para estimaciones del lago seleccionado con coordenadas WGS-84 válidas, sesión autenticada, fuente científica habilitada y consulta sin error ni carga pendiente (`!estimates.isPending`), preservando los botones de estaciones.
+  - Mantiene ocultos los marcadores y limpia `selectedEstimate` ante pérdida de sesión, error científico o fuente `disabled`.
+- [`src/features/map/presentation/LakeMap.tsx`](../../src/features/map/presentation/LakeMap.tsx):
+  - Extrae `matchPressedFeatureId` para manejar de forma defensiva eventos `onPress` parciales o malformados de `GeoJSONSource` (`stopPropagation` opcional, `nativeEvent.features` opcional/no arreglo, elementos sin `properties.id`, respaldo en `feature.id` y normalización `trim().toLowerCase()`), devolviendo el UUID canónico de `stations` o `estimates`.
+- Pruebas actualizadas:
+  - [`src/features/map/__tests__/LakeMap.test.tsx`](../../src/features/map/__tests__/LakeMap.test.tsx): prueba defensiva de `onPress` parcial/malformado para lago, estaciones y estimaciones (+1 prueba).
+  - [`src/features/map/__tests__/MapScreen.test.tsx`](../../src/features/map/__tests__/MapScreen.test.tsx): verificación de controles accesibles solo para estimaciones válidas con coordenadas y limpieza/ocultamiento al perder sesión, fallar la consulta o deshabilitar fuente científica (+2 pruebas).
+  - [`src/features/scientific/__tests__/estimateFidelity.integration.test.tsx`](../../src/features/scientific/__tests__/estimateFidelity.integration.test.tsx): selección accesible desde `MapScreen` para `DEMO-ZERO-01` `(0, 0)` / `0 mg/m³` y exclusión de botón para `DEMO-SIN-COORD`.
+
+### 6.2 Verificaciones ejecutadas sobre `22a4ed2` + cambios locales
+
+| Verificación                         | Comando                                                                                                                      | Salida | Resultado observado                                                                                                                                               |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Formato Prettier (archivos editados) | `.\node_modules\.bin\prettier.cmd --check ...`                                                                               | `0`    | `All matched files use Prettier code style!`                                                                                                                      |
+| ESLint móvil                         | `.\node_modules\.bin\eslint.cmd --max-warnings=0 src scripts qa app.config.js eslint.config.js jest.config.js jest.setup.js` | `0`    | `0` errores, `0` advertencias (`e2e/` excluido por alcance sin Playwright)                                                                                        |
+| TypeScript móvil                     | `.\node_modules\.bin\tsc.cmd --noEmit`                                                                                       | `0`    | `0` errores                                                                                                                                                       |
+| Contratos OpenAPI                    | `npm.cmd run test:contracts`                                                                                                 | `0`    | `contracts/openapi.json` y `contracts/scientific.proposal.openapi.json` sincronizados                                                                             |
+| Persistencia offline SQLite          | `npm.cmd run test:offline`                                                                                                   | `0`    | **35 pruebas aprobadas (35/35)**                                                                                                                                  |
+| Configuración de captura             | `npm.cmd run test:capture-config`                                                                                            | `0`    | **2 pruebas aprobadas (2/2)**                                                                                                                                     |
+| Smoke HTTP local                     | `npm.cmd run test:smoke`                                                                                                     | `0`    | **3 pruebas aprobadas (3/3)** contra servidor local de pruebas                                                                                                    |
+| Suite completa Jest móvil            | `npm.cmd test`                                                                                                               | `0`    | **65 suites aprobadas (65/65), 520 pruebas aprobadas (520/520)** (en corrida aislada tras timeout en frío inicial de `MapScreen.test.tsx` durante carga paralela) |
+
+### 6.3 Limitaciones explícitas pendientes (Android real y entorno en vivo)
+
+- **Sin prueba en Android real ni emulador sobre estos cambios:** las pruebas anteriores validan componentes y dobles de MapLibre/HTTP en Jest; no se compiló un nuevo APK ni se probó TalkBack, accesibilidad táctil o toque nativo de capas MapLibre en dispositivo Android físico ni emulador sobre el código posterior a `22a4ed2` (tampoco se intervino el build APK en curso).
+- **Sin consulta ni mutación en Kubero/BD ni Playwright/web:** las respuestas científicas probadas corresponden a fixtures y dobles locales; continúa pendiente el contraste en vivo frente al Gateway Kubero y sobre el APK final de `main`.
