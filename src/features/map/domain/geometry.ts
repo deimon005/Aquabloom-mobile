@@ -45,6 +45,50 @@ export type EstimateFeatures = FeatureCollection<
   Point,
   { id: string; pointId: string }
 >;
+export type CapturedLocationFeature = Feature<
+  Point,
+  { kind: 'captured-location' }
+>;
+
+/** Validates captured WGS-84 coordinates and converts them to a GeoJSON Point feature. */
+export function capturedLocationFeature(
+  location: { latitude: number; longitude: number } | null | undefined,
+): CapturedLocationFeature | null {
+  if (!location) return null;
+  if (
+    !Number.isFinite(location.longitude) ||
+    !Number.isFinite(location.latitude)
+  ) {
+    return null;
+  }
+  const parsed = point.safeParse({
+    type: 'Point',
+    coordinates: [location.longitude, location.latitude],
+  });
+  if (!parsed.success) return null;
+  return {
+    type: 'Feature',
+    properties: { kind: 'captured-location' },
+    geometry: parsed.data,
+  };
+}
+
+/** Computes combined camera bounds covering both the lake polygon and the captured point. */
+export function lakeWithCaptureBounds(
+  feature: LakeFeature | null,
+  captured: CapturedLocationFeature | null,
+): [number, number, number, number] | undefined {
+  if (!feature) return undefined;
+  const [west, south, east, north] = lakeBounds(feature);
+  if (!captured) return [west, south, east, north];
+  const [lng, lat] = captured.geometry.coordinates;
+  return [
+    Math.min(west, lng),
+    Math.min(south, lat),
+    Math.max(east, lng),
+    Math.max(north, lat),
+  ];
+}
 
 export function estimateFeatures(
   estimates: EstimatePoint[],

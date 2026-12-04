@@ -1,7 +1,9 @@
 import {
+  capturedLocationFeature,
   estimateFeatures,
   lakeFeature,
   lakeBounds,
+  lakeWithCaptureBounds,
   mapBoundsPadding,
   stationFeatures,
 } from '../domain/geometry';
@@ -152,4 +154,70 @@ it('scales map bounds padding to the available viewport height without starving 
     bottom: 8,
     left: 8,
   });
+});
+
+it('validates captured coordinates and combines Polygon/MultiPolygon bounds with capture (AQU-333)', () => {
+  const polyFeature = lakeFeature({
+    ...lake,
+    geom: { type: 'Polygon', coordinates: [ring] },
+  });
+  const multiFeature = lakeFeature({
+    ...lake,
+    geom: {
+      type: 'MultiPolygon',
+      coordinates: [
+        [ring],
+        [
+          [
+            [-72.5, -39.5],
+            [-72.2, -39.5],
+            [-72.2, -39.2],
+            [-72.5, -39.5],
+          ],
+        ],
+      ],
+    },
+  });
+  const inside = capturedLocationFeature({ latitude: -38.5, longitude: -71.5 });
+  const southwest = capturedLocationFeature({
+    latitude: -39.8,
+    longitude: -72.5,
+  });
+  const northeast = capturedLocationFeature({
+    latitude: -37.9,
+    longitude: -70.8,
+  });
+
+  expect(inside).toEqual({
+    type: 'Feature',
+    properties: { kind: 'captured-location' },
+    geometry: { type: 'Point', coordinates: [-71.5, -38.5] },
+  });
+  expect(lakeWithCaptureBounds(polyFeature, null)).toEqual([
+    -72, -39, -71, -38,
+  ]);
+  expect(lakeWithCaptureBounds(polyFeature, inside)).toEqual([
+    -72, -39, -71, -38,
+  ]);
+  expect(lakeWithCaptureBounds(polyFeature, southwest)).toEqual([
+    -72.5, -39.8, -71, -38,
+  ]);
+  expect(lakeWithCaptureBounds(multiFeature, northeast)).toEqual([
+    -72.5, -39.5, -70.8, -37.9,
+  ]);
+  expect(lakeWithCaptureBounds(null, southwest)).toBeUndefined();
+});
+
+it.each([
+  null,
+  undefined,
+  { latitude: Number.NaN, longitude: -72.3 },
+  { latitude: -39.6, longitude: Number.POSITIVE_INFINITY },
+  { latitude: -39.6, longitude: Number.NEGATIVE_INFINITY },
+  { latitude: 95, longitude: -72.3 },
+  { latitude: -91, longitude: -72.3 },
+  { latitude: -39.6, longitude: -181 },
+  { latitude: -39.6, longitude: 181 },
+])('rejects invalid captured coordinates (%j)', (invalidLocation) => {
+  expect(capturedLocationFeature(invalidLocation)).toBeNull();
 });

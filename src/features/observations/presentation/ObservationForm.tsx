@@ -427,8 +427,9 @@ export function ObservationForm({
               {location.accuracy.toFixed(1)} m
             </Text>
             <Text style={styles.muted}>
-              Punto azul: posición capturada. Contorno turquesa: lago
-              seleccionado.
+              {lakeFeature
+                ? 'Punto azul: posición capturada. Contorno turquesa: lago seleccionado.'
+                : 'Punto azul: posición capturada. El polígono del lago no está disponible.'}
             </Text>
             <View
               style={styles.locationMap}
