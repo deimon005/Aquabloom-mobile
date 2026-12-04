@@ -171,12 +171,31 @@ test('lists all own drafts after restart and deletes only the selected owner/API
   });
   await f.store.save(first);
   await f.store.save(second);
+  await f.store.save(
+    record({
+      id: '44444444-4444-4444-8444-444444444444',
+      values: {
+        ...record().values,
+        lakeId: '55555555-5555-4555-8555-555555555555',
+      },
+    }),
+  );
   await f.store.save(record({ ownerId: 'other' }));
   await f.store.save(record({ apiScope: 'other-api' }));
   const reopened = f.reopen();
   assert.deepEqual(
     await reopened.list(first.apiScope, first.ownerId, first.values.lakeId),
     [second, first],
+  );
+  assert.equal(
+    (
+      await reopened.list(
+        first.apiScope,
+        first.ownerId,
+        '55555555-5555-4555-8555-555555555555',
+      )
+    ).length,
+    1,
   );
   assert.deepEqual(
     await reopened.list(first.apiScope, 'signed-out', first.values.lakeId),
@@ -483,5 +502,258 @@ test('browser adapter declares session storage and isolates identities', async (
       input.values.lakeId,
     ),
     null,
+  );
+});
+
+function managedPhotoFixture(directory) {
+  let sequence = 0;
+  const scopeDirectory = (scope) =>
+    join(directory, 'documents', scope.apiScope, scope.ownerId, scope.draftId);
+  return {
+    scopeDirectory,
+    async prepare(uri, scope) {
+      const dir = scopeDirectory(scope);
+      const sourcePath = fileURLToPath(uri);
+      if (sourcePath.startsWith(dir)) return { uri, created: false };
+      mkdirSync(dir, { recursive: true });
+      const target = join(dir, `photo-${++sequence}.jpg`);
+      copyFileSync(sourcePath, target);
+      return { uri: pathToFileURL(target).href, created: true };
+    },
+    async removeCreated(uri) {
+      rmSync(fileURLToPath(uri), { force: true });
+    },
+    async removeDraft(scope) {
+      rmSync(scopeDirectory(scope), { recursive: true, force: true });
+    },
+  };
+}
+
+test('AQU-326/AQU-349: missing managed photo recovers fields and permits replacement without changing UUID', async (t) => {
+  const f = fixture(t);
+  const photos = managedPhotoFixture(f.directory);
+  const originalSource = join(f.directory, 'synthetic-camera-1.jpg');
+  const replacementSource = join(f.directory, 'synthetic-camera-2.jpg');
+  writeFileSync(originalSource, 'synthetic-photo-bytes-v1');
+  writeFileSync(replacementSource, 'synthetic-photo-bytes-v2');
+
+  const initial = record({
+    ownerId: 'qa-account-a',
+    values: {
+      ...record().values,
+      note: 'Borrador sintético con foto faltante',
+      photoUri: pathToFileURL(originalSource).href,
+      location: {
+        latitude: -39.64,
+        longitude: -72.33,
+        accuracy: 4.5,
+        capturedAt: '2026-11-29T15:00:00Z',
+      },
+    },
+  });
+  const saved = await saveObservation(initial, f.store, photos);
+  rmSync(fileURLToPath(saved.values.photoUri));
+  assert.equal(existsSync(fileURLToPath(saved.values.photoUri)), false);
+
+  const reopened = f.reopen();
+  const recovered = await reopened.latest(
+    saved.apiScope,
+    saved.ownerId,
+    saved.values.lakeId,
+  );
+  assert.deepEqual(recovered, saved);
+
+  const replaced = await saveObservation(
+    {
+      ...recovered,
+      savedAt: '2026-11-29T15:10:00Z',
+      values: {
+        ...recovered.values,
+        photoUri: pathToFileURL(replacementSource).href,
+      },
+    },
+    reopened,
+    photos,
+  );
+  assert.equal(replaced.id, saved.id);
+  const afterReplace = await f
+    .reopen()
+    .list(saved.apiScope, saved.ownerId, saved.values.lakeId);
+  assert.equal(afterReplace.length, 1);
+  assert.equal(afterReplace[0].id, saved.id);
+  assert.equal(afterReplace[0].values.note, initial.values.note);
+  assert.deepEqual(afterReplace[0].values.location, initial.values.location);
+  assert.equal(
+    readFileSync(fileURLToPath(afterReplace[0].values.photoUri), 'utf8'),
+    'synthetic-photo-bytes-v2',
+  );
+});
+
+test('AQU-328/AQU-349: selective edit preserves UUID and selective delete removes only the chosen draft and its photos', async (t) => {
+  const f = fixture(t);
+  const photos = managedPhotoFixture(f.directory);
+  const photoA1 = join(f.directory, 'synthetic-a1.jpg');
+  const photoA2 = join(f.directory, 'synthetic-a2.jpg');
+  const photoB = join(f.directory, 'synthetic-b.jpg');
+  writeFileSync(photoA1, 'synthetic-draft-a-photo-1');
+  writeFileSync(photoA2, 'synthetic-draft-a-photo-2');
+  writeFileSync(photoB, 'synthetic-draft-b-photo');
+
+  const draftA = await saveObservation(
+    record({
+      id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      ownerId: 'qa-account-a',
+      values: {
+        ...record().values,
+        note: 'Borrador sintético A inicial',
+        photoUri: pathToFileURL(photoA1).href,
+      },
+    }),
+    f.store,
+    photos,
+  );
+  const draftB = await saveObservation(
+    record({
+      id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+      ownerId: 'qa-account-a',
+      savedAt: '2026-10-07T12:05:00Z',
+      values: {
+        ...record().values,
+        note: 'Borrador sintético B conservado',
+        photoUri: pathToFileURL(photoB).href,
+      },
+    }),
+    f.store,
+    photos,
+  );
+
+  const editedA = await saveObservation(
+    {
+      ...draftA,
+      savedAt: '2026-10-07T12:06:00Z',
+      values: {
+        ...draftA.values,
+        note: 'Borrador sintético A editado',
+        photoUri: pathToFileURL(photoA2).href,
+      },
+    },
+    f.store,
+    photos,
+  );
+  assert.equal(editedA.id, draftA.id);
+  assert.equal(
+    (await f.store.list(draftA.apiScope, draftA.ownerId, draftA.values.lakeId))
+      .length,
+    2,
+  );
+
+  await deleteObservation(
+    {
+      apiScope: editedA.apiScope,
+      ownerId: editedA.ownerId,
+      draftId: editedA.id,
+    },
+    f.store,
+    photos,
+  );
+
+  const reopened = f.reopen();
+  const remaining = await reopened.list(
+    draftA.apiScope,
+    draftA.ownerId,
+    draftA.values.lakeId,
+  );
+  assert.deepEqual(remaining, [draftB]);
+  assert.equal(existsSync(fileURLToPath(draftA.values.photoUri)), false);
+  assert.equal(existsSync(fileURLToPath(editedA.values.photoUri)), false);
+  assert.equal(
+    readFileSync(fileURLToPath(draftB.values.photoUri), 'utf8'),
+    'synthetic-draft-b-photo',
+  );
+});
+
+test('AQU-350/AQU-351: upgrade migration and reopen preserve multi-account drafts, exact photos and cross-account isolation', async (t) => {
+  const f = fixture(t);
+  const photos = managedPhotoFixture(f.directory);
+  const sourceA = join(f.directory, 'synthetic-upgrade-a.jpg');
+  const sourceB = join(f.directory, 'synthetic-upgrade-b.jpg');
+  writeFileSync(sourceA, 'synthetic-upgrade-bytes-a');
+  writeFileSync(sourceB, 'synthetic-upgrade-bytes-b');
+
+  const preparedA = await photos.prepare(pathToFileURL(sourceA).href, {
+    apiScope: 'api-a',
+    ownerId: 'qa-account-a',
+    draftId: '11111111-1111-4111-8111-111111111111',
+  });
+  const preparedB = await photos.prepare(pathToFileURL(sourceB).href, {
+    apiScope: 'api-a',
+    ownerId: 'qa-account-b',
+    draftId: '22222222-2222-4222-8222-222222222222',
+  });
+  const draftA = record({
+    id: '11111111-1111-4111-8111-111111111111',
+    ownerId: 'qa-account-a',
+    lakeName: 'Lago Panguipulli (sintético)',
+    values: {
+      ...record().values,
+      note: 'Dato sintético cuenta A previo a actualización',
+      photoUri: preparedA.uri,
+    },
+  });
+  const draftB = record({
+    id: '22222222-2222-4222-8222-222222222222',
+    ownerId: 'qa-account-b',
+    lakeName: 'Lago Panguipulli (sintético)',
+    values: {
+      ...record().values,
+      note: 'Dato sintético cuenta B previo a actualización',
+      photoUri: preparedB.uri,
+    },
+  });
+
+  await f.adapter.execAsync(`
+    CREATE TABLE observation_form_drafts (
+      api_scope TEXT NOT NULL, owner_id TEXT NOT NULL, id TEXT NOT NULL,
+      lake_id TEXT NOT NULL, payload TEXT NOT NULL, saved_at TEXT NOT NULL,
+      PRIMARY KEY (api_scope, owner_id, id)
+    );
+    PRAGMA user_version = 1;
+  `);
+  for (const item of [draftA, draftB]) {
+    await f.adapter.runAsync(
+      'INSERT INTO observation_form_drafts VALUES (?, ?, ?, ?, ?, ?)',
+      item.apiScope,
+      item.ownerId,
+      item.id,
+      item.values.lakeId,
+      JSON.stringify(item),
+      item.savedAt,
+    );
+  }
+
+  const upgraded = f.reopen();
+  assert.deepEqual(
+    await upgraded.list('api-a', 'qa-account-a', draftA.values.lakeId),
+    [draftA],
+  );
+  assert.deepEqual(
+    await upgraded.list('api-a', 'qa-account-b', draftB.values.lakeId),
+    [draftB],
+  );
+  // Cross-account removal attempt cannot remove account A's draft.
+  await upgraded.remove('api-a', 'qa-account-b', draftA.id);
+
+  const afterRestart = f.reopen();
+  assert.deepEqual(
+    await afterRestart.list('api-a', 'qa-account-a', draftA.values.lakeId),
+    [draftA],
+  );
+  assert.equal(
+    readFileSync(fileURLToPath(draftA.values.photoUri), 'utf8'),
+    'synthetic-upgrade-bytes-a',
+  );
+  assert.equal(
+    readFileSync(fileURLToPath(draftB.values.photoUri), 'utf8'),
+    'synthetic-upgrade-bytes-b',
   );
 });
