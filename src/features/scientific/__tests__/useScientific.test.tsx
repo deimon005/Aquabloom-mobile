@@ -1,8 +1,9 @@
+import * as React from 'react';
 import { ApiError, NetworkError } from '../../../infrastructure/http/http';
 import { catalogCache } from '../../offline/data/catalogCache';
 import { Text } from 'react-native';
 import { render } from '@testing-library/react-native';
-import { onlineManager, useQuery } from '@tanstack/react-query';
+import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCurrentUser } from '../../auth/application/useCurrentUser';
 import {
   SCIENTIFIC_JOB_MAX_POLL_UPDATES,
@@ -16,8 +17,17 @@ import {
   type ScientificSource,
 } from '../application/scientificSource';
 
+const mockCancelQueries = jest.fn(async () => undefined);
+const mockGetQueryState = jest.fn();
+const mockRefetchQueries = jest.fn(async () => undefined);
+
 jest.mock('@tanstack/react-query', () => ({
   useQuery: jest.fn(() => ({})),
+  useQueryClient: jest.fn(() => ({
+    cancelQueries: mockCancelQueries,
+    getQueryState: mockGetQueryState,
+    refetchQueries: mockRefetchQueries,
+  })),
   onlineManager: { isOnline: jest.fn() },
 }));
 jest.mock('../../offline/data/catalogCache', () => ({
@@ -62,19 +72,31 @@ function Probe({
   value = id,
   includeSatellite = false,
   orgId,
+  focused,
 }: {
   source: ScientificSource;
   value?: string;
   includeSatellite?: boolean;
   orgId?: string;
+  focused?: boolean;
 }) {
   useEstimates(value, source, { includeSatellite });
-  useScientificJob(value, source, orgId);
+  useScientificJob(
+    value,
+    source,
+    orgId,
+    focused === undefined ? undefined : { focused },
+  );
   return <Text>Query probe</Text>;
 }
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(useQueryClient).mockReturnValue({
+    cancelQueries: mockCancelQueries,
+    getQueryState: mockGetQueryState,
+    refetchQueries: mockRefetchQueries,
+  } as unknown as ReturnType<typeof useQueryClient>);
   jest.mocked(catalogCache.read).mockReset();
   jest.mocked(onlineManager.isOnline).mockReturnValue(true);
   jest.mocked(loadEstimates).mockResolvedValue(emptyResponse);
@@ -344,6 +366,87 @@ it('recovers live jobs on reconnect after NetworkError and refreshes active jobs
   ).toBe(false);
 });
 
+it('gates live job polling, reconnect, window focus, and initial mount fetch on navigation focus', async () => {
+  const view = await render(<Probe source="live" focused={false} />);
+  const unfocusedOptions = query.mock.calls[1][0];
+  expect(
+    unfocusedOptions.enabled({ state: { status: 'pending', data: undefined } }),
+  ).toBe(false);
+  expect(
+    unfocusedOptions.enabled({ state: { status: 'error', data: undefined } }),
+  ).toBe(true);
+  expect(
+    unfocusedOptions.enabled({
+      state: { status: 'success', data: { status: 'running' } },
+    }),
+  ).toBe(true);
+  expect(
+    unfocusedOptions.refetchInterval({
+      state: {
+        status: 'success',
+        data: { status: 'running' },
+        dataUpdateCount: 1,
+      },
+    }),
+  ).toBe(false);
+  expect(
+    unfocusedOptions.refetchOnReconnect({
+      state: { status: 'error', error: new NetworkError() },
+    }),
+  ).toBe(false);
+  expect(
+    unfocusedOptions.refetchOnWindowFocus({
+      state: {
+        status: 'success',
+        data: { status: 'running' },
+        dataUpdateCount: 1,
+      },
+    }),
+  ).toBe(false);
+
+  await view.rerender(<Probe source="live" focused />);
+  const focusedOptions = query.mock.calls.at(-1)![0];
+  expect(focusedOptions.enabled).toBe(true);
+  expect(
+    focusedOptions.refetchInterval({
+      state: {
+        status: 'success',
+        data: { status: 'running' },
+        dataUpdateCount: 1,
+      },
+    }),
+  ).toBe(SCIENTIFIC_JOB_POLL_INTERVAL_MS);
+  expect(
+    focusedOptions.refetchOnWindowFocus({
+      state: {
+        status: 'success',
+        data: { status: 'running' },
+        dataUpdateCount: 1,
+      },
+    }),
+  ).toBe('always');
+  expect(
+    focusedOptions.refetchOnWindowFocus({
+      state: {
+        status: 'success',
+        data: { status: 'completed' },
+        dataUpdateCount: 1,
+      },
+    }),
+  ).toBe(false);
+
+  mockGetQueryState.mockReturnValue({
+    status: 'success',
+    data: { status: 'running' },
+    dataUpdateCount: 1,
+  });
+  await view.rerender(<Probe source="live" focused={false} />);
+  expect(mockCancelQueries).toHaveBeenCalledWith({
+    queryKey: focusedOptions.queryKey,
+    exact: true,
+  });
+});
+
 it.each([
   { qaEnabled: true, flag: undefined },
   { qaEnabled: false, flag: 'false' },
@@ -356,6 +459,7 @@ it.each([
         delete process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED;
       else process.env.EXPO_PUBLIC_SCIENTIFIC_API_ENABLED = flag;
 
+      jest.doMock('react', () => React);
       jest.doMock('../../../config/androidQa', () => ({
         androidQa: qaEnabled,
       }));
@@ -396,6 +500,7 @@ it.each([
       expect(query.mock.calls[2][0].enabled).toBe(true);
       expect(query.mock.calls[3][0].enabled).toBe(true);
     } finally {
+      jest.dontMock('react');
       jest.dontMock('../../../config/androidQa');
       jest.dontMock('../../../providers/ConnectivityProvider');
       jest.doMock('../application/scientificSource', () => {

@@ -1,4 +1,5 @@
 import { Text } from 'react-native';
+import { useIsFocused } from 'expo-router';
 import { QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import {
   act,
@@ -13,12 +14,16 @@ import { createAppQueryClient } from '../../../providers/AppProviders';
 import { useCurrentUser } from '../../auth/application/useCurrentUser';
 import { catalogCache } from '../../offline/data/catalogCache';
 import { loadEstimates, loadJob } from '../application/scientificSource';
-import { useEstimates } from '../application/useScientific';
+import {
+  SCIENTIFIC_JOB_POLL_INTERVAL_MS,
+  useEstimates,
+} from '../application/useScientific';
 import { ScientificJobScreen } from '../presentation/ScientificJobScreen';
 
 jest.mock('expo-router', () => ({
   Link: jest.requireActual('react-native').Text,
   router: { push: jest.fn(), replace: jest.fn() },
+  useIsFocused: jest.fn(() => true),
 }));
 jest.mock('../../auth/application/useCurrentUser', () => ({
   useCurrentUser: jest.fn(),
@@ -79,6 +84,7 @@ describe('Integración científica con QueryClient real', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     onlineManager.setOnline(true);
+    jest.mocked(useIsFocused).mockReturnValue(true);
     jest.mocked(useCurrentUser).mockReturnValue({
       user: { id: 'franco', email: 'franco@example.test' },
     } as ReturnType<typeof useCurrentUser>);
@@ -88,6 +94,7 @@ describe('Integración científica con QueryClient real', () => {
   });
 
   afterEach(async () => {
+    jest.useRealTimers();
     await cleanup();
     for (const client of clients.splice(0)) {
       client.clear();
@@ -334,5 +341,104 @@ describe('Integración científica con QueryClient real', () => {
 
     expect(await screen.findByText('1:live')).toBeTruthy();
     expect(loadEstimates).toHaveBeenCalledTimes(1);
+  });
+
+  it('actualiza seguimiento por polling mientras está activo y se detiene al pasar a terminal o perder foco sin desmontar', async () => {
+    jest.useFakeTimers();
+    const client = createMountedClient();
+    jest
+      .mocked(loadJob)
+      .mockResolvedValueOnce({
+        id: jobId,
+        job_type: 'estimation',
+        status: 'pending',
+        updated_at: '2026-10-21T12:30:00Z',
+      })
+      .mockResolvedValueOnce({
+        id: jobId,
+        job_type: 'estimation',
+        status: 'running',
+        updated_at: '2026-10-21T12:30:05Z',
+      })
+      .mockResolvedValueOnce({
+        id: jobId,
+        job_type: 'estimation',
+        status: 'running',
+        updated_at: '2026-10-21T12:30:10Z',
+      })
+      .mockResolvedValueOnce({
+        id: jobId,
+        job_type: 'estimation',
+        status: 'completed',
+        updated_at: '2026-10-21T12:30:15Z',
+      });
+
+    const view = await render(
+      <QueryClientProvider client={client}>
+        <ScientificJobScreen jobId={jobId} organizationId={organizationId} />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText('Estado: Pendiente')).toBeTruthy();
+    expect(loadJob).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      jest.advanceTimersByTime(SCIENTIFIC_JOB_POLL_INTERVAL_MS);
+    });
+    expect(await screen.findByText('Estado: En ejecución')).toBeTruthy();
+    expect(loadJob).toHaveBeenCalledTimes(2);
+
+    // Simula salir de la pantalla sin desmontar (blur de navegación).
+    jest.mocked(useIsFocused).mockReturnValue(false);
+    await view.rerender(
+      <QueryClientProvider client={client}>
+        <ScientificJobScreen jobId={jobId} organizationId={organizationId} />
+      </QueryClientProvider>,
+    );
+
+    await act(async () => {
+      jest.advanceTimersByTime(SCIENTIFIC_JOB_POLL_INTERVAL_MS * 4);
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+    });
+    expect(loadJob).toHaveBeenCalledTimes(2);
+
+    // Al volver a enfocar, refresca de inmediato y luego retoma polling hasta completar.
+    jest.mocked(useIsFocused).mockReturnValue(true);
+    await view.rerender(
+      <QueryClientProvider client={client}>
+        <ScientificJobScreen jobId={jobId} organizationId={organizationId} />
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => expect(loadJob).toHaveBeenCalledTimes(3));
+    expect(screen.getByText('Estado: En ejecución')).toBeTruthy();
+
+    await act(async () => {
+      jest.advanceTimersByTime(SCIENTIFIC_JOB_POLL_INTERVAL_MS);
+    });
+    expect(await screen.findByText('Estado: Completado')).toBeTruthy();
+    expect(loadJob).toHaveBeenCalledTimes(4);
+
+    // En estado terminal, no vuelve a consultar aunque avance el tiempo o cambie el foco.
+    await act(async () => {
+      jest.advanceTimersByTime(SCIENTIFIC_JOB_POLL_INTERVAL_MS * 4);
+    });
+    jest.mocked(useIsFocused).mockReturnValue(false);
+    await view.rerender(
+      <QueryClientProvider client={client}>
+        <ScientificJobScreen jobId={jobId} organizationId={organizationId} />
+      </QueryClientProvider>,
+    );
+    jest.mocked(useIsFocused).mockReturnValue(true);
+    await view.rerender(
+      <QueryClientProvider client={client}>
+        <ScientificJobScreen jobId={jobId} organizationId={organizationId} />
+      </QueryClientProvider>,
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(SCIENTIFIC_JOB_POLL_INTERVAL_MS * 2);
+    });
+    expect(loadJob).toHaveBeenCalledTimes(4);
   });
 });

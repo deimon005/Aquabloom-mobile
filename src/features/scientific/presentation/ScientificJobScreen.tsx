@@ -1,4 +1,4 @@
-import { Link, router } from 'expo-router';
+import { Link, router, useIsFocused } from 'expo-router';
 import { Screen } from '../../../components/Screen';
 import { AppButton } from '../../../components/AppButton';
 import { AsyncState } from '../../../components/AsyncState';
@@ -27,8 +27,11 @@ export function ScientificJobScreen({
   demo?: string;
   organizationId?: string;
 }) {
+  const isFocused = useIsFocused();
   const source = scientificJobSource(demo, organizationId);
-  const query = useScientificJob(jobId, source, organizationId);
+  const query = useScientificJob(jobId, source, organizationId, {
+    focused: isFocused,
+  });
   return (
     <Screen title="Estado de trabajo científico">
       <ScientificNotice

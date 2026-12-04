@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { EstimatesScreen } from '../presentation/EstimatesScreen';
 import { EstimateScreen } from '../presentation/EstimateScreen';
 import { ScientificJobScreen } from '../presentation/ScientificJobScreen';
@@ -19,6 +19,7 @@ jest.mock('../application/useScientific');
 jest.mock('expo-router', () => ({
   Link: jest.requireActual('react-native').Text,
   router: { push: jest.fn(), replace: jest.fn() },
+  useIsFocused: jest.fn(() => true),
 }));
 
 const estimates = useEstimates as jest.Mock;
@@ -30,6 +31,7 @@ const refetch = jest.fn();
 beforeEach(async () => {
   jest.clearAllMocks();
   jest.restoreAllMocks();
+  jest.mocked(useIsFocused).mockReturnValue(true);
   estimate = (await loadEstimates('demo', lakeId)).items[0];
   estimates.mockReturnValue({
     data: {
@@ -603,4 +605,20 @@ it('labels cached estimates and includes the snapshot date', async () => {
         '.',
     ),
   ).toBeTruthy();
+});
+
+it('forwards screen navigation focus state to useScientificJob', async () => {
+  jest.mocked(useIsFocused).mockReturnValue(false);
+  await render(
+    <ScientificJobScreen
+      jobId={demoJobIds[1]}
+      organizationId="33333333-3333-4333-8333-333333333333"
+    />,
+  );
+  expect(jobs).toHaveBeenLastCalledWith(
+    demoJobIds[1],
+    'live',
+    '33333333-3333-4333-8333-333333333333',
+    { focused: false },
+  );
 });
