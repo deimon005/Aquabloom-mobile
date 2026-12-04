@@ -55,9 +55,17 @@ it('selects only a marker that belongs to the displayed estimate collection', as
   expect(onSelect).toHaveBeenCalledWith({ kind: 'estimate', id: 'estimate-1' });
   await fireEvent(source!, 'onPress', {
     stopPropagation,
+    nativeEvent: { features: [{ properties: { id: 'ESTIMATE-1' } }] },
+  });
+  expect(onSelect).toHaveBeenLastCalledWith({
+    kind: 'estimate',
+    id: 'estimate-1',
+  });
+  await fireEvent(source!, 'onPress', {
+    stopPropagation,
     nativeEvent: { features: [{ properties: { id: 'unknown' } }] },
   });
-  expect(onSelect).toHaveBeenCalledTimes(1);
+  expect(onSelect).toHaveBeenCalledTimes(2);
 });
 
 it('renders estimate points with a different marker style from stations', async () => {
