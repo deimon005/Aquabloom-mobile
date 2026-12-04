@@ -33,7 +33,7 @@ La vista lógica indica qué llamadas se resuelven dentro del proceso del Gatewa
 
 ## Entidad–relación por página
 
-1. **Vista general.** Plano vectorial A1 con una caja por cada una de las 39 tablas y los 54 conectores FK del esquema.
+1. **Vista general.** Plano vectorial A1 horizontal con seis áreas, una caja por cada una de las 39 tablas y los 54 conectores FK del esquema. Las líneas ortogonales anclan las claves fila a fila. Los cruces con interrupción permiten seguir cada relación y el encabezado de cada área enlaza a su lámina de detalle.
 2. **Identidad y acceso.** Usuarios, perfiles, organizaciones, sesiones, MFA y la relación N:M de usuarios y organizaciones mediante membresías.
 3. **Catálogo, ingesta y auditoría.** Lagos, estaciones, muestras, importaciones y auditoría.
 4. **Versionado de datasets.** Datasets, versiones, candidatos, decisiones y manifiestos.
@@ -41,7 +41,7 @@ La vista lógica indica qué llamadas se resuelven dentro del proceso del Gatewa
 6. **Escenas y adquisición satelital.** Escenas, observaciones espectrales, trabajos de adquisición y resultados.
 7. **Trabajos, modelos e informes.** Trabajos científicos, artefactos, modelos, estimaciones e informes.
 
-Cada conector sale de la fila FK y llega a la fila PK o UQ que referencia. Una clave compuesta se muestra en una sola fila con todas sus columnas. Los símbolos de pata de cuervo, barra y círculo detallan el mínimo y el máximo en ambos extremos según la nulabilidad y la unicidad. Las láminas A3 incluyen las tablas del dominio y las tablas externas que reciben sus FK, con una caja por tabla en cada lámina. Las tablas independientes se ubican al pie del dominio. [DDL de PostgreSQL en `831e2cb`](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/apps/api/tests/schema_pg_real.sql) · [Notación de pata de cuervo en Microsoft Visio](https://support.microsoft.com/en-us/visio/create-a-diagram-with-crow-s-foot-database-notation)
+Cada conector sale de la fila FK y llega a la fila PK o UQ que referencia. Una clave compuesta se muestra en una sola fila con todas sus columnas. Los símbolos de pata de cuervo, barra y círculo detallan el mínimo y el máximo en ambos extremos según la nulabilidad y la unicidad. Las láminas A3 incluyen las tablas del dominio y las tablas externas que reciben sus FK, con una caja por tabla en cada lámina. Las tablas independientes se ubican al pie del dominio. [DDL de PostgreSQL en `831e2cb`](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/apps/api/tests/schema_pg_real.sql) · [Diagrama entidad–relación físico en Visual Paradigm](https://www.visual-paradigm.com/guide/data-modeling/what-is-entity-relationship-diagram/) · [Notación de pata de cuervo en Microsoft Visio](https://support.microsoft.com/en-us/visio/create-a-diagram-with-crow-s-foot-database-notation)
 
 ## Revisión y alcance
 
@@ -64,7 +64,7 @@ git clone --single-branch --branch docs/diagramas-aquabloom https://github.com/d
 | -------------------------------------------- | ------------------------------------------------------------------ |
 | `AquaBloom-Sur-Componentes-UML-Laminas.pdf`  | `b51309c3dc6d6903a194ad8f45e0161ccd92e687720ee28b758db313a9a8bd3d` |
 | `AquaBloom-Sur-Arquitectura-Laminas.pdf`     | `ba31b211153acbc1134691dd2280400cddaee32de38bb9b824a8eb4d4485e9da` |
-| `AquaBloom-Sur-Entidad-Relacion-Laminas.pdf` | `b687706f7ab85bdfd81e1b96f01cc1deb84476f3316aac3cedfd38369d4a2f28` |
+| `AquaBloom-Sur-Entidad-Relacion-Laminas.pdf` | `8c1bf5c37093800b8fd42d22d223170a9f07459cad9c378b87a5651ba835af4a` |
 
 En PowerShell, ejecutar desde la raíz de la rama para comprobar las sumas de los PDF descargados.
 
