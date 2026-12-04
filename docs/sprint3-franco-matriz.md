@@ -3,6 +3,12 @@
 Responsable Franco Oyarzo. Estado de la evidencia al 26 de noviembre de 2026.
 Los enlaces identifican las tarjetas del proyecto Sprint 3 - Mobile.
 
+## Registro histórico
+
+Los resultados de esta sección corresponden a los builds del Sprint 3 y al
+estado registrado en Linear. La aceptación del candidato Android del PR #19
+se revisa por separado con el APK instalado del commit evaluado.
+
 | Tarjeta                                               | Resultado y evidencia                                                                                                       | Pendiente de aceptación             |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | [AQU-317](https://linear.app/aquabloom/issue/AQU-317) | Done. Prueba web de carga, vacío, filtros y reintento.                                                                      | —                                   |
@@ -31,14 +37,14 @@ El 26 de noviembre el preview conectado al backend seguía devolviendo
 HTTP 500 en `/lakes?page=1&limit=1` y `/health` informaba `degraded`. El
 resultado de la comprobación posterior aparece en la auditoría siguiente.
 
-## Auditoría del 4 de diciembre de 2026
+## Cobertura automatizada del 4 de diciembre de 2026
 
 Base revisada `5ba9dff` de `deimon005/Aquabloom-mobile`, con las
 correcciones de esta rama. El registro de Linear del equipo a las 01:45
 mostraba las 16 tarjetas en **Done**. Ese estado corresponde a la captura
 de esa hora.
 
-| Tarjeta | Criterio comprobado y evidencia en la revisión                                                                                                                                                                                                                                       |
+| Tarjeta | Cobertura local, web, documental o evidencia histórica                                                                                                                                                                                                                               |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | AQU-317 | `CatalogScreen.test.tsx` cubre carga, error y vacíos general y filtrado. Se verifica recuperación de la lista en `catalog-recovery.spec.ts`.                                                                                                                                         |
 | AQU-318 | `catalog-recovery.spec.ts` comprueba tres 503 consecutivos antes del reintento manual y apertura de la ficha.                                                                                                                                                                        |
@@ -72,14 +78,20 @@ también registra la integración Android con ese mismo lago. Las pruebas de
 403, 503 y catálogo vacío usan respuestas controladas. La verificación
 contra el Gateway se limitó a lecturas públicas del catálogo.
 
-### Alcance de la comprobación nativa
+## Aceptación nativa del PR #19
 
-El APK de la corrección de la barra inferior del PR #16 arrancó en
-Android 16 y el smoke encontró las cuatro pestañas accesibles a escala
-1.5. La prueba de navegación se interrumpió cuando el emulador mostró
-un bloqueo de System UI. La evidencia de permisos, TalkBack y borradores
-en el dispositivo virtual sigue vinculada al APK de QA archivado.
-Repetir esos recorridos en el APK definitivo que incorpore esta rama.
+La evaluación del producto requiere el perfil `preview` de la revisión
+`8ea8463e057c8ed01e952e96b31554e0633171af`, instalado con el paquete
+`com.aquabloom.mobile`. El perfil `android-qa` de esa misma revisión
+permite inyectar escenarios de prueba con otra instalación y una cuenta
+sintética. Registrar por separado los resultados de los dos perfiles.
+
+La prueba al 150 % sobre el APK del PR #16 quedó interrumpida por System UI.
+El [registro Android archivado](./sprint3-evidencia-android-franco.md)
+documenta los recorridos previos de permisos, TalkBack y SQLite.
+La [validación del candidato Android](./sprint3-franco-validacion-candidato-android.md)
+identifica los builds de esta revisión y especifica los pasos y la evidencia
+que requiere cada tarjeta.
 
 ### Reproducción
 
@@ -91,5 +103,6 @@ En esta revisión pasaron 415 casos de Jest, 29 de almacenamiento local,
 Playwright. Los dos contratos OpenAPI coincidieron con los tipos generados.
 `pnpm run export:android` generó el bundle Hermes de esta rama.
 
-Para repetir los casos de sistema operativo y auditar el APK concreto,
-usar la guía Android y registrar versión, perfil y SHA-256 del archivo.
+La suite de arriba mide código, web y contratos. Para comprobar la
+identidad del APK instalado y ejecutar los casos de sistema operativo,
+usar el procedimiento de aceptación Android.
