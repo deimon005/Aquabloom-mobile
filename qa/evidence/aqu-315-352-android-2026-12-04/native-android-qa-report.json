@@ -22,8 +22,9 @@
       "debuggable": false,
       "sizeBytes": 58178404,
       "sha256": "5d2e51507337bf5a5b664ca83a0842fbb0f210a40e7f2ff47f7de5f2c1d2315b",
-      "buildCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
-      "buildUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209"
+      "sourceCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "sourceUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "buildUrl": null
     },
     "v2": {
       "file": "aquabloom-qa-v2-eb93c67.apk",
@@ -33,8 +34,9 @@
       "debuggable": false,
       "sizeBytes": 58178416,
       "sha256": "bd629b5394a2dc600d45d895aa5b55bf59194a87ccb961314950555698639518",
-      "buildCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
-      "buildUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209"
+      "sourceCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "sourceUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "buildUrl": null
     },
     "v3Inspect": {
       "file": "aquabloom-qa-v3-inspect-eb93c67.apk",
@@ -45,8 +47,9 @@
       "purpose": "Installed over v2 via adb install -r to enable run-as SQLite/UUID inspection and AQU-326 managed-photo deletion on user/release-keys emulator.",
       "sizeBytes": 64111954,
       "sha256": "90a5e3376cccf44875b132c32cd2d5b7ccad477db722da7e29719893f7c82743",
-      "buildCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
-      "buildUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209"
+      "sourceCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "sourceUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "buildUrl": null
     }
   },
   "checks": {
@@ -164,9 +167,10 @@
       "screenshots": ["09-aqu351-post-upgrade-aislamiento.png"]
     },
     "AQU-352": {
-      "status": "passed",
+      "status": "pending",
       "evidenceDir": "qa/evidence/aqu-315-352-android-2026-12-04",
-      "screenshotCount": 11
+      "screenshotCount": 11,
+      "note": "La evidencia anterior pertenece a eb93c67. Falta APK/build descargable del candidato y recorrido Android del fix de vista previa."
     }
   },
   "sqliteAuditAfterAqu326": {
@@ -265,7 +269,10 @@
         "classification": "harness_or_system",
         "summary": "12-04 12:28:18.761 E/AndroidRuntime( 9826): FATAL EXCEPTION: main | 12-04 12:28:18.761 E/AndroidRuntime( 9826): PID: 9826 | 12-04 12:28:18.761 E/AndroidRuntime( 9826): java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@3221b0calready registered!"
       }
-    ]
+    ],
+    "captureStatus": "captured",
+    "captureExitCode": 0,
+    "captureError": null
   },
   "screenshots": [
     {
@@ -325,14 +332,19 @@
     }
   ],
   "runnerCommit": "3e5d5e4b318f61d02aa8f5202372e97b2fdbe3f6",
-  "apkBuildCommits": {
+  "apkSourceCommits": {
     "v1": "eb93c67f86e563748ef6562e51a38e09d47cd209",
     "v2": "eb93c67f86e563748ef6562e51a38e09d47cd209",
     "v3Inspect": "eb93c67f86e563748ef6562e51a38e09d47cd209"
   },
-  "apkBuildUrls": {
+  "apkSourceUrls": {
     "v1": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
     "v2": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
     "v3Inspect": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209"
+  },
+  "apkBuildUrls": {
+    "v1": null,
+    "v2": null,
+    "v3Inspect": null
   }
 }

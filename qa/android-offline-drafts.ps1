@@ -1,17 +1,21 @@
 ﻿param(
-  [Parameter(Mandatory)] [string] $Adb,
-  [Parameter(Mandatory)] [string] $Serial,
+  [string] $Adb = '',
+  [string] $Serial = '',
   [string] $ApkV1 = '',
   [string] $ApkV2 = '',
   [string] $ApkV3Inspect = '',
-  [string] $ApkBuildCommitV1 = '',
-  [string] $ApkBuildCommitV2 = '',
-  [string] $ApkBuildCommitV3Inspect = '',
+  [string] $ApkSourceCommitV1 = '',
+  [string] $ApkSourceCommitV2 = '',
+  [string] $ApkSourceCommitV3Inspect = '',
+  [string] $ApkSourceUrlV1 = '',
+  [string] $ApkSourceUrlV2 = '',
+  [string] $ApkSourceUrlV3Inspect = '',
   [string] $ApkBuildUrlV1 = '',
   [string] $ApkBuildUrlV2 = '',
   [string] $ApkBuildUrlV3Inspect = '',
   [string] $EvidenceDir = 'test-results/android-offline-drafts',
-  [switch] $CleanInstall
+  [switch] $CleanInstall,
+  [switch] $TestHarness
 )
 
 $ErrorActionPreference = 'Stop'
@@ -135,6 +139,68 @@ function Get-FatalCrashSummary([string[]] $Lines, [string] $TargetPackage) {
 function Write-Utf8Lf([string] $Path, [string] $Content) {
   $normalized = $Content.Replace("`r`n", "`n").Replace("`r", "`n")
   [System.IO.File]::WriteAllText($Path, $normalized, [System.Text.UTF8Encoding]::new($false))
+}
+
+function Get-Aqu349Status(
+  [bool] $CorePassed,
+  [int] $LogCaptureExitCode,
+  [int] $AppFatalCount,
+  [int] $UnattributedFatalCount
+) {
+  if (
+    $CorePassed -and
+    $LogCaptureExitCode -eq 0 -and
+    $AppFatalCount -eq 0 -and
+    $UnattributedFatalCount -eq 0
+  ) {
+    return 'passed'
+  }
+
+  return 'partial'
+}
+
+if ($TestHarness) {
+  $appLog = @(
+    '12-04 12:28:00.000 I/ActivityManager( 713): Start proc 9001:com.aquabloom.mobile.qa/u0a271 for top-activity',
+    '12-04 12:28:01.000 E/AndroidRuntime( 9001): FATAL EXCEPTION: main',
+    '12-04 12:28:01.000 E/AndroidRuntime( 9001): PID: 9001',
+    '12-04 12:28:01.000 E/AndroidRuntime( 9001): java.lang.IllegalStateException: app crash'
+  )
+  $harnessLog = @(
+    '12-04 12:28:02.000 E/AndroidRuntime( 9002): FATAL EXCEPTION: main',
+    '12-04 12:28:02.000 E/AndroidRuntime( 9002): PID: 9002',
+    '12-04 12:28:02.000 E/AndroidRuntime( 9002): java.lang.IllegalStateException: UiAutomationService failed'
+  )
+  $unknownLog = @(
+    '12-04 12:28:03.000 E/AndroidRuntime( 9003): FATAL EXCEPTION: main',
+    '12-04 12:28:03.000 E/AndroidRuntime( 9003): java.lang.IllegalStateException: unknown'
+  )
+  $appSummary = Get-FatalCrashSummary $appLog 'com.aquabloom.mobile.qa'
+  $harnessSummary = Get-FatalCrashSummary $harnessLog 'com.aquabloom.mobile.qa'
+  $unknownSummary = Get-FatalCrashSummary $unknownLog 'com.aquabloom.mobile.qa'
+
+  if ($appSummary.appCount -ne 1 -or $appSummary.incidents[0].pid -ne '9001') {
+    throw 'Harness test failed: app exception was not attributed by PID.'
+  }
+  if ($harnessSummary.harnessOrSystemCount -ne 1) {
+    throw 'Harness test failed: UiAutomationService exception was not separated.'
+  }
+  if ($unknownSummary.unattributedCount -ne 1) {
+    throw 'Harness test failed: unknown exception was not marked unattributed.'
+  }
+  if ((Get-Aqu349Status $true 1 0 0) -ne 'partial') {
+    throw 'Harness test failed: AQU-349 passed despite ADB logcat failure.'
+  }
+  if ((Get-Aqu349Status $true 0 0 0) -ne 'passed') {
+    throw 'Harness test failed: a valid clean capture should pass AQU-349.'
+  }
+
+  Write-Output 'Android QA harness tests passed.'
+  exit 0
+}
+
+if ([string]::IsNullOrWhiteSpace($Adb) -or [string]::IsNullOrWhiteSpace($Serial)) {
+  throw 'Both -Adb and -Serial are required unless -TestHarness is specified.'
 }
 
 function Get-InstalledApkInfo {
@@ -550,10 +616,15 @@ $report = [ordered]@{
   group = 'AQU-315, AQU-316, AQU-325, AQU-326, AQU-327, AQU-328, AQU-337, AQU-349, AQU-350, AQU-351, AQU-352'
   executedAtUtc = [DateTime]::UtcNow.ToString('o')
   runnerCommit = ((git -C $repoRoot rev-parse HEAD) -join '').Trim()
-  apkBuildCommits = [ordered]@{
-    v1 = $ApkBuildCommitV1
-    v2 = $ApkBuildCommitV2
-    v3Inspect = $ApkBuildCommitV3Inspect
+  apkSourceCommits = [ordered]@{
+    v1 = $ApkSourceCommitV1
+    v2 = $ApkSourceCommitV2
+    v3Inspect = $ApkSourceCommitV3Inspect
+  }
+  apkSourceUrls = [ordered]@{
+    v1 = $ApkSourceUrlV1
+    v2 = $ApkSourceUrlV2
+    v3Inspect = $ApkSourceUrlV3Inspect
   }
   apkBuildUrls = [ordered]@{
     v1 = $ApkBuildUrlV1
@@ -599,7 +670,8 @@ try {
       throw "SHA-256 de APK v1 instalado ($($installedV1.sha256)) no coincide con el archivo ($hostV1Sha)."
     }
     $report.apks['v1'] = $installedV1
-    $report.apks['v1']['buildCommit'] = $ApkBuildCommitV1
+    $report.apks['v1']['sourceCommit'] = $ApkSourceCommitV1
+    $report.apks['v1']['sourceUrl'] = $ApkSourceUrlV1
     $report.apks['v1']['buildUrl'] = $ApkBuildUrlV1
   } else {
     Grant-QaPermissions
@@ -845,7 +917,8 @@ try {
       throw "AQU-350 fallo: APK v2 no coincide o versionCode no incrementó."
     }
     $report.apks['v2'] = $installedV2
-    $report.apks['v2']['buildCommit'] = $ApkBuildCommitV2
+    $report.apks['v2']['sourceCommit'] = $ApkSourceCommitV2
+    $report.apks['v2']['sourceUrl'] = $ApkSourceUrlV2
     $report.apks['v2']['buildUrl'] = $ApkBuildUrlV2
 
     # Open in airplane mode after v1 -> v2 upgrade as Account A
@@ -910,7 +983,8 @@ try {
       throw "APK v3-inspect no coincide o no es debuggable."
     }
     $report.apks['v3Inspect'] = $installedV3
-    $report.apks['v3Inspect']['buildCommit'] = $ApkBuildCommitV3Inspect
+    $report.apks['v3Inspect']['sourceCommit'] = $ApkSourceCommitV3Inspect
+    $report.apks['v3Inspect']['sourceUrl'] = $ApkSourceUrlV3Inspect
     $report.apks['v3Inspect']['buildUrl'] = $ApkBuildUrlV3Inspect
 
     # Audit SQLite DB + managed photo files preserved from v1 -> v2 -> v3
@@ -1017,13 +1091,21 @@ try {
   # Capture sanitized ADB logcat excerpt (errors/crashes check)
   $logcatFile = Join-Path $EvidenceDirAbs 'adb-logcat-filtered.log'
   $rawLogRes = Invoke-AdbQuiet logcat -d -v time ReactNativeJS:V AndroidRuntime:E ActivityManager:I '*:S'
+  $logCaptureSucceeded = $rawLogRes.ExitCode -eq 0
   $sanitizedLog = $rawLogRes.Lines | Where-Object {
     $_ -notmatch 'Bearer\s+|access_token|refresh_token|password'
+  }
+  $captureError = if ($logCaptureSucceeded) { $null } else { $sanitizedLog -join ' ' }
+  if ($captureError -and $captureError.Length -gt 500) {
+    $captureError = $captureError.Substring(0, 500)
   }
   Write-Utf8Lf $logcatFile (($sanitizedLog -join "`n") + "`n")
   $fatalSummary = Get-FatalCrashSummary $sanitizedLog $package
   $report.adbLog = [ordered]@{
     file = 'adb-logcat-filtered.log'
+    captureStatus = if ($logCaptureSucceeded) { 'captured' } else { 'failed' }
+    captureExitCode = $rawLogRes.ExitCode
+    captureError = $captureError
     lineCount = @($sanitizedLog).Count
     fatalCrashCountForPackage = $fatalSummary.appCount
     harnessOrSystemFatalCount = $fatalSummary.harnessOrSystemCount
@@ -1032,8 +1114,8 @@ try {
     sha256 = Get-FileSha256 $logcatFile
   }
   $report.checks['AQU-349'] = [ordered]@{
-    status = if ($corePassed -and $fatalSummary.appCount -eq 0 -and $fatalSummary.unattributedCount -eq 0) { 'passed' } else { 'partial' }
-    note = 'Aprobado solo si las regresiones funcionales pasan, no hay FATAL EXCEPTION atribuido al paquete y todas las excepciones del arnés/sistema se distinguen por PID o por la traza UiAutomationService.'
+    status = Get-Aqu349Status $corePassed $rawLogRes.ExitCode $fatalSummary.appCount $fatalSummary.unattributedCount
+    note = 'Aprobado solo si pasan las regresiones, ADB captura el log correctamente, no hay FATAL EXCEPTION de la app y no quedan incidentes sin atribución.'
     appFatalCount = $fatalSummary.appCount
     harnessOrSystemFatalCount = $fatalSummary.harnessOrSystemCount
     unattributedFatalCount = $fatalSummary.unattributedCount
@@ -1045,7 +1127,8 @@ try {
   $manifest = [ordered]@{
     generatedAtUtc = [DateTime]::UtcNow.ToString('o')
     runnerCommit = $report.runnerCommit
-    apkBuildCommits = $report.apkBuildCommits
+    apkSourceCommits = $report.apkSourceCommits
+    apkSourceUrls = $report.apkSourceUrls
     apkBuildUrls = $report.apkBuildUrls
     device = $report.device
     apks = $report.apks

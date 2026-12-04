@@ -19,8 +19,9 @@
       "debuggable": false,
       "sizeBytes": 58178404,
       "sha256": "5d2e51507337bf5a5b664ca83a0842fbb0f210a40e7f2ff47f7de5f2c1d2315b",
-      "buildCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
-      "buildUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209"
+      "sourceCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "sourceUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "buildUrl": null
     },
     "v2": {
       "file": "aquabloom-qa-v2-eb93c67.apk",
@@ -30,8 +31,9 @@
       "debuggable": false,
       "sizeBytes": 58178416,
       "sha256": "bd629b5394a2dc600d45d895aa5b55bf59194a87ccb961314950555698639518",
-      "buildCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
-      "buildUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209"
+      "sourceCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "sourceUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "buildUrl": null
     },
     "v3Inspect": {
       "file": "aquabloom-qa-v3-inspect-eb93c67.apk",
@@ -42,15 +44,16 @@
       "purpose": "Installed over v2 via adb install -r to enable run-as SQLite/UUID inspection and AQU-326 managed-photo deletion on user/release-keys emulator.",
       "sizeBytes": 64111954,
       "sha256": "90a5e3376cccf44875b132c32cd2d5b7ccad477db722da7e29719893f7c82743",
-      "buildCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
-      "buildUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209"
+      "sourceCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "sourceUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "buildUrl": null
     }
   },
   "artifacts": [
     {
       "name": "native-android-qa-report.json",
-      "sizeBytes": 18261,
-      "sha256": "b32c1cc41e9253e59d2979127ab6184f8141c75b25f9afd19d216b1225c2e4f3"
+      "sizeBytes": 18653,
+      "sha256": "51cf4f13839fc40d8bfad39712a61e5e098ade77e1a30e4ec7f4860c32c5a033"
     },
     {
       "name": "adb-logcat-filtered.log",
@@ -114,14 +117,19 @@
     }
   ],
   "runnerCommit": "3e5d5e4b318f61d02aa8f5202372e97b2fdbe3f6",
-  "apkBuildCommits": {
+  "apkSourceCommits": {
     "v1": "eb93c67f86e563748ef6562e51a38e09d47cd209",
     "v2": "eb93c67f86e563748ef6562e51a38e09d47cd209",
     "v3Inspect": "eb93c67f86e563748ef6562e51a38e09d47cd209"
   },
-  "apkBuildUrls": {
+  "apkSourceUrls": {
     "v1": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
     "v2": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
     "v3Inspect": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209"
+  },
+  "apkBuildUrls": {
+    "v1": null,
+    "v2": null,
+    "v3Inspect": null
   }
 }

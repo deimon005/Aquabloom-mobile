@@ -170,6 +170,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File qa/android-offline-drafts.ps
   -CleanInstall
 ```
 
+Prueba la decisión de AQU-349 y la atribución de fallos sin conectar un
+dispositivo:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File qa/android-offline-drafts.ps1 -TestHarness
+```
+
+La acción [Android PR candidate](../.github/workflows/android-pr-candidate.yml)
+compila un APK QA para cada PR y publica el APK junto con un manifiesto que
+separa el commit fuente del enlace al build y registra tamaño y SHA-256. AQU-352
+queda pendiente hasta que esa acción termine correctamente y el APK candidato
+se valide en Android.
+
 El arnés apoya la inspección del archivo SQLite extraído mediante
 [`qa/inspect-android-drafts-db.mjs`](./inspect-android-drafts-db.mjs). La
 evidencia nativa verificada sobre `jose/aqu-315-352-borradores-offline`
