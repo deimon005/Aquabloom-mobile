@@ -140,6 +140,11 @@ comprueba persistencia y revocación con SecureStore simulado. El flujo
 adjunta sus reportes en el artefacto `ui-review`. La ejecución Android se
 realiza en el emulador por separado.
 
+### Sesión vencida y retorno a la pantalla privada (AQU-314)
+
+La [guía de AQU-314](./aqu-314-sesion-vencida.md) describe cómo reproducir el
+vencimiento de sesión con datos sintéticos y revisar la evidencia en CI.
+
 ## Resultado de la ejecución del 30 de noviembre de 2026
 
 | Verificación                        | Resultado                                                                                                |
