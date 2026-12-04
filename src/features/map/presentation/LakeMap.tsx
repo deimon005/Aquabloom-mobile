@@ -6,7 +6,10 @@ import {
   GeoJSONSource,
   Layer,
 } from '@maplibre/maplibre-react-native';
-import { lakeBounds } from '../domain/geometry';
+import {
+  capturedLocationFeature,
+  lakeWithCaptureBounds,
+} from '../domain/geometry';
 import type { LakeMapProps } from '../domain/mapTypes';
 import { AsyncState } from '../../../components/AsyncState';
 import { tokens } from '../../../theme/tokens';
@@ -18,35 +21,22 @@ export function LakeMap({
   observationLocation,
   onSelect,
 }: LakeMapProps) {
-  const bounds = useMemo(() => {
-    if (!feature) return undefined;
-    const [west, south, east, north] = lakeBounds(feature);
-    if (!observationLocation)
-      return [west, south, east, north] as [number, number, number, number];
-    return [
-      Math.min(west, observationLocation.longitude),
-      Math.min(south, observationLocation.latitude),
-      Math.max(east, observationLocation.longitude),
-      Math.max(north, observationLocation.latitude),
-    ] as [number, number, number, number];
-  }, [feature, observationLocation]);
   const capturedPoint = useMemo(
-    () =>
-      observationLocation
-        ? {
-            type: 'Feature' as const,
-            properties: {},
-            geometry: {
-              type: 'Point' as const,
-              coordinates: [
-                observationLocation.longitude,
-                observationLocation.latitude,
-              ],
-            },
-          }
-        : null,
+    () => capturedLocationFeature(observationLocation),
     [observationLocation],
   );
+  const bounds = useMemo(
+    () => lakeWithCaptureBounds(feature, capturedPoint),
+    [feature, capturedPoint],
+  );
+  const cameraTarget = useMemo(() => {
+    if (bounds) return { bounds };
+    if (capturedPoint) {
+      const [lng, lat] = capturedPoint.geometry.coordinates;
+      return { center: [lng, lat] as [number, number], zoom: 13 };
+    }
+    return {};
+  }, [bounds, capturedPoint]);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
     'loading',
@@ -63,7 +53,7 @@ export function LakeMap({
       >
         <Camera
           initialViewState={{ center: [-72.15, -39.28], zoom: 7 }}
-          bounds={bounds}
+          {...cameraTarget}
           padding={{ top: 40, bottom: 40, left: 40, right: 40 }}
           duration={500}
         />
@@ -158,7 +148,7 @@ export function LakeMap({
         )}
       </Map>
       {status !== 'ready' && (
-        <View style={styles.notice}>
+        <View testID="lake-map-status" style={styles.notice}>
           <AsyncState
             kind={status}
             message={

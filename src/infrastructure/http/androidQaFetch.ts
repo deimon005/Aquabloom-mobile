@@ -17,7 +17,18 @@ const lake = {
   region: 'Los Ríos',
   status: 'active',
   description: 'Datos sintéticos para reproducir las pruebas Android.',
-  geom: {},
+  geom: {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [-72.42, -39.72],
+        [-72.18, -39.72],
+        [-72.18, -39.58],
+        [-72.42, -39.58],
+        [-72.42, -39.72],
+      ],
+    ],
+  },
   created_at: '2026-11-26T00:00:00Z',
   updated_at: '2026-11-26T00:00:00Z',
 };
