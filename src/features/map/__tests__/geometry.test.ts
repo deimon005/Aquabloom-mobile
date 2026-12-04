@@ -2,6 +2,7 @@ import {
   estimateFeatures,
   lakeFeature,
   lakeBounds,
+  mapBoundsPadding,
   stationFeatures,
 } from '../domain/geometry';
 import { lake, station } from '../../lakes/__tests__/fixtures';
@@ -124,4 +125,31 @@ it.each([
   },
 ])('rejects invalid geometry without crashing the map', (geom) => {
   expect(lakeFeature({ ...lake, geom })).toBeNull();
+});
+
+it('scales map bounds padding to the available viewport height without starving compact layouts', () => {
+  expect(mapBoundsPadding()).toEqual({
+    top: 40,
+    right: 40,
+    bottom: 40,
+    left: 40,
+  });
+  expect(mapBoundsPadding({ width: 411, height: 398 })).toEqual({
+    top: 40,
+    right: 40,
+    bottom: 40,
+    left: 40,
+  });
+  expect(mapBoundsPadding({ width: 411, height: 126 })).toEqual({
+    top: 15,
+    right: 40,
+    bottom: 15,
+    left: 40,
+  });
+  expect(mapBoundsPadding({ width: 60, height: 50 })).toEqual({
+    top: 8,
+    right: 8,
+    bottom: 8,
+    left: 8,
+  });
 });

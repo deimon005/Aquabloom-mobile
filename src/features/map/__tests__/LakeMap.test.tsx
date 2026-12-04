@@ -1,14 +1,25 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import type { Ref } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { LakeMap } from '../presentation/LakeMap';
 
+const mockFitBounds = jest.fn();
+
 jest.mock('@maplibre/maplibre-react-native', () => {
+  const React = jest.requireActual('react');
   const { View } = jest.requireActual('react-native');
   return {
     Map: View,
-    Camera: (props: object) => <View testID="map-camera" {...props} />,
+    Camera: ({ ref, ...props }: { ref?: Ref<unknown> }) => {
+      React.useImperativeHandle(ref, () => ({ fitBounds: mockFitBounds }));
+      return <View testID="map-camera" {...props} />;
+    },
     GeoJSONSource: (props: object) => <View testID="map-source" {...props} />,
     Layer: (props: object) => <View testID="map-layer" {...props} />,
   };
+});
+
+beforeEach(() => {
+  mockFitBounds.mockClear();
 });
 
 it('selects only a marker that belongs to the displayed estimate collection', async () => {
@@ -103,4 +114,68 @@ it('shows loading, accepts native success and recovers from a failed load', asyn
   expect(screen.getByText('Cargando mapa…')).toBeTruthy();
   await fireEvent(screen.getByTestId('lake-map'), 'onDidFinishLoadingMap');
   expect(screen.queryByText('Reintentar')).toBeNull();
+});
+
+it('re-fits polygon bounds when the map container resizes for an open or closed info sheet', async () => {
+  jest.useFakeTimers();
+  try {
+    const panguipulliFeature = {
+      type: 'Feature' as const,
+      id: 'e8ed7889-d7f1-587a-84d0-ee1710418947',
+      properties: {
+        id: 'e8ed7889-d7f1-587a-84d0-ee1710418947',
+        name: 'Lago Panguipulli',
+      },
+      geometry: {
+        type: 'Polygon' as const,
+        coordinates: [
+          [
+            [-72.3507461589162, -39.84166943891911],
+            [-72.08338151150703, -39.84166943891911],
+            [-72.08338151150703, -39.61672472888423],
+            [-72.3507461589162, -39.61672472888423],
+            [-72.3507461589162, -39.84166943891911],
+          ],
+        ],
+      },
+    };
+    const expectedBounds = [
+      -72.3507461589162, -39.84166943891911, -72.08338151150703,
+      -39.61672472888423,
+    ];
+
+    await render(<LakeMap feature={panguipulliFeature} />);
+    await fireEvent(screen.getByTestId('lake-map'), 'onDidFinishLoadingMap');
+    expect(mockFitBounds).not.toHaveBeenCalled();
+
+    // Sheet open shrinks map height from ~398dp to ~126dp without changing bounds.
+    await fireEvent(screen.getByTestId('lake-map-container'), 'layout', {
+      nativeEvent: { layout: { width: 411, height: 126 } },
+    });
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+    expect(mockFitBounds).toHaveBeenCalledTimes(1);
+    expect(mockFitBounds).toHaveBeenLastCalledWith(expectedBounds, {
+      padding: { top: 15, right: 40, bottom: 15, left: 40 },
+      duration: 300,
+      easing: 'ease',
+    });
+
+    // Closing the sheet expands map height back to ~398dp and re-fits bounds.
+    await fireEvent(screen.getByTestId('lake-map-container'), 'layout', {
+      nativeEvent: { layout: { width: 411, height: 398 } },
+    });
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+    expect(mockFitBounds).toHaveBeenCalledTimes(2);
+    expect(mockFitBounds).toHaveBeenLastCalledWith(expectedBounds, {
+      padding: { top: 40, right: 40, bottom: 40, left: 40 },
+      duration: 300,
+      easing: 'ease',
+    });
+  } finally {
+    jest.useRealTimers();
+  }
 });
