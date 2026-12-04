@@ -89,6 +89,8 @@ it.each([
   {},
   { type: 'Point', coordinates: [-72, -39] },
   { type: 'Polygon', coordinates: [] },
+  { type: 'Polygon', coordinates: [[]] },
+  { type: 'MultiPolygon', coordinates: [[ring], [[]]] },
   {
     type: 'Polygon',
     coordinates: [
