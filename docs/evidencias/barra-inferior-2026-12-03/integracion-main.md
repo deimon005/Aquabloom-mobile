@@ -9,10 +9,11 @@ que entraron en `main`.
 La rama incorporó después `a03bd8a`, con la sesión vencida del perfil
 de QA de AQU-314 y la evidencia de Panguipulli real de AQU-322.
 
-Se verificó el flujo web con 13 pruebas Playwright, incluido el ciclo de
-sesión de AQU-313. También pasaron 400 pruebas Jest, 29 pruebas de SQLite
-y almacenamiento sin conexión, 2 de configuración nativa y 3 de la sonda
-de preview. Se validaron formato, lint, TypeScript y los contratos OpenAPI.
+Sobre `a03bd8a` pasaron 411 pruebas Jest en 57 suites y 15 Playwright,
+incluidos el ciclo de AQU-313 y los dos flujos de sesión vencida de AQU-314.
+La suite de almacenamiento sin conexión aprobó sus 29 casos. Se validaron
+formato, lint, TypeScript, configuración nativa, contratos OpenAPI y la
+sonda de preview.
 
 Para comprobar la selección de modo, un ADB simulado registró el paquete
 consultado por cada opción. También simuló una captura sin ventana antes de
