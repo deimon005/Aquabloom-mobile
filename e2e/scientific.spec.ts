@@ -41,7 +41,10 @@ test('loads gateway estimates and keeps the scientific demo local', async ({
           scope: 'historical_dataset_points',
         },
       });
-    } else if (url.pathname.includes('/scientific/jobs/')) {
+    } else if (
+      url.pathname.includes('/scientific/jobs/') ||
+      url.pathname.includes('/executions/')
+    ) {
       scientificRequests.push(url.pathname);
       await route.fulfill({ status: 404, json: {} });
     } else {

@@ -2,6 +2,7 @@ import { AppButton } from '../../../components/AppButton';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import type { EstimatePoint } from '../../scientific/domain/estimate';
+import { hasEstimateCoordinates } from '../../scientific/presentation/scientificPresentation';
 import { tokens } from '../../../theme/tokens';
 
 export function EstimateInfoSheet({
@@ -22,6 +23,11 @@ export function EstimateInfoSheet({
         <Text>
           Resultado: {estimate.value} {estimate.unit} · {estimate.variable}
         </Text>
+        {hasEstimateCoordinates(estimate) ? (
+          <Text>
+            Coordenadas: {estimate.latitude}, {estimate.longitude}
+          </Text>
+        ) : null}
         <Text>Fecha: {estimate.observed_at}</Text>
         <Text>Estado: {estimate.status}</Text>
         {estimate.source === 'satellite_acquisition' ? (
