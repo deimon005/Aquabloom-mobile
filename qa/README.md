@@ -145,6 +145,13 @@ realiza en el emulador por separado.
 La [guía de AQU-314](./aqu-314-sesion-vencida.md) describe cómo reproducir el
 vencimiento de sesión con datos sintéticos y revisar la evidencia en CI.
 
+### Borradores locales, fotografías y captura offline (AQU-315–352)
+
+La [evidencia de borradores offline](../docs/evidencia-offline-borradores-jose.md)
+consolida la matriz por tarea (`AQU-315`, `AQU-316`, `AQU-325–328`, `AQU-337`,
+`AQU-349–352`), los pasos reproducibles, los defectos corregidos y los enlaces
+históricos de APK y [AQU-288](https://linear.app/aquabloom/issue/AQU-288).
+
 ## Resultado de la ejecución del 30 de noviembre de 2026
 
 | Verificación                        | Resultado                                                                                                |
