@@ -61,20 +61,26 @@ export function MapScreen() {
       ),
     [estimates.data, estimates.isError, selectedId, user],
   );
+  const normalizedSelectedId = selectedId.toLowerCase();
+  const normalizedSelectionId = selection?.id.toLowerCase();
   const selectedStation =
     selection?.kind === 'station' && !stations.isError
       ? stations.data?.find(
           (station) =>
-            station.id === selection.id && station.lake_id === selectedId,
+            station.id.toLowerCase() === normalizedSelectionId &&
+            station.lake_id.toLowerCase() === normalizedSelectedId,
         )
       : undefined;
   const selectedEstimate =
     selection?.kind === 'estimate' &&
     !estimates.isError &&
-    estimateMarkers.features.some((item) => item.properties.id === selection.id)
+    estimateMarkers.features.some(
+      (item) => item.properties.id.toLowerCase() === normalizedSelectionId,
+    )
       ? estimates.data?.items.find(
           (estimate) =>
-            estimate.id === selection.id && estimate.lake_id === selectedId,
+            estimate.id.toLowerCase() === normalizedSelectionId &&
+            estimate.lake_id.toLowerCase() === normalizedSelectedId,
         )
       : undefined;
   const showSheet =
@@ -82,7 +88,8 @@ export function MapScreen() {
     !detail.isError &&
     selection &&
     (selectedStation ||
-      (selection.kind === 'lake' && selection.id === selectedId));
+      (selection.kind === 'lake' &&
+        normalizedSelectionId === normalizedSelectedId));
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.colors.background }}

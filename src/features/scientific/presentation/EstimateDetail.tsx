@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { EstimatePoint } from '../domain/estimate';
 import {
   estimateSourceLabel,
-  hasEstimateCoordinates,
+  formatEstimateCoordinates,
   metadata,
   scientificDate,
 } from './scientificPresentation';
@@ -16,12 +16,7 @@ export function EstimateDetail({ estimate }: { estimate: EstimatePoint }) {
     ['Resultado', estimate.id],
     ['Lago', estimate.lake_id],
     ['Punto o estación', estimate.point_id],
-    [
-      'Coordenadas',
-      hasEstimateCoordinates(estimate)
-        ? [estimate.latitude, estimate.longitude].join(', ')
-        : 'No informadas',
-    ],
+    ['Coordenadas', formatEstimateCoordinates(estimate)],
     ['Fecha', scientificDate(estimate.observed_at)],
     ['Variable', estimate.variable],
     ['Valor', String(estimate.value)],

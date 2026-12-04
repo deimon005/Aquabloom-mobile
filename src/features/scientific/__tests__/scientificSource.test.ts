@@ -11,6 +11,8 @@ import {
 import { ApiError } from '../../../infrastructure/http/http';
 import {
   canRetryScientific,
+  formatEstimateCoordinates,
+  hasEstimateCoordinates,
   metadata,
   scientificError,
 } from '../presentation/scientificPresentation';
@@ -239,4 +241,50 @@ it('labels null, whitespace and missing metadata without guessing versions', () 
   expect(metadata('   ')).toBe('No informado');
   expect(metadata(undefined)).toBe('No informado');
   expect(metadata(' v2 ')).toBe('v2');
+});
+
+it('validates and formats estimate coordinates consistently with GeoJSON markers including 0,0 and rejecting out-of-range values', () => {
+  const base = {
+    id: '22222222-2222-4222-8222-222222222222',
+    lake_id: lakeId,
+    point_id: 'P-01',
+    value: 11.8,
+    unit: 'ug/L',
+    variable: 'chl_a',
+    observed_at: '2026-11-15T14:00:00Z',
+    status: 'experimental',
+    warnings: [],
+  };
+
+  expect(
+    hasEstimateCoordinates({ ...base, latitude: -38.695, longitude: -72.59 }),
+  ).toBe(true);
+  expect(
+    formatEstimateCoordinates({
+      ...base,
+      latitude: -38.695,
+      longitude: -72.59,
+    }),
+  ).toBe('-38.695, -72.59');
+
+  expect(hasEstimateCoordinates({ ...base, latitude: 0, longitude: 0 })).toBe(
+    true,
+  );
+  expect(
+    formatEstimateCoordinates({ ...base, latitude: 0, longitude: 0 }),
+  ).toBe('0, 0');
+
+  for (const invalid of [
+    { latitude: null, longitude: -72.59 },
+    { latitude: -38.695, longitude: undefined },
+    { latitude: Number.NaN, longitude: -72.59 },
+    { latitude: -38.695, longitude: Number.POSITIVE_INFINITY },
+    { latitude: 91, longitude: -72.59 },
+    { latitude: -38.695, longitude: -181 },
+  ]) {
+    expect(hasEstimateCoordinates({ ...base, ...invalid })).toBe(false);
+    expect(formatEstimateCoordinates({ ...base, ...invalid })).toBe(
+      'No informadas',
+    );
+  }
 });

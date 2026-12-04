@@ -34,7 +34,22 @@ export function scientificDate(value: string) {
   return new Date(value).toLocaleString('es-CL', { timeZone: 'UTC' }) + ' UTC';
 }
 export function hasEstimateCoordinates(estimate: EstimatePoint) {
-  return estimate.latitude != null && estimate.longitude != null;
+  return (
+    typeof estimate.latitude === 'number' &&
+    typeof estimate.longitude === 'number' &&
+    Number.isFinite(estimate.latitude) &&
+    Number.isFinite(estimate.longitude) &&
+    estimate.latitude >= -90 &&
+    estimate.latitude <= 90 &&
+    estimate.longitude >= -180 &&
+    estimate.longitude <= 180
+  );
+}
+
+export function formatEstimateCoordinates(estimate: EstimatePoint) {
+  return hasEstimateCoordinates(estimate)
+    ? `${estimate.latitude}, ${estimate.longitude}`
+    : 'No informadas';
 }
 
 export function canRetryScientific(error: unknown) {

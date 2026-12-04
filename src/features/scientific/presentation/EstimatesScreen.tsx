@@ -16,6 +16,7 @@ import { ScientificNotice } from './ScientificNotice';
 import {
   canRetryScientific,
   estimateSourceLabel,
+  formatEstimateCoordinates,
   hasEstimateCoordinates,
   scopeLabel,
   scientificDate,
@@ -104,6 +105,7 @@ export function EstimatesScreen({
                 <Text accessibilityRole="header" style={styles.heading}>
                   Punto o estación: {estimate.point_id}
                 </Text>
+                <Text>Identificador: {estimate.id}</Text>
                 <Text>Fecha: {scientificDate(estimate.observed_at)}</Text>
                 <Text>
                   Valor: {estimate.value} {estimate.unit}
@@ -112,9 +114,13 @@ export function EstimatesScreen({
                 {estimate.source ? (
                   <Text>Fuente: {estimateSourceLabel(estimate.source)}</Text>
                 ) : null}
-                {!hasEstimateCoordinates(estimate) ? (
+                {hasEstimateCoordinates(estimate) ? (
+                  <Text>
+                    Coordenadas: {formatEstimateCoordinates(estimate)}
+                  </Text>
+                ) : (
                   <Text>Sin coordenadas para mostrar en el mapa.</Text>
-                ) : null}
+                )}
                 <AppButton
                   accessibilityHint="Abre escena, modelo, dataset y advertencias de esta estimación"
                   onPress={() =>

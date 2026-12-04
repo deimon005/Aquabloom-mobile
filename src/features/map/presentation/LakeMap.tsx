@@ -151,11 +151,15 @@ export function LakeMap({
             onPress={(event) => {
               event.stopPropagation();
               const id = event.nativeEvent.features[0]?.properties?.id;
-              if (
-                typeof id === 'string' &&
-                stations.features.some((item) => item.properties.id === id)
-              )
-                onSelect?.({ kind: 'station', id });
+              const matched =
+                typeof id === 'string'
+                  ? stations.features.find(
+                      (item) =>
+                        item.properties.id.toLowerCase() === id.toLowerCase(),
+                    )
+                  : undefined;
+              if (matched)
+                onSelect?.({ kind: 'station', id: matched.properties.id });
             }}
           >
             <Layer
@@ -177,11 +181,15 @@ export function LakeMap({
             onPress={(event) => {
               event.stopPropagation();
               const id = event.nativeEvent.features[0]?.properties?.id;
-              if (
-                typeof id === 'string' &&
-                estimates.features.some((item) => item.properties.id === id)
-              )
-                onSelect?.({ kind: 'estimate', id });
+              const matched =
+                typeof id === 'string'
+                  ? estimates.features.find(
+                      (item) =>
+                        item.properties.id.toLowerCase() === id.toLowerCase(),
+                    )
+                  : undefined;
+              if (matched)
+                onSelect?.({ kind: 'estimate', id: matched.properties.id });
             }}
           >
             <Layer

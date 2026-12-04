@@ -123,6 +123,7 @@ it('passes coordinate-bearing estimates as map points separate from stations and
     }),
   );
   expect(screen.getByText('Estimación P-01')).toBeTruthy();
+  expect(screen.getByText('Coordenadas: -39.3, -72.1')).toBeTruthy();
   expect(screen.getByText('Fuente: Adquisición satelital')).toBeTruthy();
   expect(screen.getByText('Versión de procesamiento: proc-1.0')).toBeTruthy();
   expect(
@@ -141,6 +142,50 @@ it('passes coordinate-bearing estimates as map points separate from stations and
   expect(screen.getByText(/4.2 mg\/m³/)).toBeTruthy();
   await fireEvent.press(screen.getByText('Cerrar estimación'));
   expect(screen.queryByText('Estimación P-01')).toBeNull();
+});
+
+it('matches estimate marker selection and lake UUID case-insensitively and renders exact coordinates, value, and unit (AQU-346)', async () => {
+  const estimateId = '0A4BD6D3-425B-581F-9C3E-6217F9B26032';
+  jest.mocked(useEstimates).mockReturnValue({
+    data: {
+      items: [
+        {
+          id: estimateId,
+          lake_id: lake.id.toUpperCase(),
+          point_id: 'DEMO-N-02',
+          latitude: -38.695,
+          longitude: -72.59,
+          value: 11.8,
+          unit: 'ug/L',
+          variable: 'chl_a',
+          observed_at: '2026-11-15T14:00:00Z',
+          status: 'experimental',
+          warnings: [],
+        },
+      ],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    },
+    isPending: false,
+    isError: false,
+  } as unknown as ReturnType<typeof useEstimates>);
+
+  await render(<MapScreen />);
+  await fireEvent.press(
+    screen.getByLabelText(`Mostrar ${lake.name} en el mapa`),
+  );
+
+  await act(async () =>
+    latestMap().onSelect?.({
+      kind: 'estimate',
+      id: estimateId.toLowerCase(),
+    }),
+  );
+
+  expect(screen.getByText('Estimación DEMO-N-02')).toBeTruthy();
+  expect(screen.getByText(`Identificador: ${estimateId}`)).toBeTruthy();
+  expect(screen.getByText('Coordenadas: -38.695, -72.59')).toBeTruthy();
+  expect(screen.getByText('Resultado: 11.8 ug/L · chl_a')).toBeTruthy();
 });
 
 it('shows a session-required notice and hides the satellite toggle for anonymous map users', async () => {

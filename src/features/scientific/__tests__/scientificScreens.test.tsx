@@ -133,6 +133,7 @@ it('lists date, point, zero-safe value/unit and status then routes to the same s
   });
   await render(<EstimatesScreen lakeId={lakeId} demo="1" />);
   expect(screen.getByText('Valor: 0 mg/m³')).toBeTruthy();
+  expect(screen.getByText(`Identificador: ${demoEstimateId}`)).toBeTruthy();
   expect(
     screen.getByText('Sin coordenadas para mostrar en el mapa.'),
   ).toBeTruthy();
@@ -146,6 +147,36 @@ it('lists date, point, zero-safe value/unit and status then routes to the same s
     pathname: '/lakes/[id]/estimates/[estimateId]',
     params: { id: lakeId, estimateId: demoEstimateId, demo: '1' },
   });
+});
+
+it('renders UUID, zero-safe coordinates, value and unit on EstimatesScreen when coordinates exist (AQU-346)', async () => {
+  estimates.mockReturnValue({
+    data: {
+      items: [
+        {
+          ...estimate,
+          id: '0a4bd6d3-425b-581f-9c3e-6217f9b26032',
+          point_id: 'DEMO-N-02',
+          latitude: 0,
+          longitude: 0,
+          value: 0,
+          unit: 'ug/L',
+        },
+      ],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    },
+    refetch,
+  });
+  await render(<EstimatesScreen lakeId={lakeId} />);
+  expect(
+    screen.getByText('Identificador: 0a4bd6d3-425b-581f-9c3e-6217f9b26032'),
+  ).toBeTruthy();
+  expect(screen.getByText('Coordenadas: 0, 0')).toBeTruthy();
+  expect(screen.getByText('Valor: 0 ug/L')).toBeTruthy();
+  expect(
+    screen.queryByText('Sin coordenadas para mostrar en el mapa.'),
+  ).toBeNull();
 });
 
 it('shows loading instead of an empty-state claim while estimates are pending', async () => {
