@@ -32,7 +32,23 @@ prueba usa esa consulta para provocar el intento de renovación mientras la
 pantalla está abierta, o al entrar desde el detalle del lago. La comprobación
 usa la misma página del navegador durante todo el recorrido.
 
-El APK actual de QA usa el [transporte Supabase simulado](../src/infrastructure/http/androidQaFetch.ts),
-que siempre renueva la sesión. La verificación de rechazo de renovación en
-Android con SecureStore real requiere un entorno de QA que pueda controlar esa
-respuesta. Los escenarios de este PR comprueban el rechazo de `/auth/refresh`.
+## Evidencia en APK Android
+
+La prueba principal se ejecuta sobre el APK de QA (`com.aquabloom.mobile.qa`) en
+el emulador, con SecureStore nativo. El [transporte de QA](../src/infrastructure/http/androidQaFetch.ts)
+usa una cuenta sintética separada (`session-expiry-qa@example.test`) cuya
+sesión vence y cuya renovación se rechaza; las demás cuentas siguen renovando.
+
+| Comprobación en el APK | Resultado |
+| --- | --- |
+| Sin sesión, la observación privada pide iniciar sesión | passed |
+| Tras iniciar sesión se abre el formulario del lago solicitado | passed |
+| Al vencer, el formulario privado desaparece en el mismo proceso | passed |
+| Al volver a autenticar se abre la misma observación | passed |
+| La cuenta sintética queda cerrada al final | passed |
+
+Informe: [AQU-314-android-session-expiry.json](evidence/AQU-314-android-session-expiry.json)
+(API 37, x86_64, APK sha256 `6ca6d76d…b581`). Se repite con
+`qa/android-smoke.ps1` sobre un APK compilado con el perfil `qa`.
+
+Playwright y Jest quedan como cobertura web y de cliente complementaria.

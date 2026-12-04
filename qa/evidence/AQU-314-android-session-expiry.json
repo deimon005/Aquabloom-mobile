@@ -1,0 +1,17 @@
+{
+    "issue":  "AQU-314",
+    "checkedAtUtc":  "2026-12-04T00:14:16.7947123Z",
+    "api":  "37",
+    "abi":  "x86_64",
+    "apkSha256":  "6ca6d76ddeecd45bb305bda5159df3a26a344609a2a6a7064a50bd80cd12b581",
+    "package":  "com.aquabloom.mobile.qa",
+    "provider":  "Supabase QA fixture / Expo SecureStore nativo",
+    "refreshExpiredLogObserved":  false,
+    "checks":  {
+                   "anonymousObservationRequiresLogin":  "passed",
+                   "firstLoginShowsRequestedObservation":  "passed",
+                   "expiryHidesObservationInSameProcess":  "passed",
+                   "secondLoginReopensSameObservation":  "passed",
+                   "syntheticAccountSignedOutAfterTest":  "passed"
+               }
+}
