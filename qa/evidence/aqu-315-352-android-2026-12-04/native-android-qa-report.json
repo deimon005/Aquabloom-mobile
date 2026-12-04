@@ -1,0 +1,370 @@
+{
+  "group": "AQU-315, AQU-316, AQU-325, AQU-326, AQU-327, AQU-328, AQU-337, AQU-349, AQU-350, AQU-351, AQU-352",
+  "baseBranch": "jose/aqu-315-352-borradores-offline",
+  "executedAtUtc": "2026-12-04T12:28:59.2632445Z",
+  "executionMode": "native-android-adb-emulator",
+  "dataScope": "synthetic-qa-fixtures-only",
+  "device": {
+    "serial": "emulator-5554",
+    "model": "sdk_gphone64_x86_64",
+    "androidRelease": "17",
+    "androidApi": "37",
+    "abi": "x86_64",
+    "buildType": "user",
+    "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:17/CE2A.260420.051.A2/16418371:user/release-keys"
+  },
+  "apks": {
+    "v1": {
+      "file": "aquabloom-qa-v1-eb93c67.apk",
+      "package": "com.aquabloom.mobile.qa",
+      "versionCode": 1,
+      "versionName": "1.0.0",
+      "debuggable": false,
+      "sizeBytes": 58178404,
+      "sha256": "5d2e51507337bf5a5b664ca83a0842fbb0f210a40e7f2ff47f7de5f2c1d2315b",
+      "sourceCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "sourceUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "buildUrl": null
+    },
+    "v2": {
+      "file": "aquabloom-qa-v2-eb93c67.apk",
+      "package": "com.aquabloom.mobile.qa",
+      "versionCode": 2,
+      "versionName": "1.0.1-qa.2",
+      "debuggable": false,
+      "sizeBytes": 58178416,
+      "sha256": "bd629b5394a2dc600d45d895aa5b55bf59194a87ccb961314950555698639518",
+      "sourceCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "sourceUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "buildUrl": null
+    },
+    "v3Inspect": {
+      "file": "aquabloom-qa-v3-inspect-eb93c67.apk",
+      "package": "com.aquabloom.mobile.qa",
+      "versionCode": 3,
+      "versionName": "1.0.1-qa.3-inspect",
+      "debuggable": true,
+      "purpose": "Installed over v2 via adb install -r to enable run-as SQLite/UUID inspection and AQU-326 managed-photo deletion on user/release-keys emulator.",
+      "sizeBytes": 64111954,
+      "sha256": "90a5e3376cccf44875b132c32cd2d5b7ccad477db722da7e29719893f7c82743",
+      "sourceCommit": "eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "sourceUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
+      "buildUrl": null
+    }
+  },
+  "checks": {
+    "AQU-315": {
+      "status": "passed",
+      "apk": "v1-release",
+      "airplaneModeOn": "1",
+      "draftCountAfterSecondSave": 1,
+      "updatedNote": "QA315-V1-ACTUALIZADO",
+      "uuidVerifiedInSqlite": "d6e5ced9-e837-498f-bf09-6bcb47c91bc0",
+      "screenshots": [
+        "01-aqu315-325-guardado-offline-1.png",
+        "02-aqu315-doble-guardado-sin-duplicar.png"
+      ]
+    },
+    "AQU-316": {
+      "status": "passed",
+      "apk": "v1-release",
+      "coldRestartForceStop": true,
+      "recoveredAccount": "franco@example.test",
+      "recoveredLake": "Panguipulli (prueba QA)",
+      "recoveredNote": "QA315-V1-ACTUALIZADO",
+      "screenshots": ["03-aqu316-325-recuperado-tras-reinicio-avion.png"]
+    },
+    "AQU-325": {
+      "status": "passed",
+      "apk": "v1-release",
+      "airplaneModeOn": "1",
+      "fieldsRecovered": true,
+      "photoRecovered": true,
+      "locationRecovered": true,
+      "pendingStatusRecovered": true,
+      "screenshots": [
+        "01-aqu315-325-guardado-offline-1.png",
+        "03-aqu316-325-recuperado-tras-reinicio-avion.png"
+      ]
+    },
+    "AQU-326": {
+      "status": "passed",
+      "apk": "v3-inspect",
+      "draftUuidBefore": "d6e5ced9-e837-498f-bf09-6bcb47c91bc0",
+      "draftUuidAfter": "d6e5ced9-e837-498f-bf09-6bcb47c91bc0",
+      "uuidPreserved": true,
+      "deletedRelativePath": "files/observation-photos-v1/00005b00002200006800007400007400007000007300003a00002f00002f00006100007000006900002e000061000071/00007500006100006200006c00006f00006f00006d00002e00006900006e00007600006100006c000069000064000022/00002c00002200003300003300003300003300003300003300003300003300002d00003300003300003300003300002d/00003400003300003300003300002d00003800003300003300003300002d000033000033000033000033000033000033/00003300003300003300003300003300003300002200005d/00006400003600006500003500006300006500006400003900002d00006500003800003300003700002d00003400003900003800006600002d00006200006600003000003900002d000036000062000063000062000034000037000063000039000031000062000063000030/1796384984811-jj55y6zi9xo.jpeg",
+      "deletedSha256": "4b82bda3f118fa6f583e8a7d8c58caba99e3f22e103fa0f2639edc575c19ced6",
+      "missingPhotoAlertShown": true,
+      "finalizeDisabledWhileMissing": true,
+      "fieldsAndLocationPreserved": true,
+      "replacementRelativePath": "files/observation-photos-v1/00005b00002200006800007400007400007000007300003a00002f00002f00006100007000006900002e000061000071/00007500006100006200006c00006f00006f00006d00002e00006900006e00007600006100006c000069000064000022/00002c00002200003300003300003300003300003300003300003300003300002d00003300003300003300003300002d/00003400003300003300003300002d00003800003300003300003300002d000033000033000033000033000033000033/00003300003300003300003300003300003300002200005d/00006400003600006500003500006300006500006400003900002d00006500003800003300003700002d00003400003900003800006600002d00006200006600003000003900002d000036000062000063000062000034000037000063000039000031000062000063000030/1796387319637-acekgq903ei.jpeg",
+      "replacementSizeBytes": 28011,
+      "replacementSha256": "a13259b0f2b34fe8b3f34290cd7ca32d3586379574f558dcc927e7a8967791f3",
+      "screenshots": [
+        "10-aqu326-foto-faltante-campos-conservados.png",
+        "11-aqu326-foto-reemplazada-guardada.png"
+      ]
+    },
+    "AQU-327": {
+      "status": "passed",
+      "apk": "v1-release",
+      "accountA": "franco@example.test",
+      "accountB": "session-expiry-qa@example.test",
+      "accountBInitialDraftCount": 0,
+      "accountBCreatedOwnDraft": true,
+      "accountBDraftUuid": "b75524d2-c17b-4864-b59d-a17411448e45",
+      "accountARecoveredOwnDraftCount": 1,
+      "screenshots": [
+        "06-aqu327-cuenta-b-aislada.png",
+        "07-aqu327-cuenta-a-recuperada.png"
+      ]
+    },
+    "AQU-328": {
+      "status": "passed",
+      "apk": "v1-release",
+      "createdSecondDraft": "QA328-DESCARTABLE",
+      "editedWithPhotoReplacement": "QA328-EDITADO",
+      "cancelDeletePreservedDraft": true,
+      "selectiveDeleteRemovedOnlyChosen": true,
+      "orphanDeletedDraftFilesOnDisk": 0,
+      "screenshots": ["04-aqu328-eliminacion-selectiva.png"]
+    },
+    "AQU-337": {
+      "status": "passed",
+      "apk": "v1-release",
+      "unsavedEditPreservedAcrossReconnect": true,
+      "photoAndLocationPreserved": true,
+      "draftCountAfterSave": 1,
+      "savedNote": "QA337-EDICION-RECONEXION",
+      "screenshots": ["05-aqu337-reconexion-conservada.png"]
+    },
+    "AQU-349": {
+      "status": "passed",
+      "note": "Full native Android regression passed across v1, v2 upgrade, and v3-inspect storage/missing-photo checks.",
+      "appFatalCount": 0,
+      "harnessOrSystemFatalCount": 7,
+      "unattributedFatalCount": 0
+    },
+    "AQU-350": {
+      "status": "passed",
+      "fromVersionCode": 1,
+      "toVersionCode": 2,
+      "upgradeMethod": "adb install -r",
+      "verifiedOfflineAfterUpgrade": true,
+      "accountAPreserved": true,
+      "accountBPreserved": true,
+      "sqliteUserVersion": 2,
+      "sqliteRowCount": 2,
+      "screenshots": ["08-aqu350-upgrade-v2-recuperado-avion.png"]
+    },
+    "AQU-351": {
+      "status": "passed",
+      "apk": "v2-release",
+      "accountBDraftCountPostUpgrade": 1,
+      "accountADraftCountPostUpgrade": 1,
+      "isolationVerifiedPostUpgrade": true,
+      "screenshots": ["09-aqu351-post-upgrade-aislamiento.png"]
+    },
+    "AQU-352": {
+      "status": "pending",
+      "evidenceDir": "qa/evidence/aqu-315-352-android-2026-12-04",
+      "screenshotCount": 11,
+      "note": "La evidencia anterior pertenece a eb93c67. Falta APK/build descargable del candidato y recorrido Android del fix de vista previa."
+    }
+  },
+  "sqliteAuditAfterAqu326": {
+    "userVersion": 2,
+    "rowCount": 2,
+    "rows": [
+      {
+        "apiScope": "https://api.aquabloom.invalid",
+        "ownerId": "33333333-3333-4333-8333-333333333333",
+        "id": "d6e5ced9-e837-498f-bf09-6bcb47c91bc0",
+        "lakeId": "11111111-1111-4111-8111-111111111111",
+        "savedAt": "2026-12-04T12:28:39.601Z",
+        "observedAt": "2026-12-04T11:48:00.000Z",
+        "latitude": -39.64,
+        "longitude": -72.3299983,
+        "accuracy": 100,
+        "note": "QA337-EDICION-RECONEXION",
+        "photoUri": "file:///data/user/0/com.aquabloom.mobile.qa/files/observation-photos-v1/00005b00002200006800007400007400007000007300003a00002f00002f00006100007000006900002e000061000071/00007500006100006200006c00006f00006f00006d00002e00006900006e00007600006100006c000069000064000022/00002c00002200003300003300003300003300003300003300003300003300002d00003300003300003300003300002d/00003400003300003300003300002d00003800003300003300003300002d000033000033000033000033000033000033/00003300003300003300003300003300003300002200005d/00006400003600006500003500006300006500006400003900002d00006500003800003300003700002d00003400003900003800006600002d00006200006600003000003900002d000036000062000063000062000034000037000063000039000031000062000063000030/1796387319637-acekgq903ei.jpeg",
+        "localStatus": "pending_send"
+      },
+      {
+        "apiScope": "https://api.aquabloom.invalid",
+        "ownerId": "44444444-4444-4444-8444-444444444444",
+        "id": "b75524d2-c17b-4864-b59d-a17411448e45",
+        "lakeId": "11111111-1111-4111-8111-111111111111",
+        "savedAt": "2026-12-04T11:58:06.298Z",
+        "observedAt": "2026-12-04T11:57:00.000Z",
+        "latitude": null,
+        "longitude": null,
+        "accuracy": null,
+        "note": "QA327-CUENTA-B",
+        "photoUri": "file:///data/user/0/com.aquabloom.mobile.qa/files/observation-photos-v1/00005b00002200006800007400007400007000007300003a00002f00002f00006100007000006900002e000061000071/00007500006100006200006c00006f00006f00006d00002e00006900006e00007600006100006c000069000064000022/00002c00002200003400003400003400003400003400003400003400003400002d00003400003400003400003400002d/00003400003400003400003400002d00003800003400003400003400002d000034000034000034000034000034000034/00003400003400003400003400003400003400002200005d/00006200003700003500003500003200003400006400003200002d00006300003100003700006200002d00003400003800003600003400002d00006200003500003900006400002d000061000031000037000034000031000031000034000034000038000065000034000035/1796385486311-sduw9w67lnt.jpeg",
+        "localStatus": "pending_send"
+      }
+    ]
+  },
+  "managedPhotosAfterAqu326": [
+    {
+      "relativePath": "files/observation-photos-v1/00005b00002200006800007400007400007000007300003a00002f00002f00006100007000006900002e000061000071/00007500006100006200006c00006f00006f00006d00002e00006900006e00007600006100006c000069000064000022/00002c00002200003300003300003300003300003300003300003300003300002d00003300003300003300003300002d/00003400003300003300003300002d00003800003300003300003300002d000033000033000033000033000033000033/00003300003300003300003300003300003300002200005d/00006400003600006500003500006300006500006400003900002d00006500003800003300003700002d00003400003900003800006600002d00006200006600003000003900002d000036000062000063000062000034000037000063000039000031000062000063000030/1796387319637-acekgq903ei.jpeg",
+      "sizeBytes": 28011,
+      "sha256": "a13259b0f2b34fe8b3f34290cd7ca32d3586379574f558dcc927e7a8967791f3"
+    },
+    {
+      "relativePath": "files/observation-photos-v1/00005b00002200006800007400007400007000007300003a00002f00002f00006100007000006900002e000061000071/00007500006100006200006c00006f00006f00006d00002e00006900006e00007600006100006c000069000064000022/00002c00002200003400003400003400003400003400003400003400003400002d00003400003400003400003400002d/00003400003400003400003400002d00003800003400003400003400002d000034000034000034000034000034000034/00003400003400003400003400003400003400002200005d/00006200003700003500003500003200003400006400003200002d00006300003100003700006200002d00003400003800003600003400002d00006200003500003900006400002d000061000031000037000034000031000031000034000034000038000065000034000035/1796385486311-sduw9w67lnt.jpeg",
+      "sizeBytes": 27822,
+      "sha256": "fd24234947fae90f61cae175905935a0ad2a2ed69f5045220c23a87492108407"
+    }
+  ],
+  "adbLog": {
+    "file": "adb-logcat-filtered.log",
+    "lineCount": 508,
+    "fatalCrashCountForPackage": 0,
+    "sha256": "87742cee7444c64acfcb26370d973f9053e1a24b52d01faedf73f3f4b88e5f77",
+    "harnessOrSystemFatalCount": 7,
+    "unattributedFatalCount": 0,
+    "fatalIncidents": [
+      {
+        "pid": "9645",
+        "process": null,
+        "classification": "harness_or_system",
+        "summary": "12-04 12:28:07.096 E/AndroidRuntime( 9645): FATAL EXCEPTION: main | 12-04 12:28:07.096 E/AndroidRuntime( 9645): PID: 9645 | 12-04 12:28:07.096 E/AndroidRuntime( 9645): java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@a60fef0already registered!"
+      },
+      {
+        "pid": "9663",
+        "process": null,
+        "classification": "harness_or_system",
+        "summary": "12-04 12:28:07.740 E/AndroidRuntime( 9663): FATAL EXCEPTION: main | 12-04 12:28:07.740 E/AndroidRuntime( 9663): PID: 9663 | 12-04 12:28:07.740 E/AndroidRuntime( 9663): java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@a60fef0already registered!"
+      },
+      {
+        "pid": "9708",
+        "process": null,
+        "classification": "harness_or_system",
+        "summary": "12-04 12:28:09.869 E/AndroidRuntime( 9708): FATAL EXCEPTION: main | 12-04 12:28:09.869 E/AndroidRuntime( 9708): PID: 9708 | 12-04 12:28:09.869 E/AndroidRuntime( 9708): java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@a60fef0already registered!"
+      },
+      {
+        "pid": "9742",
+        "process": null,
+        "classification": "harness_or_system",
+        "summary": "12-04 12:28:11.541 E/AndroidRuntime( 9742): FATAL EXCEPTION: main | 12-04 12:28:11.541 E/AndroidRuntime( 9742): PID: 9742 | 12-04 12:28:11.541 E/AndroidRuntime( 9742): java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@a60fef0already registered!"
+      },
+      {
+        "pid": "9760",
+        "process": null,
+        "classification": "harness_or_system",
+        "summary": "12-04 12:28:13.083 E/AndroidRuntime( 9760): FATAL EXCEPTION: main | 12-04 12:28:13.083 E/AndroidRuntime( 9760): PID: 9760 | 12-04 12:28:13.083 E/AndroidRuntime( 9760): java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@a60fef0already registered!"
+      },
+      {
+        "pid": "9778",
+        "process": null,
+        "classification": "harness_or_system",
+        "summary": "12-04 12:28:14.656 E/AndroidRuntime( 9778): FATAL EXCEPTION: main | 12-04 12:28:14.656 E/AndroidRuntime( 9778): PID: 9778 | 12-04 12:28:14.656 E/AndroidRuntime( 9778): java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@a60fef0already registered!"
+      },
+      {
+        "pid": "9826",
+        "process": null,
+        "classification": "harness_or_system",
+        "summary": "12-04 12:28:18.761 E/AndroidRuntime( 9826): FATAL EXCEPTION: main | 12-04 12:28:18.761 E/AndroidRuntime( 9826): PID: 9826 | 12-04 12:28:18.761 E/AndroidRuntime( 9826): java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@3221b0calready registered!"
+      }
+    ],
+    "captureStatus": "captured",
+    "captureExitCode": 0,
+    "captureError": null
+  },
+  "screenshots": [
+    {
+      "name": "01-aqu315-325-guardado-offline-1.png",
+      "sizeBytes": 214965,
+      "sha256": "b0df8c06eedc29d3dabab7ab96e8535876de278f6df4d55b0f40e8a4ebc72baa"
+    },
+    {
+      "name": "02-aqu315-doble-guardado-sin-duplicar.png",
+      "sizeBytes": 225688,
+      "sha256": "ec150cd71c6f47033a0a683b8e035cdc8b59b6cbcbb9da8e780860261f30920b"
+    },
+    {
+      "name": "03-aqu316-325-recuperado-tras-reinicio-avion.png",
+      "sizeBytes": 166633,
+      "sha256": "26f3467ed4ba7bec4500feea656a92e9f350ee81d2142d44a739dffd3c4f63ac"
+    },
+    {
+      "name": "04-aqu328-eliminacion-selectiva.png",
+      "sizeBytes": 228771,
+      "sha256": "ee7d6e20aedd9adbbc7f0e9d7f92eedec20775349383d0378f6e4ab1c32ba822"
+    },
+    {
+      "name": "05-aqu337-reconexion-conservada.png",
+      "sizeBytes": 224737,
+      "sha256": "64212eca9b08c611d016cf328624da9e502132ba2dfef9c9b74112c8211c6969"
+    },
+    {
+      "name": "06-aqu327-cuenta-b-aislada.png",
+      "sizeBytes": 210898,
+      "sha256": "c6b8c687036d60e4c7ac44f8678a7d074d79f44f1805da4dd694f67d19db873b"
+    },
+    {
+      "name": "07-aqu327-cuenta-a-recuperada.png",
+      "sizeBytes": 225545,
+      "sha256": "8d2f467f9148c0313cbfe16bdf2dc7a73490f7a1dfe3b10a4a04e2771a27781f"
+    },
+    {
+      "name": "08-aqu350-upgrade-v2-recuperado-avion.png",
+      "sizeBytes": 180866,
+      "sha256": "8ea3169c73f7220cac5bee0fa431a53312c64cb0bc4096655c51b102e1207910"
+    },
+    {
+      "name": "09-aqu351-post-upgrade-aislamiento.png",
+      "sizeBytes": 226049,
+      "sha256": "fb50e47404490abdfcf89d3a27f048d0eacd735a83095e295876f7476e88f16c"
+    },
+    {
+      "name": "10-aqu326-foto-faltante-campos-conservados.png",
+      "sizeBytes": 158389,
+      "sha256": "97f4b96eba898dc71b53f5927e7704d7efdbe21d5cdddf408ca4863d23288578"
+    },
+    {
+      "name": "11-aqu326-foto-reemplazada-guardada.png",
+      "sizeBytes": 212546,
+      "sha256": "8bd3ae78bf36859baaafb35561548e933e34bf57fc5dd321af0ccdf85ebfe8b8"
+    }
+  ],
+  "runnerCommit": "3e5d5e4b318f61d02aa8f5202372e97b2fdbe3f6",
+  "apkSourceCommits": {
+    "v1": "eb93c67f86e563748ef6562e51a38e09d47cd209",
+    "v2": "eb93c67f86e563748ef6562e51a38e09d47cd209",
+    "v3Inspect": "eb93c67f86e563748ef6562e51a38e09d47cd209"
+  },
+  "apkSourceUrls": {
+    "v1": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
+    "v2": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209",
+    "v3Inspect": "https://github.com/deimon005/Aquabloom-mobile/commit/eb93c67f86e563748ef6562e51a38e09d47cd209"
+  },
+  "apkBuildUrls": {
+    "v1": null,
+    "v2": null,
+    "v3Inspect": null
+  },
+  "candidateApkBuild": {
+    "sourceCommit": "c92f5756aca71b4ab17cc9ce6c1f1f04d97c8a9b",
+    "sourceUrl": "https://github.com/deimon005/Aquabloom-mobile/commit/c92f5756aca71b4ab17cc9ce6c1f1f04d97c8a9b",
+    "workflowRunId": 47361751164,
+    "buildUrl": "https://github.com/deimon005/Aquabloom-mobile/actions/runs/47361751164",
+    "artifactName": "android-qa-apk-c92f5756aca71b4ab17cc9ce6c1f1f04d97c8a9b",
+    "artifactUrl": "https://api.github.com/repos/deimon005/Aquabloom-mobile/actions/artifacts/15854418438/zip",
+    "artifactZipSizeBytes": 31395371,
+    "artifactZipSha256": "4a9e24ceed0fa3361d9a895ffb848d1b01c1709c3daa156e3475710a042b6ee1",
+    "apkFile": "aquabloom-qa-candidate.apk",
+    "apkSizeBytes": 58178945,
+    "apkSha256": "8566f8fee3750e9994e549195e535d89f92f8a478990fa1bffb0d6fb36b72fa7",
+    "apkInstallVerifiedOn": "emulator-5554",
+    "apkInstallSha256Matches": true,
+    "apkLauncherSmokePassed": true,
+    "apkLauncherSmokeFatalCount": 0,
+    "artifactExpiresAtUtc": "2027-01-03T15:19:19Z",
+    "androidValidationStatus": "partial",
+    "note": "El candidato se instaló en Android 17 / API 37 x86_64, su SHA-256 coincide con el APK descargado, abrió desde el launcher y no produjo FATAL EXCEPTION en el smoke. Es un APK release no depurable: run-as denegó acceso al archivo privado necesario para provocar el error transitorio de vista previa. El recorrido Android de recuperación de la misma URI sigue pendiente."
+  }
+}

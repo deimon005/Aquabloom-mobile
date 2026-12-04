@@ -455,6 +455,13 @@ export function ObservationForm({
         busy={busy}
         onCapture={() => void captureField('photo')}
         onUnavailable={setUnavailablePhotoUri}
+        onAvailable={(uri) => {
+          if (photoUri === uri) {
+            setUnavailablePhotoUri((previous) =>
+              previous === uri ? null : previous,
+            );
+          }
+        }}
       >
         {captureFeedback('photo')}
       </PhotoPreview>

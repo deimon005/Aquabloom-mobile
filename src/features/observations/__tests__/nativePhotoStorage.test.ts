@@ -2,6 +2,7 @@ import { nativePhotoStorage } from '../data/nativePhotoStorage';
 import { scopeSegment } from '../data/photoPath';
 
 const mockFiles = new Map<string, number>();
+const mockCopy = jest.fn<Promise<void>, []>(async () => undefined);
 jest.mock('expo-file-system', () => {
   const uri = (parts: (string | { uri: string })[]) =>
     parts
@@ -40,7 +41,7 @@ jest.mock('expo-file-system', () => {
     }
     async copy(target: File) {
       // Expo writes the destination asynchronously before resolving.
-      await Promise.resolve();
+      await mockCopy();
       mockFiles.set(target.uri, this.size!);
     }
     delete() {
@@ -55,8 +56,31 @@ const scope = {
   draftId: '11111111-1111-4111-8111-111111111111',
 };
 beforeEach(() => {
+  mockCopy.mockReset().mockResolvedValue(undefined);
   mockFiles.clear();
   mockFiles.set('file:///cache/photo.jpg', 200);
+});
+it('waits for the asynchronous native copy before confirming durable storage', async () => {
+  let finish!: () => void;
+  mockCopy.mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const pending = nativePhotoStorage.prepare('file:///cache/photo.jpg', scope);
+  expect(mockFiles.size).toBe(1);
+  finish();
+  const result = await pending;
+  expect(mockFiles.get(result.uri)).toBe(200);
+  expect(result.created).toBe(true);
+});
+it('propagates a rejected native copy without confirming a saved photo or deleting the source', async () => {
+  mockCopy.mockRejectedValueOnce(new Error('native copy rejected'));
+  await expect(
+    nativePhotoStorage.prepare('file:///cache/photo.jpg', scope),
+  ).rejects.toThrow('native copy rejected');
+  expect([...mockFiles.keys()]).toEqual(['file:///cache/photo.jpg']);
 });
 it('copies outside cache into an owned path and reuses a durable file without copying twice', async () => {
   const prepared = await nativePhotoStorage.prepare(
@@ -141,4 +165,49 @@ it('deletes all replacements of one draft while preserving other drafts, account
   ])
     expect(mockFiles.has(uri)).toBe(true);
   await expect(nativePhotoStorage.removeDraft(scope)).resolves.toBeUndefined();
+});
+it('rejects preparing a managed photo from another account, API scope, draft or traversal path', async () => {
+  const ownedByOtherAccount = await nativePhotoStorage.prepare(
+    'file:///cache/photo.jpg',
+    { ...scope, ownerId: 'account-a' },
+  );
+  const ownedByOtherApi = await nativePhotoStorage.prepare(
+    'file:///cache/photo.jpg',
+    { ...scope, apiScope: 'https://other-api.invalid/v1' },
+  );
+  const ownedByOtherDraft = await nativePhotoStorage.prepare(
+    'file:///cache/photo.jpg',
+    { ...scope, draftId: '22222222-2222-4222-8222-222222222222' },
+  );
+  const encodedManagedPath = ownedByOtherAccount.uri.replace(
+    'observation-photos-v1',
+    'observation%2dphotos-v1',
+  );
+  mockFiles.set(encodedManagedPath, 200);
+
+  for (const foreignUri of [
+    ownedByOtherAccount.uri,
+    ownedByOtherApi.uri,
+    ownedByOtherDraft.uri,
+    encodedManagedPath,
+  ]) {
+    await expect(
+      nativePhotoStorage.prepare(foreignUri, {
+        ...scope,
+        ownerId: 'account-b',
+      }),
+    ).rejects.toThrow('ámbito');
+  }
+  await expect(
+    nativePhotoStorage.prepare(
+      'file:///cache/../documents/observation-photos-v1/stolen.jpg',
+      scope,
+    ),
+  ).rejects.toThrow('archivo local');
+  await expect(
+    nativePhotoStorage.prepare(
+      'file:///cache/%2e%2e/documents/observation-photos-v1/stolen.jpg',
+      scope,
+    ),
+  ).rejects.toThrow('archivo local');
 });

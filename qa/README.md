@@ -145,6 +145,51 @@ realiza en el emulador por separado.
 La [guía de AQU-314](./aqu-314-sesion-vencida.md) describe cómo reproducir el
 vencimiento de sesión con datos sintéticos y revisar la evidencia en CI.
 
+### Borradores locales, fotografías y captura offline (AQU-315–352)
+
+La [evidencia de borradores offline](../docs/evidencia-offline-borradores-jose.md)
+consolida la matriz por tarea (`AQU-315`, `AQU-316`, `AQU-325–328`, `AQU-337`,
+`AQU-349–352`), separando explícitamente la **ejecución nativa Android con APK y
+ADB** (SQLite real en disco, cámara virtual, GPS de emulador, modo avión,
+actualización `adb install -r` y foto faltante) de las pruebas **Playwright/web**
+(`e2e/observations.spec.ts`, almacenamiento en memoria por sesión) y `node:sqlite`.
+
+Para reproducir la verificación nativa Android en un emulador `x86_64` con el
+perfil `com.aquabloom.mobile.qa` (compila `v1` release, `v2` release con
+`versionCode 2` para `AQU-350` y opcionalmente `v3-inspect` con `debuggable true`
+para `run-as` en emuladores `user/release-keys`):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File qa/android-offline-drafts.ps1 `
+  -Adb "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" `
+  -Serial emulator-5554 `
+  -ApkV1 C:\ruta\aquabloom-qa-v1.apk `
+  -ApkV2 C:\ruta\aquabloom-qa-v2.apk `
+  -ApkV3Inspect C:\ruta\aquabloom-qa-v3-inspect.apk `
+  -EvidenceDir test-results/android-offline-drafts `
+  -CleanInstall
+```
+
+Prueba la decisión de AQU-349 y la atribución de fallos sin conectar un
+dispositivo:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File qa/android-offline-drafts.ps1 -TestHarness
+```
+
+La acción [Android PR candidate](../.github/workflows/android-pr-candidate.yml)
+compila un APK QA para cada PR y publica el APK junto con un manifiesto que
+separa el commit fuente del enlace al build y registra tamaño y SHA-256. AQU-352
+queda pendiente hasta que esa acción termine correctamente y el APK candidato
+se valide en Android.
+
+El arnés apoya la inspección del archivo SQLite extraído mediante
+[`qa/inspect-android-drafts-db.mjs`](./inspect-android-drafts-db.mjs). La
+evidencia nativa verificada sobre `jose/aqu-315-352-borradores-offline`
+(`eb93c67`) en Android 17 (API 37) se guarda en
+[`qa/evidence/aqu-315-352-android-2026-12-04/`](./evidence/aqu-315-352-android-2026-12-04/manifest.json)
+(11 capturas, informe JSON, log ADB filtrado y hashes SHA-256 sin secretos).
+
 ## Resultado de la ejecución del 30 de noviembre de 2026
 
 | Verificación                        | Resultado                                                                                                |

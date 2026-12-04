@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { ObservationScreen } from '../presentation/ObservationScreen';
 import { useCurrentUser } from '../../auth/application/useCurrentUser';
 import { useLakeDetail } from '../../lakes/application/useLakeDetail';
+import { captureServices } from '../data/captureServices';
 import { observationStore } from '../data/observationStore';
 import { photoPersistence } from '../data/photoPersistence';
 
@@ -51,7 +52,12 @@ beforeEach(() => {
   jest.mocked(observationStore.save).mockReset().mockResolvedValue();
   jest.mocked(observationStore.list).mockReset().mockResolvedValue([]);
   jest.mocked(observationStore.remove).mockReset().mockResolvedValue();
+  jest.mocked(photoPersistence.prepare).mockReset();
+  jest.mocked(photoPersistence.removeCreated).mockReset().mockResolvedValue();
   jest.mocked(photoPersistence.removeDraft).mockReset().mockResolvedValue();
+  jest.mocked(captureServices.cameraPermission).mockReset();
+  jest.mocked(captureServices.takePhoto).mockReset();
+  jest.mocked(captureServices.captureLocation).mockReset();
 });
 
 const recovered = {
@@ -397,4 +403,223 @@ it('uses the stored lake name on a cold offline launch and refreshes it on the n
       values: expect.objectContaining({ lakeId, note: 'Edición con red' }),
     }),
   );
+});
+
+it('replaces a missing photo on a recovered draft while preserving fields, location and UUID', async () => {
+  const recoveredWithLocation = {
+    ...recovered,
+    values: {
+      ...recovered.values,
+      note: 'Nota recuperada con foto faltante (sintético)',
+      location: {
+        latitude: -39.64,
+        longitude: -72.33,
+        accuracy: 5,
+        capturedAt: '2026-10-14T12:00:00Z',
+      },
+    },
+  };
+  jest
+    .mocked(observationStore.latest)
+    .mockResolvedValueOnce(recoveredWithLocation);
+  jest.mocked(captureServices.cameraPermission).mockResolvedValueOnce({
+    granted: true,
+    canAskAgain: true,
+  });
+  jest.mocked(captureServices.takePhoto).mockResolvedValueOnce({
+    uri: 'file:///camera/replacement-qa.jpg',
+    width: 640,
+    height: 480,
+  });
+  jest.mocked(photoPersistence.prepare).mockResolvedValueOnce({
+    uri: 'file:///documents/observation-photos-v1/franco/replacement-qa.jpg',
+    created: true,
+  });
+
+  await render(<ObservationScreen lakeId={lakeId} />);
+  expect(
+    await screen.findByDisplayValue(
+      'Nota recuperada con foto faltante (sintético)',
+    ),
+  ).toBeTruthy();
+  const date = screen.getByLabelText('Fecha y hora de la observación').props
+    .value;
+
+  await fireEvent(
+    screen.getByLabelText('Vista previa de la fotografía de terreno'),
+    'error',
+  );
+  expect(screen.getByText(/La fotografía no está disponible/)).toBeTruthy();
+  expect(
+    screen.getByRole('button', { name: 'Finalizar observación' }),
+  ).toBeDisabled();
+
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Reemplazar fotografía' }),
+  );
+  expect(
+    screen.getByLabelText('Vista previa de la fotografía de terreno').props
+      .source.uri,
+  ).toBe('file:///camera/replacement-qa.jpg');
+  expect(
+    screen.getByRole('button', { name: 'Finalizar observación' }),
+  ).toBeEnabled();
+
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Finalizar observación' }),
+  );
+  await screen.findByText('Guardado local · Pendiente de envío');
+  expect(
+    screen.getByLabelText('Fecha y hora de la observación').props.value,
+  ).toBe(date);
+  expect(
+    jest.mocked(observationStore.save).mock.calls.at(-1)![0],
+  ).toMatchObject({
+    id: recoveredWithLocation.id,
+    ownerId: 'franco',
+    status: 'pending_send',
+    values: {
+      lakeId,
+      note: 'Nota recuperada con foto faltante (sintético)',
+      photoUri:
+        'file:///documents/observation-photos-v1/franco/replacement-qa.jpg',
+      location: recoveredWithLocation.values.location,
+    },
+  });
+});
+
+it('preserves unsaved fields, photo, location and UUID when lake data refreshes mid-edit after reconnection', async () => {
+  const recoveredComplete = {
+    ...recovered,
+    values: {
+      ...recovered.values,
+      location: {
+        latitude: -39.64,
+        longitude: -72.33,
+        accuracy: 5,
+        capturedAt: '2026-10-14T12:00:00Z',
+      },
+    },
+  };
+  jest.mocked(observationStore.latest).mockResolvedValue(recoveredComplete);
+  jest.mocked(photoPersistence.prepare).mockResolvedValue({
+    uri: recoveredComplete.values.photoUri!,
+    created: false,
+  });
+  jest.mocked(useLakeDetail).mockReturnValue({
+    data: undefined,
+    isError: true,
+    isPending: false,
+    error: new Error('offline'),
+  } as ReturnType<typeof useLakeDetail>);
+
+  const view = await render(<ObservationScreen lakeId={lakeId} />);
+  await screen.findByDisplayValue('Nota recuperada');
+  const date = screen.getByLabelText('Fecha y hora de la observación').props
+    .value;
+
+  await fireEvent.changeText(
+    screen.getByLabelText('Nota de terreno'),
+    'Edición durante desconexión (sintético)',
+  );
+  expect(screen.getByText('En edición · Cambios sin guardar')).toBeTruthy();
+
+  jest.mocked(useLakeDetail).mockReturnValue({
+    data: { name: 'Panguipulli actualizado' },
+    isError: false,
+    isPending: false,
+  } as ReturnType<typeof useLakeDetail>);
+  await view.rerender(<ObservationScreen lakeId={lakeId} />);
+
+  expect(
+    screen.getByDisplayValue('Edición durante desconexión (sintético)'),
+  ).toBeTruthy();
+  expect(
+    screen.getByLabelText('Fecha y hora de la observación').props.value,
+  ).toBe(date);
+  expect(
+    screen.getByLabelText('Vista previa de la fotografía de terreno').props
+      .source.uri,
+  ).toBe(recoveredComplete.values.photoUri);
+  expect(screen.getByText(/Precisión: 5.0 m/)).toBeTruthy();
+  expect(screen.getByText('En edición · Cambios sin guardar')).toBeTruthy();
+
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Guardar borrador local' }),
+  );
+  await screen.findByText('Guardado local · Pendiente de envío');
+  expect(
+    jest.mocked(observationStore.save).mock.calls.at(-1)![0],
+  ).toMatchObject({
+    id: recoveredComplete.id,
+    lakeName: 'Panguipulli actualizado',
+    status: 'pending_send',
+    values: {
+      lakeId,
+      note: 'Edición durante desconexión (sintético)',
+      photoUri: recoveredComplete.values.photoUri,
+      location: recoveredComplete.values.location,
+    },
+  });
+});
+
+it('isolates listed drafts across account switches and restores the owner list on return', async () => {
+  const secondDraft = {
+    ...recovered,
+    id: '22222222-2222-4222-8222-222222222222',
+    savedAt: '2026-10-14T13:01:00Z',
+    values: { ...recovered.values, note: 'Segundo borrador de cuenta A' },
+  };
+  jest
+    .mocked(observationStore.latest)
+    .mockImplementation(async (_api, uid) =>
+      uid === 'account-a' ? secondDraft : null,
+    );
+  jest
+    .mocked(observationStore.list)
+    .mockImplementation(async (_api, uid) =>
+      uid === 'account-a' ? [secondDraft, recovered] : [],
+    );
+
+  jest.mocked(useCurrentUser).mockReturnValue({
+    user: { id: 'account-a' },
+    status: 'ready',
+  } as ReturnType<typeof useCurrentUser>);
+  const view = await render(<ObservationScreen lakeId={lakeId} />);
+  await screen.findByDisplayValue('Segundo borrador de cuenta A');
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Ver borradores guardados' }),
+  );
+  expect(
+    await screen.findAllByRole('button', { name: /Abrir borrador del/ }),
+  ).toHaveLength(2);
+
+  jest.mocked(useCurrentUser).mockReturnValue({
+    user: { id: 'account-b' },
+    status: 'ready',
+  } as ReturnType<typeof useCurrentUser>);
+  await view.rerender(<ObservationScreen lakeId={lakeId} />);
+  await screen.findByLabelText('Nota de terreno');
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Ver borradores guardados' }),
+  );
+  expect(
+    await screen.findByText('No tienes borradores guardados en este lago.'),
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole('button', { name: /Abrir borrador del/ }),
+  ).toBeNull();
+
+  jest.mocked(useCurrentUser).mockReturnValue({
+    user: { id: 'account-a' },
+    status: 'ready',
+  } as ReturnType<typeof useCurrentUser>);
+  await view.rerender(<ObservationScreen lakeId={lakeId} />);
+  await screen.findByDisplayValue('Segundo borrador de cuenta A');
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Ver borradores guardados' }),
+  );
+  expect(
+    await screen.findAllByRole('button', { name: /Abrir borrador del/ }),
+  ).toHaveLength(2);
 });
