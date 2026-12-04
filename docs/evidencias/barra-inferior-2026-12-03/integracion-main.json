@@ -1,0 +1,54 @@
+{
+  "main": "3d20c740e8f2cd466c24bb301bb4f653d9da1c4b",
+  "productSource": "591d6397eb8e9a954dc2ac63ac9248310e5484e1",
+  "androidApi": 36,
+  "androidAbi": "x86_64",
+  "installedApksSha256": {
+    "com.aquabloom.mobile.qa": "3564eaee64e38643627664e46e9dffad82ad7876d7437a306acffcb4e7ec716c",
+    "com.aquabloom.mobile": "05aa76ee75e49977598e310fb7f306c172eed44c47071c8534155193c6605ab6"
+  },
+  "catalogue": [
+    "OK Android: arranque en frío del APK de QA y etiquetas de las cuatro pestañas.",
+    "OK Android: Catálogo queda seleccionado.",
+    "OK Android: el lago de QA aparece en el catálogo."
+  ],
+  "session": {
+    "issue": "AQU-313",
+    "checkedAtUtc": "2026-12-04T02:27:45.7289139Z",
+    "androidApi": "36",
+    "androidAbi": "x86_64",
+    "package": "com.aquabloom.mobile.qa",
+    "provider": "Supabase QA fixture / Expo SecureStore",
+    "checks": {
+      "privateProfileRequiresSignIn": "passed",
+      "signInShowsFixtureAccount": "passed",
+      "coldRestartRestoresSession": "passed",
+      "signOutReturnsToLogin": "passed",
+      "coldRestartAfterSignOutRequiresSignIn": "passed"
+    }
+  },
+  "gestures": {
+    "navigationMode": "2",
+    "systemBarTopPx": 2337,
+    "tabGapPx": {
+      "Catálogo": 46,
+      "Mapa": 46,
+      "Inicio": 46,
+      "Perfil": 46
+    },
+    "opened": ["Catálogo", "Mapa", "Inicio", "Perfil"],
+    "returnedFromLogin": true
+  },
+  "threeButtons": {
+    "navigationMode": "0",
+    "systemBarTopPx": 2274,
+    "tabGapPx": {
+      "Catálogo": 46,
+      "Mapa": 46,
+      "Inicio": 46,
+      "Perfil": 46
+    },
+    "opened": ["Catálogo", "Mapa", "Inicio", "Perfil"],
+    "returnedFromLogin": true
+  }
+}

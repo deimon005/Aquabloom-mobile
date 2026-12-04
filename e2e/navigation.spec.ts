@@ -1,6 +1,31 @@
 import { expect, test } from '@playwright/test';
 import { gatewayRoutes } from './gatewayFixture';
 
+test('keeps the four tab labels visible and usable in a narrow viewport', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.route(gatewayRoutes.data, (route) =>
+    route.fulfill({ json: { status: 'ok' } }),
+  );
+  await page.goto('/');
+
+  for (const name of ['Inicio', 'Catálogo', 'Mapa', 'Perfil']) {
+    const tab = page.getByRole('tab', { name, exact: true });
+    await expect(tab).toBeInViewport({ ratio: 1 });
+    await expect(tab.getByText(name, { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+  }
+
+  const catalog = page.getByRole('tab', { name: 'Catálogo', exact: true });
+  await catalog.click();
+  await expect(catalog).toHaveAttribute('aria-selected', 'true');
+  const home = page.getByRole('tab', { name: 'Inicio', exact: true });
+  await home.click();
+  await expect(home).toHaveAttribute('aria-selected', 'true');
+});
+
 test('lets a reviewer recover from an unknown route and navigate with the keyboard', async ({
   page,
 }) => {
