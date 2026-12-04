@@ -26,6 +26,8 @@ El cuadrado indica un puerto de un componente. El círculo identifica una interf
 
 El HTTPS público usa el puerto `443`. Compose publica la web con `3000 → 5173`, el Gateway con `5000 → 8000` y los servicios Core, Satellite y Scientific con `8001`, `8002` y `8003`, respectivamente. Redis escucha en `6379` dentro de la red de Compose. Kubero configura Nginx para la web en `8080` y Uvicorn para la API con `PORT`, cuyo valor por defecto es `8000`.
 
+Las láminas identifican **PostgreSQL** como motor de persistencia. Core usa SQL directo a través de `DATABASE_URL` y guarda archivos en el volumen `STORAGE_ROOT`. En la revisión de código indicada, Satellite y Scientific independientes acceden a su PostgreSQL gestionado mediante Supabase Data API. Supabase Storage corresponde a los artefactos de modelos y Supabase Auth a la consulta condicional de claves JWKS en los servicios independientes. [Migración de Core a PostgreSQL](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/CONTEXTO_MIGRACION_POSTGRES.md)
+
 ## Revisión y alcance
 
 - **Código de referencia.** Las láminas se contrastaron con `831e2cb` del repositorio Web/API. La rama actual las conserva junto al trabajo móvil. [Código de AquaBloom Sur](https://github.com/AquaBloomSur2do/aquabloom-sur/tree/831e2cbfb6320eb0287b7ff4bb551d51fc91e206)
@@ -45,8 +47,8 @@ git clone --single-branch --branch docs/diagramas-aquabloom https://github.com/d
 
 | Archivo | SHA-256 |
 | --- | --- |
-| `AquaBloom-Sur-Componentes-UML-Laminas.pdf` | `4e18a972fc7c436f5fdb11d5a54031438d26b9083ba17817e27d510bb0507af5` |
-| `AquaBloom-Sur-Arquitectura-Laminas.pdf` | `ed4e53eadc831453665b650ead6aaa2a7c6bb8624a21bb208a2e9f071268cd95` |
+| `AquaBloom-Sur-Componentes-UML-Laminas.pdf` | `c021432229adaf304bad1e4d867b47e7bd21d93386cf0a1c888d86559928fe2e` |
+| `AquaBloom-Sur-Arquitectura-Laminas.pdf` | `ba61850eef6d43ab92d43637b8b29eba555a3d75bb11f4abde1fea6e56cc5f4c` |
 
 En PowerShell, ejecutar desde la raíz de la rama para comprobar las sumas de los PDF descargados.
 
