@@ -1,9 +1,19 @@
 # Instalación y recuperación en Android
 
-AQU-355. Usar Android 16 en el emulador del equipo o un dispositivo de prueba.
-Identificar el SHA del APK en la ejecución de GitHub Actions y descargar el
-artefacto de Expo que corresponde a esa ejecución. El emulador del equipo
-funciona con una imagen x86_64 y TalkBack 16.0.
+AQU-355. Usar un emulador Android o un dispositivo de prueba con depuración
+habilitada. El recorrido documentado usó Android 16 x86_64 y TalkBack 16.0.
+Registrar la versión de Android, el perfil del build, el commit de origen y
+el SHA-256 del APK. El commit identifica el código y el SHA-256 identifica
+el archivo exacto que se instaló.
+
+| Perfil       | Paquete                   | Entorno                                                         |
+| ------------ | ------------------------- | --------------------------------------------------------------- |
+| `preview`    | `com.aquabloom.mobile`    | Gateway configurado para el build y cuenta de prueba del equipo |
+| `android-qa` | `com.aquabloom.mobile.qa` | Catálogo y cuenta sintéticos con permisos nativos               |
+
+En la ejecución de **Android Preview (Expo)**, comprobar que el perfil y
+el commit correspondan a la prueba. Descargar el artefacto asociado desde
+el enlace de Expo que informa el job.
 
 ## Instalación y arranque
 
@@ -11,14 +21,32 @@ Desde la carpeta de Platform Tools y con el emulador abierto, ejecutar:
 
 ```powershell
 .\adb.exe devices -l
-.\adb.exe -s emulator-5554 install -r C:\ruta\al\AquaBloom.apk
-.\adb.exe -s emulator-5554 shell am start -W -n com.aquabloom.mobile/.MainActivity
+$serial = 'emulator-5554'
+$apk = 'C:\ruta\al\AquaBloom.apk'
+$package = 'com.aquabloom.mobile'
+Get-FileHash -LiteralPath $apk -Algorithm SHA256
+.\adb.exe -s $serial install -r $apk
+.\adb.exe -s $serial shell am start -W -n "$package/.MainActivity"
 ```
 
-Usar el identificador que muestra ADB si es distinto. Confirmar que Inicio
-se ve y que la app abre el catálogo. Si el catálogo da error, pulsar
-**Reintentar**. Si persiste, registrar la hora, el SHA y el estado de
-`/health` y `/lakes` del entorno del build.
+Ajustar `$serial` según ADB y `$package` según el perfil. Usar `install -r`
+para conservar datos durante una actualización compatible. Ante un error
+de firma, usar un emulador de prueba aparte para preservar los borradores
+de la instalación existente.
+
+Confirmar que Inicio se ve y que abre el catálogo. En el preview conectado
+al Gateway institucional, buscar **Panguipulli** y abrir **Lago
+Panguipulli** por coincidencia exacta. **EVAL - Lago Panguipulli** es otro
+registro. Si aparece el estado de error, pulsar **Reintentar**. Si
+persiste, registrar hora, SHA-256 y respuesta de `/health` y `/lakes` en
+el entorno configurado para ese APK.
+
+Desde la raíz del repositorio se puede comprobar el Gateway institucional
+en paralelo al recorrido Android.
+
+```powershell
+pnpm run qa:preview https://api-aquabloom-sur.inf.uct.cl/api/v1
+```
 
 ## Permisos y recuperación
 
@@ -30,16 +58,20 @@ se ve y que la app abre el catálogo. Si el catálogo da error, pulsar
    Volver, comprobar fecha y nota y solicitar la captura de nuevo.
 3. En el formulario, pulsar **Guardar borrador local** aun si faltan
    foto o posición. Esperar **Guardado local · Pendiente de envío**.
-4. Tras reabrir la app, volver al mismo lago con la misma cuenta y tocar
+4. Detener la app con `adb shell am force-stop` usando el serial y paquete
+   de prueba. Tras reabrirla, volver al mismo lago con la misma cuenta y tocar
    **Ver borradores guardados**. Elegir el borrador y comprobar los campos.
-   Si un guardado falló, conservar la edición y reintentar antes de salir.
+   Si el guardado falla, conservar la edición y reintentar antes de salir.
+   Si falla la lectura, pulsar **Reintentar** en el aviso del borrador antes
+   de crear uno nuevo.
 
 La primera instalación y el arranque se comprobaron con el APK normal
 `f4b4b9f`. El reintento, los permisos y la reapertura de borradores se
-comprobaron en Android con el perfil de QA del repositorio. El catálogo
-del preview conectado al backend devolvió HTTP 500. Consulte la
-[evidencia Android](./sprint3-evidencia-android-franco.md) y la
-[matriz de cierre](./sprint3-franco-matriz.md).
+comprobaron en Android con el perfil de QA del repositorio. La integración
+pública del Gateway institucional también tiene un recorrido con el
+catálogo real. Consultar la [evidencia Android](./sprint3-evidencia-android-franco.md),
+la [integración con Panguipulli](./evidencias/aqu-322-panguipulli-real-2026-12-04.md)
+y la [matriz de cierre](./sprint3-franco-matriz.md).
 
 ## Repetir el recorrido cuando el catálogo de preview falla
 
