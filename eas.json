@@ -34,6 +34,7 @@
     "production": {
       "extends": "base",
       "environment": "production",
+      "env": { "EXPO_PUBLIC_AQUABLOOM_QA": "0" },
       "android": { "buildType": "app-bundle" }
     }
   }

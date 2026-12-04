@@ -1,5 +1,11 @@
 module.exports = ({ config }) => {
-  if (process.env.EXPO_PUBLIC_AQUABLOOM_QA !== '1') return config;
+  const easProfile = process.env.EAS_BUILD_PROFILE;
+  if (
+    (easProfile && easProfile !== 'android-qa') ||
+    process.env.EXPO_PUBLIC_AQUABLOOM_QA !== '1'
+  ) {
+    return config;
+  }
   return {
     ...config,
     name: 'AquaBloom QA',
