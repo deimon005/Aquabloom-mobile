@@ -216,3 +216,129 @@ it('shows the selected station, closes its sheet and replaces it with lake infor
   expect(screen.getByText(lake.description)).toBeTruthy();
   expect(screen.queryByText(station.description)).toBeNull();
 });
+
+it('shows polygon, station, estimate, and lake-list errors with retry while preserving the selected lake (AQU-334)', async () => {
+  const detailRefetch = jest.fn();
+  const stationsRefetch = jest.fn();
+  const estimatesRefetch = jest.fn();
+  const lakesRefetch = jest.fn();
+
+  jest.mocked(useLakeDetail).mockImplementation(
+    (id) =>
+      ({
+        data: undefined,
+        isPending: false,
+        isError: Boolean(id),
+        isFetching: false,
+        error: id ? new Error('network error') : null,
+        refetch: detailRefetch,
+      }) as unknown as ReturnType<typeof useLakeDetail>,
+  );
+  jest.mocked(useStations).mockReturnValue({
+    data: undefined,
+    isPending: false,
+    isError: true,
+    isFetching: false,
+    error: new Error('stations error'),
+    refetch: stationsRefetch,
+  } as unknown as ReturnType<typeof useStations>);
+  jest.mocked(useEstimates).mockReturnValue({
+    data: undefined,
+    isPending: false,
+    isError: true,
+    isFetching: false,
+    error: new Error('estimates error'),
+    refetch: estimatesRefetch,
+  } as unknown as ReturnType<typeof useEstimates>);
+
+  const view = await render(<MapScreen />);
+  await fireEvent.press(
+    screen.getByLabelText(`Mostrar ${lake.name} en el mapa`),
+  );
+
+  expect(screen.getByText(/No pudimos cargar el polígono/i)).toBeTruthy();
+  expect(screen.getByText(/No pudimos cargar las estaciones/i)).toBeTruthy();
+  expect(
+    screen.getByText('No pudimos consultar las estimaciones de este lago.'),
+  ).toBeTruthy();
+
+  const retryButtons = screen.getAllByRole('button', { name: 'Reintentar' });
+  expect(retryButtons).toHaveLength(3);
+  await fireEvent.press(retryButtons[0]);
+  await fireEvent.press(retryButtons[1]);
+  await fireEvent.press(retryButtons[2]);
+  expect(detailRefetch).toHaveBeenCalledTimes(1);
+  expect(stationsRefetch).toHaveBeenCalledTimes(1);
+  expect(estimatesRefetch).toHaveBeenCalledTimes(1);
+
+  // While detail refetch is in-flight, retrying disables its button without clearing selectedId.
+  jest.mocked(useLakeDetail).mockImplementation(
+    (id) =>
+      ({
+        data: undefined,
+        isPending: false,
+        isError: Boolean(id),
+        isFetching: Boolean(id),
+        error: id ? new Error('network error') : null,
+        refetch: detailRefetch,
+      }) as unknown as ReturnType<typeof useLakeDetail>,
+  );
+  await view.rerender(<MapScreen />);
+  expect(
+    screen.getByRole('button', { name: 'Reintentando…' }).props
+      .accessibilityState?.disabled,
+  ).toBe(true);
+
+  // Recovery restores the selected lake polygon and info sheet without re-selecting.
+  jest.mocked(useLakeDetail).mockImplementation(
+    (id) =>
+      ({
+        data: id ? validLake : undefined,
+        isPending: false,
+        isError: false,
+        isFetching: false,
+        refetch: detailRefetch,
+      }) as unknown as ReturnType<typeof useLakeDetail>,
+  );
+  jest.mocked(useStations).mockReturnValue({
+    data: [{ ...station, point: { type: 'Point', coordinates: [-72, -39] } }],
+    isPending: false,
+    isError: false,
+    isFetching: false,
+    refetch: stationsRefetch,
+  } as unknown as ReturnType<typeof useStations>);
+  jest.mocked(useEstimates).mockReturnValue({
+    data: {
+      items: [],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    },
+    isPending: false,
+    isError: false,
+    isFetching: false,
+    refetch: estimatesRefetch,
+  } as unknown as ReturnType<typeof useEstimates>);
+  await view.rerender(<MapScreen />);
+
+  expect(latestMap().feature?.id).toBe(lake.id);
+  expect(screen.getByLabelText(`Ver detalle de ${lake.name}`)).toBeTruthy();
+
+  // If the lake catalog subsequently fails to load (e.g. page change), keep the selected lake intact.
+  jest.mocked(useLakes).mockReturnValue({
+    data: undefined,
+    isPending: false,
+    isError: true,
+    isFetching: false,
+    error: new Error('catalog error'),
+    refetch: lakesRefetch,
+  } as unknown as ReturnType<typeof useLakes>);
+  await view.rerender(<MapScreen />);
+
+  expect(
+    screen.getByText(/No pudimos cargar los lagos del mapa/i),
+  ).toBeTruthy();
+  expect(latestMap().feature?.id).toBe(lake.id);
+  expect(screen.getByLabelText(`Ver detalle de ${lake.name}`)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+  expect(lakesRefetch).toHaveBeenCalledTimes(1);
+});
