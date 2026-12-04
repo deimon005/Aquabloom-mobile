@@ -7,7 +7,11 @@ import { AppButton } from '../../../components/AppButton';
 import { AsyncState } from '../../../components/AsyncState';
 import { isCatalogId } from '../../../domain/catalogId';
 import { useEstimates } from '../application/useScientific';
-import { demoJobIds, scientificSource } from '../application/scientificSource';
+import {
+  demoJobIds,
+  scientificJobOrganizationId,
+  scientificSource,
+} from '../application/scientificSource';
 import { ScientificNotice } from './ScientificNotice';
 import {
   canRetryScientific,
@@ -155,8 +159,9 @@ export function EstimatesScreen({
           ) : (
             <>
               <Text>
-                La API publicada no incluye una ruta para consultar trabajos
-                científicos. No se realizan solicitudes remotas de trabajos.
+                {scientificJobOrganizationId
+                  ? 'La consulta de trabajos en el servicio científico está habilitada para la organización configurada.'
+                  : 'La consulta remota de trabajos científicos requiere un contexto de organización autorizado. No se realizan solicitudes remotas sin organización.'}
               </Text>
               <AppButton
                 variant="secondary"

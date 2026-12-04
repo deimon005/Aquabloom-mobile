@@ -4,7 +4,11 @@ import { AppButton } from '../../../components/AppButton';
 import { AsyncState } from '../../../components/AsyncState';
 import { isCatalogId } from '../../../domain/catalogId';
 import { useScientificJob } from '../application/useScientific';
-import { scientificSource, demoJobIds } from '../application/scientificSource';
+import {
+  demoJobIds,
+  scientificApiEnabled,
+  scientificJobSource,
+} from '../application/scientificSource';
 import { scientificJobStatuses } from '../domain/job';
 import { ScientificNotice } from './ScientificNotice';
 import {
@@ -17,30 +21,38 @@ import { JobState } from './JobState';
 export function ScientificJobScreen({
   jobId,
   demo,
+  organizationId,
 }: {
   jobId: string;
   demo?: string;
+  organizationId?: string;
 }) {
-  const source = scientificSource(demo);
-  const query = useScientificJob(jobId, source);
+  const source = scientificJobSource(demo, organizationId);
+  const query = useScientificJob(jobId, source, organizationId);
   return (
     <Screen title="Estado de trabajo científico">
-      <ScientificNotice source={source} />
+      <ScientificNotice
+        source={source}
+        disabledReason={
+          source === 'disabled' && scientificApiEnabled
+            ? 'organization'
+            : 'config'
+        }
+      />
       {!isCatalogId(jobId) ? (
         <AsyncState
           kind="error"
           message="El identificador del trabajo no es válido."
         />
       ) : source === 'disabled' ? (
-        <AsyncState
-          kind="empty"
-          message="La consulta científica remota está deshabilitada en esta configuración."
-        />
-      ) : source !== 'demo' ? (
         <>
           <AsyncState
             kind="empty"
-            message="La API publicada no incluye una ruta para consultar trabajos científicos. No se realizan solicitudes remotas."
+            message={
+              !scientificApiEnabled
+                ? 'La consulta científica remota está deshabilitada en esta configuración.'
+                : 'La consulta remota de trabajos científicos requiere un contexto de organización autorizado.'
+            }
           />
           <AppButton
             onPress={() =>
@@ -53,6 +65,13 @@ export function ScientificJobScreen({
             Ver trabajo de demostración
           </AppButton>
         </>
+      ) : query.isPaused &&
+        !query.data &&
+        (!query.isError || canRetryScientific(query.error)) ? (
+        <AsyncState
+          kind="empty"
+          message="Sin conexión. La consulta del trabajo continuará al recuperar internet."
+        />
       ) : query.isError ? (
         <AsyncState
           kind="error"
@@ -64,12 +83,7 @@ export function ScientificJobScreen({
           }
           retrying={query.isFetching}
         />
-      ) : query.isPaused && !query.data ? (
-        <AsyncState
-          kind="empty"
-          message="Sin conexión. La consulta del trabajo continuará al recuperar internet."
-        />
-      ) : query.isPending ? (
+      ) : query.isPending || !query.data ? (
         <AsyncState kind="loading" message="Cargando trabajo…" />
       ) : (
         <>

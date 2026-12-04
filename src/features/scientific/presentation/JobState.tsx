@@ -1,19 +1,27 @@
 import { Text, View } from 'react-native';
 import type { ScientificJob } from '../domain/job';
-import { jobLabels, scientificDate } from './scientificPresentation';
+import {
+  jobLabels,
+  jobTypeLabels,
+  scientificDate,
+} from './scientificPresentation';
 import { tokens } from '../../../theme/tokens';
 
 export function JobState({ job }: { job: ScientificJob }) {
   return (
     <View style={{ gap: tokens.spacing.md }}>
       <Text>Trabajo: {job.id}</Text>
+      {job.job_type ? <Text>Tipo: {jobTypeLabels[job.job_type]}</Text> : null}
       <Text
         accessibilityLiveRegion="polite"
         style={{ color: tokens.colors.text, fontSize: 18 }}
       >
         Estado: {jobLabels[job.status]}
       </Text>
-      <Text>Actualizado: {scientificDate(job.updated_at)}</Text>
+      <Text>
+        Actualizado:{' '}
+        {job.updated_at ? scientificDate(job.updated_at) : 'No informado'}
+      </Text>
       {typeof job.progress === 'number' ? (
         <View
           accessible

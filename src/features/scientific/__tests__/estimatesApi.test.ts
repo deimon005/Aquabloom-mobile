@@ -1,3 +1,4 @@
+import { ApiError, createHttpClient } from '../../../infrastructure/http/http';
 import { fetchLakeEstimates } from '../data/estimatesApi';
 import { parseLakeEstimates } from '../data/dto/estimateDto';
 
@@ -69,6 +70,17 @@ it('maps the published response conservatively, strips unmapped fields, and supp
   );
 });
 
+it('accepts an empty estimate list as a valid Gateway response', async () => {
+  const empty = {
+    items: [],
+    model_status: 'experimental' as const,
+    scope: 'historical_dataset_points' as const,
+  };
+  await expect(
+    fetchLakeEstimates(lakeId, undefined, async () => empty),
+  ).resolves.toEqual(empty);
+});
+
 it('acepta un resultado sin coordenadas sin inventarlas', () => {
   const response = parseLakeEstimates(lakeId, {
     items: [{ ...estimate, latitude: null, longitude: null }],
@@ -79,10 +91,20 @@ it('acepta un resultado sin coordenadas sin inventarlas', () => {
   expect(response.items[0].longitude).toBeNull();
 });
 
-it('rechaza respuestas inválidas, sin alcance/estado o de otro lago', () => {
+it('rechaza respuestas inválidas, vacías sin esquema, sin alcance/estado o de otro lago', () => {
+  expect(() => parseLakeEstimates(lakeId, {})).toThrow();
+  expect(() => parseLakeEstimates(lakeId, null)).toThrow();
+  expect(() => parseLakeEstimates(lakeId, [])).toThrow();
   expect(() =>
     parseLakeEstimates(lakeId, {
       items: [{ ...estimate, unit: '' }],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    }),
+  ).toThrow();
+  expect(() =>
+    parseLakeEstimates(lakeId, {
+      items: [{ ...estimate, observed_at: '2026-10-06T12:30:00' }],
       model_status: 'experimental',
       scope: 'historical_dataset_points',
     }),
@@ -116,6 +138,56 @@ it('rechaza respuestas inválidas, sin alcance/estado o de otro lago', () => {
     }),
   ).toThrow('otro lago');
 });
+
+it('rejects non-JSON Gateway payloads through createHttpClient', async () => {
+  const client = createHttpClient(
+    'https://api.example.test/api/v1',
+    async () => 'token',
+    async () =>
+      ({
+        ok: true,
+        status: 200,
+        json: async () => {
+          throw new SyntaxError('Unexpected token');
+        },
+      }) as unknown as Response,
+  );
+  await expect(
+    fetchLakeEstimates(lakeId, undefined, client),
+  ).rejects.toMatchObject({
+    status: 200,
+    message: 'La API devolvió una respuesta JSON inválida.',
+  });
+});
+
+it.each([401, 403, 404, 422, 503])(
+  'preserves HTTP %s rejections from the estimates endpoint',
+  async (status) => {
+    await expect(
+      fetchLakeEstimates(lakeId, undefined, async () => {
+        throw new ApiError(status, 'rechazo');
+      }),
+    ).rejects.toMatchObject({ status });
+
+    const client = createHttpClient(
+      'https://api.example.test/api/v1',
+      async () => 'token',
+      async () =>
+        ({
+          ok: false,
+          status,
+          json: async () => ({
+            error: 'HTTP Error',
+            message: 'SENSITIVE_BACKEND_TRACE',
+            correlation_id: 'corr-1',
+          }),
+        }) as unknown as Response,
+    );
+    await expect(
+      fetchLakeEstimates(lakeId, undefined, client),
+    ).rejects.toMatchObject({ status });
+  },
+);
 
 it('rechaza identificadores inválidos antes de solicitar datos', async () => {
   const request = jest.fn();
