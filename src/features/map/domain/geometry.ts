@@ -14,7 +14,7 @@ const position = z
   .rest(z.number());
 const ring = z
   .array(position)
-  .min(4)
+  .min(4, { abort: true })
   .refine((points) => {
     const first = points[0];
     const last = points[points.length - 1];

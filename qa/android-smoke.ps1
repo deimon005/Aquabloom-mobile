@@ -2,12 +2,17 @@ param(
   [Parameter(Mandatory)] [string] $Adb,
   [Parameter(Mandatory)] [string] $Serial,
   [switch] $Session,
-  [switch] $ProductTabs
+  [switch] $ProductTabs,
+  [switch] $RequireCatalogRetry
 )
 
 $ErrorActionPreference = 'Stop'
 if ($Session -and $ProductTabs) {
   throw 'Ejecuta -Session y -ProductTabs por separado. Cada modo requiere su propio APK.'
+}
+
+if ($RequireCatalogRetry -and ($Session -or $ProductTabs)) {
+  throw 'Usa -RequireCatalogRetry en el recorrido de catálogo del APK de QA.'
 }
 
 $package = if ($ProductTabs) { 'com.aquabloom.mobile' } else { 'com.aquabloom.mobile.qa' }
@@ -31,9 +36,18 @@ function Get-UiNodes {
 
 function Wait-UiNode([scriptblock] $Match, [string] $Control = 'control esperado') {
   for ($attempt = 1; $attempt -le 6; $attempt++) {
-    $node = Get-UiNodes | Where-Object $Match | Select-Object -First 1
+    $nodes = Get-UiNodes
+    if ($nodes | Where-Object { $_.'resource-id' -eq 'android:id/aerr_wait' }) {
+      throw "Android mostró «La aplicación no responde» mientras se esperaba $Control."
+    }
+    $node = $nodes | Where-Object $Match | Select-Object -First 1
     if ($node) { return $node }
     Start-Sleep -Seconds 1
+  }
+  $focus = Invoke-DeviceShell dumpsys window displays | Select-String 'mCurrentFocus' |
+    Select-Object -First 1
+  if ($focus -match 'Application Not Responding') {
+    throw "Android bloqueó el recorrido mientras se esperaba $Control. $focus"
   }
   throw "No apareció en Android: $Control."
 }
@@ -104,6 +118,7 @@ function Test-ProductTabBar {
   Wait-UiNode { $_.package -eq $package -and $_.text -eq 'Panel general' } 'Panel general' |
     Out-Null
   [pscustomobject]@{
+    fontScale = (Invoke-DeviceShell settings get system font_scale) -join ''
     navigationMode = $mode
     systemBarTopPx = $systemBar.Top
     tabGapPx = $gaps
@@ -196,6 +211,9 @@ function Test-SessionLifecycle {
   } | ConvertTo-Json -Depth 4
 }
 
+if ((Invoke-DeviceShell getprop sys.boot_completed) -ne '1') {
+  throw 'Espera a que Android termine de arrancar antes de ejecutar el smoke.'
+}
 if ((Invoke-DeviceShell pm path $package) -notmatch '^package:') {
   throw "Instala el APK correspondiente a $package antes de ejecutar este smoke."
 }
@@ -226,18 +244,45 @@ try {
   if ($tabs.Count -ne 4 -or $labels.Count -ne 4) {
     throw 'El APK no expone las cuatro pestañas esperadas con sus nombres accesibles.'
   }
-  'OK Android: arranque en frío del APK de QA y etiquetas de las cuatro pestañas.'
+  if ($RequireCatalogRetry) {
+    $initialProcess = Get-AppProcessId
+  } else {
+    'OK Android: arranque en frío del APK de QA y etiquetas de las cuatro pestañas.'
+  }
 
   Tap-UiNode ($tabs | Where-Object 'content-desc' -eq 'Catálogo')
   Wait-UiNode { $_.'content-desc' -eq 'Catálogo' -and $_.selected -eq 'true' } | Out-Null
-  'OK Android: Catálogo queda seleccionado.'
+  if (-not $RequireCatalogRetry) {
+    'OK Android: Catálogo queda seleccionado.'
+  }
 
   $result = Wait-UiNode {
     $_.'content-desc' -eq 'Reintentar' -or $_.text -eq 'Panguipulli (prueba QA)'
   }
-  if ($result.'content-desc' -eq 'Reintentar') {
+  $retryObserved = $result.'content-desc' -eq 'Reintentar'
+  if ($RequireCatalogRetry -and -not $retryObserved) {
+    throw 'El catálogo de QA mostró el lago sin pasar por el estado de error esperado.'
+  }
+  if ($retryObserved) {
     Tap-UiNode $result
     Wait-UiNode { $_.text -eq 'Panguipulli (prueba QA)' } | Out-Null
+  }
+  if ($RequireCatalogRetry) {
+    $recoveredProcess = Get-AppProcessId
+    if ($recoveredProcess -ne $initialProcess) {
+      throw 'El catálogo de QA se recuperó en otro proceso.'
+    }
+    [ordered]@{
+      issue = 'AQU-318'
+      checkedAtUtc = [DateTime]::UtcNow.ToString('o')
+      package = $package
+      expectedProfile = 'android-qa'
+      initialPid = $initialProcess
+      recoveredPid = $recoveredProcess
+      retryObserved = $retryObserved
+      recoveredLake = 'Panguipulli (prueba QA)'
+    } | ConvertTo-Json
+    return
   }
   'OK Android: el lago de QA aparece en el catálogo.'
 } finally {
