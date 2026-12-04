@@ -7,6 +7,7 @@ import { useLakeDetail } from '../../lakes/application/useLakeDetail';
 import { useStations } from '../../lakes/application/useStations';
 import { useCurrentUser } from '../../auth/application/useCurrentUser';
 import { useEstimates } from '../../scientific/application/useScientific';
+import { scientificSource } from '../../scientific/application/scientificSource';
 import { lake, station } from '../../lakes/__tests__/fixtures';
 
 jest.mock('../presentation/LakeMap', () => ({ LakeMap: jest.fn(() => null) }));
@@ -16,7 +17,7 @@ jest.mock('../../lakes/application/useStations');
 jest.mock('../../auth/application/useCurrentUser');
 jest.mock('../../scientific/application/useScientific');
 jest.mock('../../scientific/application/scientificSource', () => ({
-  scientificSource: () => 'live',
+  scientificSource: jest.fn(() => 'live'),
 }));
 jest.mock('expo-router', () => ({
   Link: jest.requireActual('react-native').Text,
@@ -37,6 +38,7 @@ const validLake = {
 };
 const latestMap = () => jest.mocked(LakeMap).mock.calls.at(-1)![0];
 beforeEach(() => {
+  jest.mocked(scientificSource).mockReturnValue('live');
   jest.mocked(useCurrentUser).mockReturnValue({
     user: { id: 'franco' },
   } as unknown as ReturnType<typeof useCurrentUser>);
@@ -440,7 +442,217 @@ it.each([
     expect(screen.queryByText(/SECRET_MAP_ACL_DETAIL/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
     expect(latestMap().estimates?.features).toEqual([]);
+    expect(screen.queryByLabelText(/Seleccionar estimación/)).toBeNull();
     expect(screen.queryByText(/Mostrando datos guardados/)).toBeNull();
     expect(estimatesRefetch).not.toHaveBeenCalled();
   },
 );
+
+it('renders accessible selection controls only for valid coordinate-bearing estimates while preserving station controls (AQU-346)', async () => {
+  const validEstimateId = '0A4BD6D3-425B-581F-9C3E-6217F9B26032';
+  const noCoordsEstimateId = '33333333-3333-4333-8333-333333333333';
+  const invalidCoordsEstimateId = '44444444-4444-4444-8444-444444444444';
+  const otherLakeEstimateId = '55555555-5555-4555-8555-555555555555';
+
+  jest.mocked(useStations).mockReturnValue({
+    data: [{ ...station, point: { type: 'Point', coordinates: [-72, -39] } }],
+    isError: false,
+    isPending: false,
+  } as unknown as ReturnType<typeof useStations>);
+
+  jest.mocked(useEstimates).mockReturnValue({
+    data: {
+      items: [
+        {
+          id: validEstimateId,
+          lake_id: lake.id.toUpperCase(),
+          point_id: 'DEMO-N-02',
+          latitude: -38.695,
+          longitude: -72.59,
+          value: 11.8,
+          unit: 'ug/L',
+          variable: 'chl_a',
+          observed_at: '2026-11-15T14:00:00Z',
+          status: 'experimental',
+          warnings: [],
+        },
+        {
+          id: noCoordsEstimateId,
+          lake_id: lake.id,
+          point_id: 'P-SIN-COORDS',
+          latitude: null,
+          longitude: null,
+          value: 2.1,
+          unit: 'ug/L',
+          variable: 'chl_a',
+          observed_at: '2026-11-15T14:00:00Z',
+          status: 'experimental',
+          warnings: [],
+        },
+        {
+          id: invalidCoordsEstimateId,
+          lake_id: lake.id,
+          point_id: 'P-RANGO-INVALIDO',
+          latitude: 95,
+          longitude: -72.59,
+          value: 5.4,
+          unit: 'ug/L',
+          variable: 'chl_a',
+          observed_at: '2026-11-15T14:00:00Z',
+          status: 'experimental',
+          warnings: [],
+        },
+        {
+          id: otherLakeEstimateId,
+          lake_id: '99999999-9999-4999-8999-999999999999',
+          point_id: 'P-OTRO-LAGO',
+          latitude: -39.1,
+          longitude: -72.1,
+          value: 7.7,
+          unit: 'ug/L',
+          variable: 'chl_a',
+          observed_at: '2026-11-15T14:00:00Z',
+          status: 'experimental',
+          warnings: [],
+        },
+      ],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    },
+    isPending: false,
+    isError: false,
+  } as unknown as ReturnType<typeof useEstimates>);
+
+  await render(<MapScreen />);
+  await fireEvent.press(
+    screen.getByRole('button', { name: `Mostrar ${lake.name} en el mapa` }),
+  );
+
+  const stationButton = screen.getByRole('button', {
+    name: `Seleccionar estación ${station.name}`,
+  });
+  const estimateButton = screen.getByRole('button', {
+    name: 'Seleccionar estimación DEMO-N-02',
+  });
+  expect(stationButton).toBeTruthy();
+  expect(estimateButton).toBeTruthy();
+  expect(
+    screen.queryByRole('button', {
+      name: 'Seleccionar estimación P-SIN-COORDS',
+    }),
+  ).toBeNull();
+  expect(
+    screen.queryByRole('button', {
+      name: 'Seleccionar estimación P-RANGO-INVALIDO',
+    }),
+  ).toBeNull();
+  expect(
+    screen.queryByRole('button', {
+      name: 'Seleccionar estimación P-OTRO-LAGO',
+    }),
+  ).toBeNull();
+
+  await fireEvent.press(estimateButton);
+  expect(screen.getByText('Estimación DEMO-N-02')).toBeTruthy();
+  expect(screen.getByText(`Identificador: ${validEstimateId}`)).toBeTruthy();
+  expect(screen.getByText('Coordenadas: -38.695, -72.59')).toBeTruthy();
+  expect(screen.getByText('Resultado: 11.8 ug/L · chl_a')).toBeTruthy();
+  expect(screen.queryByText(lake.description)).toBeNull();
+
+  await fireEvent.press(stationButton);
+  expect(screen.queryByText('Estimación DEMO-N-02')).toBeNull();
+  expect(screen.getByText(station.description)).toBeTruthy();
+});
+
+it('hides accessible estimate controls and clears active estimate sheet on session loss, estimate error, or disabled scientific source while keeping stations (AQU-346)', async () => {
+  const estimateId = '22222222-2222-4222-8222-222222222222';
+  const validEstimatesState = {
+    data: {
+      items: [
+        {
+          id: estimateId,
+          lake_id: lake.id,
+          point_id: 'P-VALIDA',
+          latitude: -39.3,
+          longitude: -72.1,
+          value: 4.2,
+          unit: 'mg/m³',
+          variable: 'chlorophyll-a',
+          observed_at: '2026-10-14T12:30:00Z',
+          status: 'experimental',
+          warnings: [],
+        },
+      ],
+      model_status: 'experimental',
+      scope: 'historical_dataset_points',
+    },
+    isPending: false,
+    isError: false,
+  } as unknown as ReturnType<typeof useEstimates>;
+
+  jest.mocked(useStations).mockReturnValue({
+    data: [{ ...station, point: { type: 'Point', coordinates: [-72, -39] } }],
+    isError: false,
+    isPending: false,
+  } as unknown as ReturnType<typeof useStations>);
+  jest.mocked(useEstimates).mockReturnValue(validEstimatesState);
+
+  const view = await render(<MapScreen />);
+  await fireEvent.press(
+    screen.getByLabelText(`Mostrar ${lake.name} en el mapa`),
+  );
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Seleccionar estimación P-VALIDA' }),
+  );
+  expect(screen.getByText('Estimación P-VALIDA')).toBeTruthy();
+
+  // Signing out hides estimate controls and closes the active estimate sheet without touching station controls.
+  jest.mocked(useCurrentUser).mockReturnValue({
+    user: null,
+  } as unknown as ReturnType<typeof useCurrentUser>);
+  await view.rerender(<MapScreen />);
+  expect(
+    screen.queryByRole('button', { name: 'Seleccionar estimación P-VALIDA' }),
+  ).toBeNull();
+  expect(screen.queryByText('Estimación P-VALIDA')).toBeNull();
+  expect(latestMap().estimates?.features).toEqual([]);
+  expect(
+    screen.getByRole('button', {
+      name: `Seleccionar estación ${station.name}`,
+    }),
+  ).toBeTruthy();
+
+  // Restoring session with an errored query keeps controls hidden and exposes no stale items.
+  jest.mocked(useCurrentUser).mockReturnValue({
+    user: { id: 'franco' },
+  } as unknown as ReturnType<typeof useCurrentUser>);
+  jest.mocked(useEstimates).mockReturnValue({
+    ...validEstimatesState,
+    isError: true,
+    error: new ApiError(403, 'FORBIDDEN'),
+  } as unknown as ReturnType<typeof useEstimates>);
+  await view.rerender(<MapScreen />);
+  expect(
+    screen.queryByRole('button', { name: 'Seleccionar estimación P-VALIDA' }),
+  ).toBeNull();
+  expect(screen.queryByText('Estimación P-VALIDA')).toBeNull();
+  expect(
+    screen.getByRole('button', {
+      name: `Seleccionar estación ${station.name}`,
+    }),
+  ).toBeTruthy();
+
+  // Disabled scientific source exposes neither estimate buttons nor markers.
+  jest.mocked(scientificSource).mockReturnValue('disabled');
+  jest.mocked(useEstimates).mockReturnValue(validEstimatesState);
+  await view.rerender(<MapScreen />);
+  expect(
+    screen.queryByRole('button', { name: 'Seleccionar estimación P-VALIDA' }),
+  ).toBeNull();
+  expect(latestMap().estimates?.features).toEqual([]);
+  expect(
+    screen.getByRole('button', {
+      name: `Seleccionar estación ${station.name}`,
+    }),
+  ).toBeTruthy();
+});

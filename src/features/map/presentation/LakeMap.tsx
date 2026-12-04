@@ -16,6 +16,39 @@ import type { LakeMapProps } from '../domain/mapTypes';
 import { AsyncState } from '../../../components/AsyncState';
 import { tokens } from '../../../theme/tokens';
 
+type PressedFeature = {
+  id?: unknown;
+  properties?: { id?: unknown } | null;
+};
+
+type PressableSourceEvent = {
+  stopPropagation?: () => void;
+  nativeEvent?: {
+    features?: PressedFeature[] | null;
+  } | null;
+};
+
+/** Resolves the canonical feature ID from a MapLibre GeoJSONSource press event. */
+function matchPressedFeatureId<T extends { id: string }>(
+  collection: { features: { properties: T }[] },
+  event: PressableSourceEvent | undefined | null,
+): string | undefined {
+  event?.stopPropagation?.();
+  const pressedFeatures = event?.nativeEvent?.features;
+  if (!Array.isArray(pressedFeatures)) return undefined;
+  for (const pressed of pressedFeatures) {
+    const rawId = pressed?.properties?.id ?? pressed?.id;
+    if (typeof rawId !== 'string') continue;
+    const normalizedId = rawId.trim().toLowerCase();
+    if (!normalizedId) continue;
+    const matched = collection.features.find(
+      (item) => item.properties.id.toLowerCase() === normalizedId,
+    );
+    if (matched) return matched.properties.id;
+  }
+  return undefined;
+}
+
 export function LakeMap({
   feature = null,
   stations,
@@ -127,7 +160,7 @@ export function LakeMap({
               id="selected-lake"
               data={feature}
               onPress={(event) => {
-                event.stopPropagation();
+                event?.stopPropagation?.();
                 onSelect?.({ kind: 'lake', id: feature.properties.id });
               }}
             >
@@ -149,17 +182,8 @@ export function LakeMap({
             id="stations"
             data={stations}
             onPress={(event) => {
-              event.stopPropagation();
-              const id = event.nativeEvent.features[0]?.properties?.id;
-              const matched =
-                typeof id === 'string'
-                  ? stations.features.find(
-                      (item) =>
-                        item.properties.id.toLowerCase() === id.toLowerCase(),
-                    )
-                  : undefined;
-              if (matched)
-                onSelect?.({ kind: 'station', id: matched.properties.id });
+              const id = matchPressedFeatureId(stations, event);
+              if (id) onSelect?.({ kind: 'station', id });
             }}
           >
             <Layer
@@ -179,17 +203,8 @@ export function LakeMap({
             id="estimates"
             data={estimates}
             onPress={(event) => {
-              event.stopPropagation();
-              const id = event.nativeEvent.features[0]?.properties?.id;
-              const matched =
-                typeof id === 'string'
-                  ? estimates.features.find(
-                      (item) =>
-                        item.properties.id.toLowerCase() === id.toLowerCase(),
-                    )
-                  : undefined;
-              if (matched)
-                onSelect?.({ kind: 'estimate', id: matched.properties.id });
+              const id = matchPressedFeatureId(estimates, event);
+              if (id) onSelect?.({ kind: 'estimate', id });
             }}
           >
             <Layer

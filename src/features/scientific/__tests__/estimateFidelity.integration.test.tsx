@@ -362,6 +362,25 @@ describe('AQU-346 · Fidelidad de UUID, coordenadas, valor y unidad entre Gatewa
       },
     });
 
+    // Selección accesible desde MapScreen para estimación válida con coordenadas (0, 0) y valor 0;
+    // la estimación sin coordenadas (DEMO-SIN-COORD) no expone botón de mapa.
+    expect(
+      screen.queryByRole('button', {
+        name: 'Seleccionar estimación DEMO-SIN-COORD',
+      }),
+    ).toBeNull();
+    await fireEvent.press(
+      screen.getByRole('button', {
+        name: 'Seleccionar estimación DEMO-ZERO-01',
+      }),
+    );
+    expect(screen.getByText('Estimación DEMO-ZERO-01')).toBeTruthy();
+    expect(
+      screen.getByText(`Identificador: ${ESTIMATE_ZERO_UUID}`),
+    ).toBeTruthy();
+    expect(screen.getByText('Coordenadas: 0, 0')).toBeTruthy();
+    expect(screen.getByText('Resultado: 0 mg/m³ · chlorophyll-a')).toBeTruthy();
+
     // 2. Flujo de lista científica: preserva los 3 resultados (con y sin coordenadas) y valores 0
     await view.rerender(<EstimatesScreen lakeId={LAGUNA_NORTE_LAKE_ID} />);
 

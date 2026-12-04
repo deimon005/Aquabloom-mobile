@@ -68,6 +68,92 @@ it('selects only a marker that belongs to the displayed estimate collection', as
   expect(onSelect).toHaveBeenCalledTimes(2);
 });
 
+it('handles malformed or partial GeoJSONSource onPress events defensively for lake, stations, and estimates', async () => {
+  const onSelect = jest.fn();
+  await render(
+    <LakeMap
+      feature={{
+        type: 'Feature',
+        properties: { id: 'lake-1', name: 'Panguipulli' },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [-72.4, -39.7],
+              [-72.3, -39.7],
+              [-72.3, -39.6],
+              [-72.4, -39.7],
+            ],
+          ],
+        },
+      }}
+      stations={{
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { id: 'station-1', name: 'Bahía' },
+            geometry: { type: 'Point', coordinates: [-72.35, -39.65] },
+          },
+        ],
+      }}
+      estimates={{
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { id: 'estimate-1', pointId: 'P-01' },
+            geometry: { type: 'Point', coordinates: [-72.32, -39.66] },
+          },
+        ],
+      }}
+      onSelect={onSelect}
+    />,
+  );
+
+  const sources = screen.getAllByTestId('map-source');
+  const lakeSource = sources.find((item) => item.props.id === 'selected-lake')!;
+  const stationSource = sources.find((item) => item.props.id === 'stations')!;
+  const estimateSource = sources.find((item) => item.props.id === 'estimates')!;
+
+  // Missing stopPropagation, nativeEvent, or features must not throw.
+  await fireEvent(lakeSource, 'onPress', {});
+  expect(onSelect).toHaveBeenCalledWith({ kind: 'lake', id: 'lake-1' });
+
+  await fireEvent(stationSource, 'onPress', {});
+  await fireEvent(stationSource, 'onPress', { nativeEvent: {} });
+  await fireEvent(stationSource, 'onPress', {
+    nativeEvent: {
+      features: [{ properties: null }, { properties: { id: 42 } }],
+    },
+  });
+  await fireEvent(estimateSource, 'onPress', {
+    nativeEvent: { features: [] },
+  });
+  expect(onSelect).toHaveBeenCalledTimes(1);
+
+  // Skips non-matching first feature and accepts top-level feature.id fallback case-insensitively.
+  await fireEvent(stationSource, 'onPress', {
+    nativeEvent: {
+      features: [{ properties: { id: 'other' } }, { id: 'STATION-1' }],
+    },
+  });
+  expect(onSelect).toHaveBeenLastCalledWith({
+    kind: 'station',
+    id: 'station-1',
+  });
+
+  await fireEvent(estimateSource, 'onPress', {
+    nativeEvent: {
+      features: [{ properties: {} }, { id: 'ESTIMATE-1' }],
+    },
+  });
+  expect(onSelect).toHaveBeenLastCalledWith({
+    kind: 'estimate',
+    id: 'estimate-1',
+  });
+});
+
 it('renders estimate points with a different marker style from stations', async () => {
   await render(
     <LakeMap

@@ -56,10 +56,22 @@ export function MapScreen() {
   const estimateMarkers = useMemo(
     () =>
       estimateFeatures(
-        user && !estimates.isError ? (estimates.data?.items ?? []) : [],
+        source !== 'disabled' &&
+          user &&
+          !estimates.isError &&
+          !estimates.isPending
+          ? (estimates.data?.items ?? [])
+          : [],
         selectedId,
       ),
-    [estimates.data, estimates.isError, selectedId, user],
+    [
+      estimates.data,
+      estimates.isError,
+      estimates.isPending,
+      selectedId,
+      source,
+      user,
+    ],
   );
   const normalizedSelectedId = selectedId.toLowerCase();
   const normalizedSelectionId = selection?.id.toLowerCase();
@@ -73,7 +85,10 @@ export function MapScreen() {
       : undefined;
   const selectedEstimate =
     selection?.kind === 'estimate' &&
+    source !== 'disabled' &&
+    Boolean(user) &&
     !estimates.isError &&
+    !estimates.isPending &&
     estimateMarkers.features.some(
       (item) => item.properties.id.toLowerCase() === normalizedSelectionId,
     )
@@ -264,26 +279,40 @@ export function MapScreen() {
             <OfflineNotice savedAt={estimates.savedAt} />
           )}
       </ScrollView>
-      {!!selectedId && (
-        <ScrollView
-          horizontal
-          style={{ flexGrow: 0, maxHeight: 52 }}
-          contentContainerStyle={{ gap: 8, paddingHorizontal: 12 }}
-        >
-          {markers.features.map((marker) => (
-            <AppButton
-              variant="secondary"
-              key={marker.properties.id}
-              accessibilityLabel={`Seleccionar estación ${marker.properties.name}`}
-              onPress={() =>
-                setSelection({ kind: 'station', id: marker.properties.id })
-              }
-            >
-              {marker.properties.name}
-            </AppButton>
-          ))}
-        </ScrollView>
-      )}
+      {!!selectedId &&
+        (markers.features.length > 0 ||
+          estimateMarkers.features.length > 0) && (
+          <ScrollView
+            horizontal
+            style={{ flexGrow: 0, maxHeight: 52 }}
+            contentContainerStyle={{ gap: 8, paddingHorizontal: 12 }}
+          >
+            {markers.features.map((marker) => (
+              <AppButton
+                variant="secondary"
+                key={`station-${marker.properties.id}`}
+                accessibilityLabel={`Seleccionar estación ${marker.properties.name}`}
+                onPress={() =>
+                  setSelection({ kind: 'station', id: marker.properties.id })
+                }
+              >
+                {marker.properties.name}
+              </AppButton>
+            ))}
+            {estimateMarkers.features.map((marker) => (
+              <AppButton
+                variant="secondary"
+                key={`estimate-${marker.properties.id}`}
+                accessibilityLabel={`Seleccionar estimación ${marker.properties.pointId}`}
+                onPress={() =>
+                  setSelection({ kind: 'estimate', id: marker.properties.id })
+                }
+              >
+                {`Estimación: ${marker.properties.pointId}`}
+              </AppButton>
+            ))}
+          </ScrollView>
+        )}
       <LakeMap
         feature={feature}
         stations={markers}
