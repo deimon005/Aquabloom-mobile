@@ -232,6 +232,34 @@ it('blocks overwrite after recovery failure and permits an explicit retry', asyn
   await fireEvent.press(screen.getByText('Reintentar'));
   expect(await screen.findByLabelText('Nota de terreno')).toBeTruthy();
 });
+it.each([
+  { isError: true, isPending: false, error: new Error('offline') },
+  { isError: false, isPending: true, error: null },
+] as const)(
+  'retries failed local recovery while the catalog is unavailable (%o)',
+  async (catalogState) => {
+    const refetch = jest.fn();
+    jest.mocked(useLakeDetail).mockReturnValue({
+      ...jest.mocked(useLakeDetail)(lakeId),
+      ...catalogState,
+      data: undefined,
+      refetch,
+    } as ReturnType<typeof useLakeDetail>);
+    jest
+      .mocked(observationStore.latest)
+      .mockRejectedValueOnce(new Error('corrupt storage'))
+      .mockResolvedValueOnce(recovered);
+
+    await render(<ObservationScreen lakeId={lakeId} />);
+    await screen.findByText(/No pudimos recuperar tu borrador/);
+    expect(screen.queryByLabelText('Nota de terreno')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByDisplayValue(recovered.values.note)).toBeTruthy();
+    expect(refetch).not.toHaveBeenCalled();
+    expect(observationStore.save).not.toHaveBeenCalled();
+  },
+);
 it('does not display the previous account form while the new account is loading', async () => {
   const view = await render(<ObservationScreen lakeId={lakeId} />);
   await screen.findByLabelText('Nota de terreno');

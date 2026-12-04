@@ -211,15 +211,7 @@ function ObservationEditor({ lakeId }: { lakeId: string }) {
           kind="empty"
           message="Inicia sesión para crear o recuperar tus borradores."
         />
-      ) : lake.isError && !canKeepEditor && local?.context === context ? (
-        <AsyncState
-          kind="error"
-          message={catalogError(lake.error, 'el lago')}
-          onRetry={() => void lake.refetch()}
-        />
-      ) : local?.context !== context || (lake.isPending && !canKeepEditor) ? (
-        <AsyncState kind="loading" message="Preparando observación…" />
-      ) : local.error ? (
+      ) : local?.context === context && local.error ? (
         <AsyncState
           kind="error"
           message="No pudimos recuperar tu borrador. Reintenta para evitar sobrescribir lo guardado."
@@ -228,6 +220,14 @@ function ObservationEditor({ lakeId }: { lakeId: string }) {
             setAttempt((value) => value + 1);
           }}
         />
+      ) : lake.isError && !canKeepEditor && local?.context === context ? (
+        <AsyncState
+          kind="error"
+          message={catalogError(lake.error, 'el lago')}
+          onRetry={() => void lake.refetch()}
+        />
+      ) : local?.context !== context || (lake.isPending && !canKeepEditor) ? (
+        <AsyncState kind="loading" message="Preparando observación…" />
       ) : canKeepEditor ? (
         <>
           {lake.isOffline ? <OfflineNotice savedAt={lake.savedAt} /> : null}
