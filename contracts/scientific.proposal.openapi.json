@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AquaBloom scientific mobile proposal",
-    "version": "0.0.0-proposal",
-    "description": "Contrato de estimaciones alineado con /api/v1/lakes/{lake_id}/estimates publicado; /scientific/jobs/{job_id} permanece como propuesta no publicada. Rutas relativas a /api/v1."
+    "title": "AquaBloom scientific mobile contract",
+    "version": "1.0.0-gateway-831e2cb",
+    "description": "Subconjunto científico alineado con el OpenAPI publicado del Gateway (revisión 831e2cb): GET /api/v1/lakes/{lake_id}/estimates y GET /api/v1/executions/{job_id}. Rutas relativas a /api/v1."
   },
   "paths": {
     "/lakes/{lake_id}/estimates": {
@@ -36,13 +36,13 @@
           },
           "401": { "description": "Sesión no válida" },
           "403": { "description": "Sin permiso de consulta" },
-          "404": { "description": "Lago inexistente" },
+          "404": { "description": "Lago inexistente o inactivo" },
           "422": { "description": "Error de validación" },
           "503": { "description": "Servicio no disponible" }
         }
       }
     },
-    "/scientific/jobs/{job_id}": {
+    "/executions/{job_id}": {
       "get": {
         "operationId": "getScientificJob",
         "parameters": [
@@ -51,21 +51,32 @@
             "in": "path",
             "required": true,
             "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
           }
         ],
         "responses": {
           "200": {
-            "description": "Estado de un trabajo existente (propuesta)",
+            "description": "Estado y resultado de un trabajo científico",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ScientificJob" }
+                "schema": { "$ref": "#/components/schemas/JobStatus" }
               }
             }
           },
-          "401": { "description": "Sesión no válida" },
-          "403": { "description": "Sin permiso de consulta" },
-          "404": { "description": "Trabajo inexistente" },
-          "503": { "description": "Servicio no disponible" }
+          "401": { "description": "Usuario no autenticado o token inválido" },
+          "403": {
+            "description": "Sin membresía activa en la organización solicitada"
+          },
+          "404": {
+            "description": "Trabajo no encontrado en la organización indicada"
+          },
+          "422": { "description": "Error de validación" },
+          "503": { "description": "Servicio de base de datos no disponible" }
         }
       }
     }
@@ -145,22 +156,70 @@
           }
         }
       },
-      "ScientificJob": {
+      "ScientificJobType": {
+        "type": "string",
+        "enum": ["training", "modeling", "estimation"]
+      },
+      "ScientificJobStatusEnum": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "queued",
+          "running",
+          "completed",
+          "failed",
+          "cancelled"
+        ]
+      },
+      "JobStatus": {
         "type": "object",
-        "required": ["id", "status", "updated_at"],
+        "required": ["job_id", "job_type", "status", "config", "created_at"],
         "properties": {
-          "id": { "type": "string", "format": "uuid" },
-          "status": {
-            "type": "string",
-            "enum": ["queued", "running", "completed", "failed", "cancelled"]
+          "job_id": { "type": "string", "format": "uuid" },
+          "job_type": { "$ref": "#/components/schemas/ScientificJobType" },
+          "status": { "$ref": "#/components/schemas/ScientificJobStatusEnum" },
+          "config": {
+            "type": "object",
+            "additionalProperties": true
           },
-          "updated_at": { "type": "string", "format": "date-time" },
-          "progress": {
-            "type": ["number", "null"],
-            "minimum": 0,
-            "maximum": 100
+          "result": {
+            "type": ["object", "null"],
+            "additionalProperties": true
           },
-          "error_message": { "type": ["string", "null"] }
+          "traceability_evidence": {
+            "type": ["object", "null"],
+            "additionalProperties": true
+          },
+          "dataset_version_id": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "model_version_id": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "scene_id": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "requested_by": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "error_message": { "type": ["string", "null"] },
+          "created_at": { "type": "string", "format": "date-time" },
+          "started_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
         }
       }
     }
