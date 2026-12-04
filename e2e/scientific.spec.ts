@@ -1,3 +1,4 @@
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { gatewayRoutes, gatewaySession } from './gatewayFixture';
 
@@ -127,5 +128,14 @@ test('loads gateway estimates and keeps the scientific demo local', async ({
       .getByText('Progreso no informado por la API.', { exact: true })
       .filter({ visible: true }),
   ).toBeVisible();
+  await expect(page.getByText('Sin conexión', { exact: true })).toBeVisible();
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  await testInfo.attach('axe-scientific-job-offline', {
+    body: JSON.stringify(results, null, 2),
+    contentType: 'application/json',
+  });
+  expect(results.violations).toEqual([]);
   expect(scientificRequests).toEqual([`/api/v1/lakes/${lakeId}/estimates`]);
 });
