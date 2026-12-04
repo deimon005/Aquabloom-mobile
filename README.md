@@ -8,11 +8,11 @@ Archivo de las láminas de **AquaBloom Sur** para revisión y presentación. La 
 | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------- |
 | [Componentes UML](diagramas/AquaBloom-Sur-Componentes-UML-Laminas.pdf)         | Vista general con puertos, cajas blancas de Core, Satellite y Scientific, procesamiento y trazabilidad.             | 5 páginas A3 horizontal  |
 | [Arquitectura de software](diagramas/AquaBloom-Sur-Arquitectura-Laminas.pdf)   | Conexiones de red, puertos en los extremos y topología de Docker Compose, staging y Kubero.                         | 2 páginas A3 horizontal  |
-| [Entidad–relación](diagramas/AquaBloom-Sur-Entidad-Relacion-Laminas.pdf)       | 39 tablas y 54 relaciones de PostgreSQL, con cajas conectadas, cardinalidades en ambos extremos y claves PK/FK/UQ.  | 13 páginas A3 horizontal |
+| [Entidad–relación](diagramas/AquaBloom-Sur-Entidad-Relacion-Laminas.pdf)       | 39 tablas y 54 relaciones físicas de PostgreSQL. Cada conector une una FK con su PK o UQ de destino.                 | 1 plano A1 y 6 láminas A3 |
 
 ## Componentes UML por página
 
-1. **Vista general.** Puertos entre los clientes, el API Gateway, los proxies HTTP, los servicios y su infraestructura. La delegación Gateway–Core se ejecuta dentro de FastAPI.
+1. **Vista general.** Puertos entre los clientes, el API Gateway, los proxies HTTP, los servicios y su infraestructura. Los puertos de entrada de Satellite y Scientific delegan hacia sus controladores. La llamada a Core se ejecuta dentro del mismo proceso FastAPI.
 2. **Core Service.** Identidad y acceso, catálogo, ingesta, observaciones, muestras, datasets, biblioteca, informes y adquisición. Se conservan los puertos de entrada públicos e internos y las interfaces requeridas por los adaptadores.
 3. **Satellite Service.** Catálogo de escenas, consulta interna por UUID, observaciones espectrales, validación, autorización y resumen de mediciones. Muestra el cliente de datos y el publicador Redis.
 4. **Scientific Service.** Ejecuciones, entrenamiento, evaluación, artefactos, inferencia, alcance de modelos, predicciones y trazabilidad. Identifica los DTO y las dependencias con Core, Satellite y el almacenamiento.
@@ -22,8 +22,8 @@ Las cajas blancas muestran los controladores, módulos y adaptadores dentro del 
 
 ## Arquitectura de software por página
 
-1. **Arquitectura de software.** Recorrido desde los clientes al Gateway y los servicios, contratos internos HTTP, PostgreSQL, Redis y Copernicus. Los cuadrados marcan ambos extremos de las comunicaciones de red.
-2. **Despliegue y puertos.** Mapeos del host a los contenedores, red de Docker Compose, rutas HTTP internas, acceso a Redis en staging y entrada pública de Kubero. Incluye la cadena de publicación GitHub Actions → GHCR → Kubero.
+1. **Arquitectura de software.** Recorrido desde los clientes al Gateway y los servicios, contratos internos HTTP, PostgreSQL, Redis y Copernicus. Los cuadrados marcan ambos extremos de las comunicaciones de red. El Gateway muestra conexiones separadas para Satellite y Scientific.
+2. **Despliegue y puertos.** Mapeos del host a los contenedores, red de Docker Compose, rutas HTTP internas, acceso a Redis en staging y entrada pública de Kubero. La publicación y descarga de imágenes se representan como conexiones HTTPS hacia GHCR.
 
 El HTTPS público usa el puerto `443`. Compose publica la web con `3000 → 5173`, el Gateway con `5000 → 8000` y los servicios Core, Satellite y Scientific con `8001`, `8002` y `8003`, respectivamente. Redis escucha en `6379` dentro de la red de Compose. Kubero configura Nginx para la web en `8080` y Uvicorn para la API con `PORT`, cuyo valor por defecto es `8000`.
 
@@ -33,21 +33,15 @@ La vista lógica indica qué llamadas se resuelven dentro del proceso del Gatewa
 
 ## Entidad–relación por página
 
-1. **Vista general.** Índice navegable de las 39 tablas, agrupadas en seis láminas de dominio.
-2. **Identidad y acceso.** Usuarios, perfiles, organizaciones, membresías, sesiones y MFA.
+1. **Vista general.** Plano vectorial A1 con una caja por cada una de las 39 tablas y los 54 conectores FK del esquema.
+2. **Identidad y acceso.** Usuarios, perfiles, organizaciones, sesiones, MFA y la relación N:M de usuarios y organizaciones mediante membresías.
 3. **Catálogo, ingesta y auditoría.** Lagos, estaciones, muestras, importaciones y auditoría.
 4. **Versionado de datasets.** Datasets, versiones, candidatos, decisiones y manifiestos.
 5. **Biblioteca y revisión.** Recursos, versiones, archivos, auditoría, revisiones y reportes.
 6. **Escenas y adquisición satelital.** Escenas, observaciones espectrales, trabajos de adquisición y resultados.
 7. **Trabajos, modelos e informes.** Trabajos científicos, artefactos, modelos, estimaciones e informes.
-8. **Relaciones de identidad.** Incluye perfiles y MFA con PK compartida, y la asociación N:M entre usuarios y organizaciones mediante membresías.
-9. **Relaciones de catálogo.** Enlaces de lago, estación, muestra, organización, importación y auditoría.
-10. **Relaciones de datasets.** Enlaces de versiones, membresías, decisiones y manifiestos.
-11. **Relaciones de biblioteca.** Incluye las claves compuestas de la versión seleccionada y publicada.
-12. **Relaciones satelitales.** Enlaces de escenas, observaciones espectrales, adquisición y resultados.
-13. **Relaciones científicas.** Enlaces de trabajos, artefactos, modelos, estimaciones e informes.
 
-Cada entidad muestra sus PK, FK y una selección de atributos con su tipo. `UQ` identifica las restricciones únicas, incluidas las que sirven como destino de una FK compuesta. Las láminas 8–13 conectan cada FK con la clave referenciada mediante un identificador estable de esta edición (`R01` a `R54`). La pata de cuervo y las etiquetas `1`, `0..1` y `0..N` expresan mínimos y máximos en ambos extremos según la nulabilidad y la unicidad. Las tablas independientes están identificadas en sus fichas. El PDF se generó a partir del DDL versionado en `831e2cb`. [Esquema PostgreSQL de referencia](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/apps/api/tests/schema_pg_real.sql) · [Notación de pata de cuervo en Microsoft Visio](https://support.microsoft.com/en-us/visio/create-a-diagram-with-crow-s-foot-database-notation)
+Cada conector sale de la fila FK y llega a la fila PK o UQ que referencia. Una clave compuesta se muestra en una sola fila con todas sus columnas. Los símbolos de pata de cuervo, barra y círculo detallan el mínimo y el máximo en ambos extremos según la nulabilidad y la unicidad. Las láminas A3 incluyen las tablas del dominio y las tablas externas que reciben sus FK, con una caja por tabla en cada lámina. Las tablas independientes se ubican al pie del dominio. [DDL de PostgreSQL en `831e2cb`](https://github.com/AquaBloomSur2do/aquabloom-sur/blob/831e2cbfb6320eb0287b7ff4bb551d51fc91e206/apps/api/tests/schema_pg_real.sql) · [Notación de pata de cuervo en Microsoft Visio](https://support.microsoft.com/en-us/visio/create-a-diagram-with-crow-s-foot-database-notation)
 
 ## Revisión y alcance
 
@@ -68,9 +62,9 @@ git clone --single-branch --branch docs/diagramas-aquabloom https://github.com/d
 
 | Archivo                                      | SHA-256                                                            |
 | -------------------------------------------- | ------------------------------------------------------------------ |
-| `AquaBloom-Sur-Componentes-UML-Laminas.pdf`  | `070fcd7b51d218c851d718f5944d7db2e6771c99d13ce77a7eeb6684c7297dd0` |
-| `AquaBloom-Sur-Arquitectura-Laminas.pdf`     | `d9bcca189d94e9cb25479ad764803c76fc6f536611e23ed7328a1b23c29d0713` |
-| `AquaBloom-Sur-Entidad-Relacion-Laminas.pdf` | `2c3998c49ffc7e96c601e982424125b2ac7f1d6a3dc494cf4ca296367665dbfd` |
+| `AquaBloom-Sur-Componentes-UML-Laminas.pdf`  | `1b33a98572009e1b2688028aa4223b841761257a4791fbf11cf775a698d1796d` |
+| `AquaBloom-Sur-Arquitectura-Laminas.pdf`     | `ba31b211153acbc1134691dd2280400cddaee32de38bb9b824a8eb4d4485e9da` |
+| `AquaBloom-Sur-Entidad-Relacion-Laminas.pdf` | `b687706f7ab85bdfd81e1b96f01cc1deb84476f3316aac3cedfd38369d4a2f28` |
 
 En PowerShell, ejecutar desde la raíz de la rama para comprobar las sumas de los PDF descargados.
 
