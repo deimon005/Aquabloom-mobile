@@ -1,0 +1,33 @@
+{
+  "androidApi": 36,
+  "resolutionPx": [1080, 2400],
+  "baseline": {
+    "baseline": "La pestaña Catálogo se superpone a la barra de Android por 80 px.",
+    "navigationMode": "0"
+  },
+  "threeButton": {
+    "navigationMode": "0",
+    "systemBarTopPx": 2274,
+    "tabGapPx": {
+      "Catálogo": 46,
+      "Mapa": 46,
+      "Inicio": 46,
+      "Perfil": 46
+    },
+    "opened": ["Catálogo", "Mapa", "Inicio", "Perfil"],
+    "returnedFromLogin": true
+  },
+  "gestures": {
+    "navigationMode": "2",
+    "systemBarTopPx": 2337,
+    "tabGapPx": {
+      "Catálogo": 46,
+      "Mapa": 46,
+      "Inicio": 46,
+      "Perfil": 46
+    },
+    "opened": ["Catálogo", "Mapa", "Inicio", "Perfil"],
+    "returnedFromLogin": true
+  },
+  "fatalAppCrashes": 0
+}
